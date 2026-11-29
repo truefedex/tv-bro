@@ -210,6 +210,32 @@ class BrowserControllerEventsTest {
     }
 
     @Test
+    fun pageLostWhileAwayIsRestoredOnResume() {
+        val tab = open("https://a.com/")
+        controller.onActivityPause()
+        //the system killed the renderer while the app was away: the engine dropped the view without a word
+        tab.fakeEngine.engineView = null
+        tab.fakeEngine.callback = null
+        tab.fakeEngine.log.clear()
+
+        controller.onActivityResume()
+        assertTrue(tab.fakeEngine.engineView != null)
+        assertSame(host.tabsContainer, tab.fakeEngine.parent)
+        //from the state saved on the pause, which keeps the history of the tab
+        assertEquals(listOf("restoreState", "attach"), tab.fakeEngine.log)
+        assertTrue(state.hasTab)
+    }
+
+    @Test
+    fun resumeOfAShownTabOnlyResumesItsEngine() {
+        val tab = open("https://a.com/")
+        controller.onActivityPause()
+        tab.fakeEngine.log.clear()
+        controller.onActivityResume()
+        assertEquals(listOf("resume"), tab.fakeEngine.log)
+    }
+
+    @Test
     fun pageFinishUpdatesTheUrl() {
         val tab = open("https://a.com/")
         tab.fakeEngine.loadedUrls += "https://a.com/redirected"

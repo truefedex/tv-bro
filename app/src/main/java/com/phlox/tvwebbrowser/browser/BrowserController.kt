@@ -323,7 +323,16 @@ class BrowserController : ActiveModel() {
     }
 
     fun onActivityResume() {
-        currentTab.value?.webEngine?.onResume()
+        val tab = currentTab.value ?: return
+        //an engine drops the view whose page it lost while the activity was paused (the system killed its
+        //renderer): the page is restored from the state saved on the pause, as a background tab is when shown
+        if (tab.isWebEngineCreated && tab.webEngine.getView() == null) {
+            tab.loading = false
+            changeTab(tab)
+            publishState()
+            return
+        }
+        tab.webEngine.onResume()
     }
 
     fun onActivityPause() {
