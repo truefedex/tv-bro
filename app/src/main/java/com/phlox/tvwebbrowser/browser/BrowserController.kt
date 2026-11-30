@@ -21,6 +21,7 @@ import com.phlox.tvwebbrowser.TVBro
 import com.phlox.tvwebbrowser.model.HomePageLink
 import com.phlox.tvwebbrowser.model.HostConfig
 import com.phlox.tvwebbrowser.model.BrowserTab
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.model.TabEntity
 import com.phlox.tvwebbrowser.singleton.FaviconsPool
 import com.phlox.tvwebbrowser.utils.Utils
@@ -581,23 +582,22 @@ class BrowserController : ActiveModel() {
     fun defaultSiteViewOf(host: String): SiteView = SiteViewDefaults.siteView(host) ?: defaultSiteView
 
     /**
-     * Whether the videos that pages of the [host] put in fullscreen go to the built-in player: its own setting
-     * ([builtInPlayerSetting]), else the default ([com.phlox.tvwebbrowser.Config.builtInPlayerByDefault])
+     * The player of the videos that pages of the [host] put in fullscreen: its own setting ([playerSetting]), else the
+     * default ([com.phlox.tvwebbrowser.Config.defaultPlayer])
      */
-    fun prefersBuiltInPlayer(host: String): Boolean =
-        builtInPlayerSetting(host) ?: config.builtInPlayerByDefault
+    fun playerOf(host: String): FullscreenPlayer = playerSetting(host) ?: config.defaultPlayer
 
-    /** The player of fullscreen videos the [host] chose: true the built-in one, false its own, null the default */
-    fun builtInPlayerSetting(host: String): Boolean? =
-        if (host.isEmpty()) null else hostConfigs.builtInPlayerSetting(host)
+    /** The player of fullscreen videos the [host] chose, null the default */
+    fun playerSetting(host: String): FullscreenPlayer? =
+        if (host.isEmpty()) null else hostConfigs.playerSetting(host)
 
     /**
-     * Sets the player of fullscreen videos of the [host], null for the default; [prefersBuiltInPlayer] gives it at
-     * once. @return the write, which is not cancelled with the model
+     * Sets the player of fullscreen videos of the [host], null for the default; [playerOf] gives it at once.
+     * @return the write, which is not cancelled with the model
      */
-    fun setBuiltInPlayer(host: String, builtInPlayer: Boolean?): Job {
+    fun setPlayer(host: String, player: FullscreenPlayer?): Job {
         //the in-memory setting changes right away (the scope runs at once on the main thread)
-        val write = TVBro.container.appScope.launch { hostConfigs.setBuiltInPlayer(host, builtInPlayer) }
+        val write = TVBro.container.appScope.launch { hostConfigs.setPlayer(host, player) }
         publishState()
         return write
     }
@@ -606,8 +606,8 @@ class BrowserController : ActiveModel() {
      * Sets the player of fullscreen videos of the [host] as the site settings choose it: a host keeps its own
      * setting only while it differs from the default one (as with [setSiteView]). @return the write
      */
-    fun setSitePlayer(host: String, builtIn: Boolean): Job =
-        setBuiltInPlayer(host, if (builtIn == config.builtInPlayerByDefault) null else builtIn)
+    fun setSitePlayer(host: String, player: FullscreenPlayer): Job =
+        setPlayer(host, if (player == config.defaultPlayer) null else player)
 
     /** The default player of fullscreen videos changed: the site settings show it */
     fun onDefaultPlayerChanged() = publishState()
@@ -965,8 +965,8 @@ class BrowserController : ActiveModel() {
             siteViewAvailable = tab.webEngine.siteView != null,
             siteView = siteViewOf(tab.url),
             siteViewIsDefault = hostNameOf(tab)?.let { hostConfigs.siteViewSetting(it) } == null,
-            builtInPlayer = prefersBuiltInPlayer(hostNameOf(tab) ?: ""),
-            builtInPlayerIsDefault = hostNameOf(tab)?.let { hostConfigs.builtInPlayerSetting(it) } == null,
+            player = playerOf(hostNameOf(tab) ?: ""),
+            playerIsDefault = hostNameOf(tab)?.let { hostConfigs.playerSetting(it) } == null,
             siteDataClearable = WebEngineFactory.supportsSiteDataClearing()
         )
     }

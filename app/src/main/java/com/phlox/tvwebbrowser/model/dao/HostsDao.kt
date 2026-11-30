@@ -22,9 +22,10 @@ interface HostsDao {
     )
 
     /** The player of fullscreen videos of a host that has one */
-    data class BuiltInPlayerSetting(
+    data class PlayerSetting(
         @ColumnInfo(name = "host_name") val hostName: String,
-        @ColumnInfo(name = "built_in_player") val builtInPlayer: Boolean
+        /** [com.phlox.tvwebbrowser.model.FullscreenPlayer.code] */
+        @ColumnInfo(name = "built_in_player") val player: Int
     )
 
     /** The page zoom of a host that has one */
@@ -50,7 +51,7 @@ interface HostsDao {
     suspend fun siteViewSettings(): List<SiteViewSetting>
 
     @Query("SELECT host_name, built_in_player FROM hosts WHERE built_in_player IS NOT NULL")
-    suspend fun builtInPlayerSettings(): List<BuiltInPlayerSetting>
+    suspend fun playerSettings(): List<PlayerSetting>
 
     @Query("SELECT host_name, page_zoom FROM hosts WHERE page_zoom IS NOT NULL")
     suspend fun pageZoomSettings(): List<PageZoomSetting>
@@ -87,8 +88,8 @@ interface HostsDao {
     @Query("UPDATE hosts SET desktop_view = :siteView WHERE host_name = :host")
     suspend fun updateSiteView(host: String, siteView: Int?)
 
-    @Query("UPDATE hosts SET built_in_player = :builtInPlayer WHERE host_name = :host")
-    suspend fun updateBuiltInPlayer(host: String, builtInPlayer: Boolean?)
+    @Query("UPDATE hosts SET built_in_player = :player WHERE host_name = :host")
+    suspend fun updatePlayer(host: String, player: Int?)
 
     @Query("UPDATE hosts SET page_zoom = :pageZoom WHERE host_name = :host")
     suspend fun updatePageZoom(host: String, pageZoom: Int?)
@@ -118,9 +119,9 @@ interface HostsDao {
     }
 
     @Transaction
-    suspend fun setBuiltInPlayer(host: String, builtInPlayer: Boolean?) {
+    suspend fun setPlayer(host: String, player: Int?) {
         insertIfAbsent(HostConfig(host))
-        updateBuiltInPlayer(host, builtInPlayer)
+        updatePlayer(host, player)
     }
 
     @Transaction

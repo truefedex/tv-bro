@@ -83,6 +83,7 @@ import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.profile.kidsTitle
 import com.phlox.tvwebbrowser.utils.ExternalVideoPlayer
 import com.phlox.tvwebbrowser.activity.main.view.VideosPanelView
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.widgets.NotificationView
 import com.phlox.tvwebbrowser.widgets.cursor.CursorDrawerDelegate
 import kotlinx.coroutines.Job
@@ -451,14 +452,13 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
         override fun sitePlayer(): PlayerScreenView.SitePlayer? {
             val host = controller.currentTabState.value.host.ifEmpty { return null }
-            return PlayerScreenView.SitePlayer(host, controller.builtInPlayerSetting(host),
-                AppContext.provideConfig().builtInPlayerByDefault)
+            return PlayerScreenView.SitePlayer(host, controller.playerSetting(host), AppContext.provideConfig().defaultPlayer)
         }
 
-        override fun setSitePlayer(builtIn: Boolean?) {
+        override fun setSitePlayer(player: FullscreenPlayer?) {
             val host = controller.currentTabState.value.host.ifEmpty { return }
-            controller.setBuiltInPlayer(host, builtIn)
-            playerChoice.builtInPlayerPreferred = controller.prefersBuiltInPlayer(host)
+            controller.setPlayer(host, player)
+            applyPlayer(controller.playerOf(host))
         }
     }
 
@@ -652,11 +652,17 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             choiceResumes = false
             vb.vVideoChoice.close()
         }
-        videoMode.setFullscreen(fullscreen)
         //the default may have changed in the settings meanwhile
-        playerChoice.builtInPlayerPreferred = controller.prefersBuiltInPlayer(controller.currentTabState.value.host)
+        if (fullscreen) applyPlayer(controller.playerOf(controller.currentTabState.value.host))
+        videoMode.setFullscreen(fullscreen)
         playerChoice.setFullscreen(fullscreen)
         updatePageCovered()
+    }
+
+    /** The [player] of the fullscreen videos of the site shown: the rules and the video mode follow it */
+    private fun applyPlayer(player: FullscreenPlayer) {
+        videoMode.enabled = player != FullscreenPlayer.SITE_PLAIN
+        playerChoice.builtInPlayerPreferred = player == FullscreenPlayer.BUILT_IN
     }
 
     /** The remote controls the video of the fullscreen view */
@@ -981,18 +987,18 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     }
 
     /**
-     * Player for videos in the site panel: the TV Bro player or the site's own for the videos the site puts in
-     * fullscreen, chosen as the site view is (no reload: it applies to the next video in fullscreen, also on this page)
+     * Player for videos in the site panel: the player of the videos the site puts in fullscreen, chosen as the site
+     * view is (no reload: it applies to the next video in fullscreen, also on this page)
      */
     private fun chooseSitePlayer() {
         val state = controller.currentTabState.value
         val host = state.host.ifEmpty { return }
-        val players = arrayOf(activity.getString(R.string.built_in_player), activity.getString(R.string.site_player))
+        val players = FullscreenPlayer.entries.map { activity.getString(it.title) }.toTypedArray()
         AlertDialog.Builder(activity)
             .setTitle(activity.getString(R.string.video_player_s, host))
-            .setSingleChoiceItems(players, if (state.builtInPlayer) 0 else 1) { dialog, position ->
-                controller.setSitePlayer(host, builtIn = position == 0)
-                playerChoice.builtInPlayerPreferred = controller.prefersBuiltInPlayer(host)
+            .setSingleChoiceItems(players, state.player.ordinal) { dialog, position ->
+                controller.setSitePlayer(host, FullscreenPlayer.entries[position])
+                applyPlayer(controller.playerOf(host))
                 playerChoice.siteChoiceChanged()
                 dialog.dismiss()
             }
@@ -1257,7 +1263,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         //once per page: the tab and its address without the fragment
         val page = if (state.hasTab && state.url.isNotEmpty()) "${state.tabIdentity}|${state.url.substringBefore('#')}" else null
         pageVideoHint.setPage(page)
-        playerChoice.builtInPlayerPreferred = controller.prefersBuiltInPlayer(state.host)
+        applyPlayer(controller.playerOf(state.host))
         //the seek bar of the video mode: the title of the tab, the player of the site
         vb.vVideoOsd.setInfo(state.title, PageVideoRowText.sitePlayerCaption(activity.getString(R.string.site_player), state.host))
         playerChoice.setPage(page)

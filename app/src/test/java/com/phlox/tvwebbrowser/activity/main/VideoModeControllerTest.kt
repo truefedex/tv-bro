@@ -257,6 +257,41 @@ class VideoModeControllerTest {
     }
 
     @Test
+    fun aSiteWhosePlayerIsLeftAsItIsHasNoVideoMode() {
+        video.enabled = false
+        video.hint = "player"
+        enter()
+        assertFalse(video.isActive)
+        assertFalse(press(KeyEvent.KEYCODE_DPAD_RIGHT))
+        assertFalse(press(KeyEvent.KEYCODE_DPAD_CENTER))
+        video.setMedia(media(playing = false))
+        video.suspended = true
+        video.suspended = false
+        assertNull(osd)
+        assertFalse(video.backCallback.isEnabled)
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun theModeTurnedOffGivesTheCursorBackOnceNoPlayerCoversTheVideo() {
+        enter()
+        video.suspended = true
+        //the choice in the video settings of the built-in player, which then closes
+        video.enabled = false
+        assertFalse(calls.contains("showCursor"))
+        video.suspended = false
+        assertNull(osd)
+        assertEquals(listOf("hideCursor", "showCursor"), calls)
+        video.setMedia(media(position = 110.0))
+        assertEquals(2, calls.size)
+        //and on again
+        video.enabled = true
+        assertTrue(video.isActive)
+        assertNotNull(osd)
+        assertEquals("hideCursor", calls.last())
+    }
+
+    @Test
     fun theCursorGivenBackStaysUnderThePlayer() {
         enter()
         press(KeyEvent.KEYCODE_DPAD_UP)

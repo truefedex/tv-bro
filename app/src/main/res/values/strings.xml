@@ -304,25 +304,32 @@
     <string name="video_osd_cursor">Cursor</string>
     <!-- the player of the page (on the seek bar of the built-in player, after the key cap of Up: back to it) -->
     <string name="site_player">Site player</string>
+    <!-- a choice next to site_player: the player of the page as it is, without the seek bar of the app and its keys of the remote (for a mouse and a keyboard) -->
+    <string name="site_player_plain">Site player without TV Bro controls</string>
     <!-- a toast at the top when the built-in player opens, its first few times -->
     <string name="player_opened">Video opened in TV Bro player: smoother and in the full resolution of the screen</string>
     <!-- a toast when the built-in player that opened by itself could not start: the page plays the video on -->
     <string name="player_fallback">The video will continue in the site player</string>
     <!-- the video settings of the built-in player: which player gets the fullscreen videos of the site of the page -->
     <string name="player_for_site">Player for this site</string>
-    <!-- its options; the default one tells what the default is now (player_default_built_in, player_default_site) -->
+    <!-- its options; the default one tells what the default is now (player_default_built_in, player_default_site, player_default_plain) -->
     <string name="player_for_site_default">Default</string>
-    <!-- the short values of the row: the built-in player, the player of the site -->
+    <!-- the short values of the row: the built-in player, the player of the site, the same without the controls of the app (site_player_plain); also the options of settings_video_player -->
     <string name="player_for_site_built_in" translatable="false">TV Bro</string>
     <string name="player_for_site_site">Site</string>
+    <string name="player_for_site_plain">Site only</string>
     <string name="player_default_built_in">Now: TV Bro player</string>
     <string name="player_default_site">Now: site player</string>
+    <string name="player_default_plain">Now: site player without TV Bro controls</string>
     <!-- under the options: what each player is good for -->
     <string name="built_in_player_summary">Smoother, in the full resolution of the screen</string>
-    <string name="site_player_summary">Site buttons, cursor control</string>
-    <!-- Settings, Sites, Videos: the default of player_for_site (built_in_player or site_player) -->
+    <string name="site_player_summary">Remote control of the video, TV Bro seek bar</string>
+    <string name="site_player_plain_summary">Site buttons, cursor control</string>
+    <!-- Settings, Sites, Videos: the default of player_for_site (built_in_player, site_player or site_player_plain) -->
     <string name="settings_video_player">Player for videos</string>
     <string name="settings_video_player_summary">For videos in fullscreen. Each site can have its own in the site settings</string>
+    <!-- after it: the name of the chosen player and what it is good for (site_player_summary) -->
+    <string name="settings_video_player_chosen">%1$s: %2$s</string>
     <string name="video_player_s">Player for videos (%s)</string>
     <string name="video_live">Live</string>
     <string name="player_panel_close">Close</string>

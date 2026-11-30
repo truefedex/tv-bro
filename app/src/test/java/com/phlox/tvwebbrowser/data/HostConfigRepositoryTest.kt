@@ -1,5 +1,6 @@
 package com.phlox.tvwebbrowser.data
 
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.webengine.SiteView
 import androidx.room.Room
 import com.phlox.tvwebbrowser.model.HostConfig
@@ -110,23 +111,28 @@ class HostConfigRepositoryTest {
 
     @Test
     fun playerSettingsOfAllHostsAreLoadedAndStoredWithTheOtherSettings() = runBlocking {
-        db.hostsDao().setBuiltInPlayer("a.com", false)
+        //stored by a version with two players: false
+        db.hostsDao().setPlayer("a.com", 0)
+        //a player of a newer version is no setting
+        db.hostsDao().setPlayer("c.com", 7)
         db.hostsDao().setSiteView("a.com", SiteView.DESKTOP.code)
-        assertNull(repository.builtInPlayerSetting("a.com"))
+        assertNull(repository.playerSetting("a.com"))
         repository.loadSiteSettings()
-        assertEquals(false, repository.builtInPlayerSetting("a.com"))
+        assertEquals(FullscreenPlayer.SITE, repository.playerSetting("a.com"))
+        assertNull(repository.playerSetting("c.com"))
         assertEquals(SiteView.DESKTOP, repository.siteViewSetting("a.com"))
 
-        repository.setBuiltInPlayer("b.com", true)
-        assertEquals(true, repository.builtInPlayerSetting("b.com"))
-        assertEquals(true, db.hostsDao().findByHostName("b.com")!!.builtInPlayer)
+        repository.setPlayer("b.com", FullscreenPlayer.SITE_PLAIN)
+        assertEquals(FullscreenPlayer.SITE_PLAIN, repository.playerSetting("b.com"))
+        assertEquals(FullscreenPlayer.SITE_PLAIN.code, db.hostsDao().findByHostName("b.com")!!.player)
         //back to the default: the other settings of the host stay
-        repository.setBuiltInPlayer("a.com", null)
-        assertNull(repository.builtInPlayerSetting("a.com"))
+        repository.setPlayer("a.com", null)
+        assertNull(repository.playerSetting("a.com"))
         val stored = db.hostsDao().findByHostName("a.com")!!
-        assertNull(stored.builtInPlayer)
+        assertNull(stored.player)
         assertEquals(SiteView.DESKTOP.code, stored.siteView)
-        assertEquals(listOf(HostsDao.BuiltInPlayerSetting("b.com", true)), db.hostsDao().builtInPlayerSettings())
+        assertEquals(setOf(HostsDao.PlayerSetting("b.com", 2), HostsDao.PlayerSetting("c.com", 7)),
+            db.hostsDao().playerSettings().toSet())
     }
 
     @Test

@@ -30,6 +30,7 @@ import com.phlox.tvwebbrowser.browser.adblock.AdBlockService
 import com.phlox.tvwebbrowser.browser.adblock.FilterListCatalog
 import com.phlox.tvwebbrowser.browser.search.OpenSearchDetector
 import com.phlox.tvwebbrowser.browser.search.SearchEngines
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.net.DnsSettings
 import com.phlox.tvwebbrowser.net.ProxySettings
 import com.phlox.tvwebbrowser.singleton.shortcuts.KeyBinding
@@ -345,10 +346,10 @@ class AppSettingsStore(
             config.matchFrameRate = value
         }
     override var pageVideoHint: Boolean by config::pageVideoHint
-    override var builtInPlayerByDefault: Boolean
-        get() = config.builtInPlayerByDefault
+    override var defaultPlayer: FullscreenPlayer
+        get() = config.defaultPlayer
         set(value) {
-            config.builtInPlayerByDefault = value
+            config.defaultPlayer = value
             controller.onDefaultPlayerChanged()
         }
 

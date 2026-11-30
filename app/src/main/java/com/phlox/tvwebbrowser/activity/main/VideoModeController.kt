@@ -18,7 +18,8 @@ import kotlin.math.min
  * video mode leaves fullscreen (the fullscreen callback of the activity, below [backCallback]). The seek bar
  * ([Osd]) shows on seeks, on play and pause and while the video is paused, and for a while when the video mode
  * starts or a [hint] comes (longer with a hint); it tells what Up ([upHint]) and Down ([hint]) do. Media keys
- * keep working through the shortcuts. While the built-in player covers the video ([suspended]) the mode is off.
+ * keep working through the shortcuts. While the built-in player covers the video ([suspended]) the mode is off, and
+ * so it is on sites whose player is left as it is ([enabled] false).
  */
 class VideoModeController(private val host: Host) {
     interface Host {
@@ -85,6 +86,19 @@ class VideoModeController(private val host: Host) {
             swallowedKeys.clear()
             update()
         }
+
+    /** Off: a video in fullscreen is like the rest of the page, with the cursor and without the seek bar */
+    var enabled = true
+        set(value) {
+            if (field == value) return
+            field = value
+            cursorRequested = false
+            swallowedKeys.clear()
+            update()
+        }
+
+    /** The video mode hid the cursor in this fullscreen view */
+    private var cursorHidden = false
 
     /** Hides the cursor that Up or Down gave back, while there is a video in fullscreen */
     val backCallback = object : OnBackPressedCallback(false) {
@@ -245,22 +259,31 @@ class VideoModeController(private val host: Host) {
 
     /** Follows a change of the fullscreen view, the media or the cursor */
     private fun update() {
-        val hasVideo = fullscreen && media?.fullscreen == true && !suspended
+        if (!fullscreen) cursorHidden = false
+        val hasVideo = enabled && fullscreen && media?.fullscreen == true && !suspended
         val active = hasVideo && !cursorRequested
         backCallback.isEnabled = hasVideo && cursorRequested
         if (active != isActive) {
             isActive = active
             if (active) {
                 host.hideCursor()
+                cursorHidden = true
                 //with the hint: the user sees at once that Down plays it in the built-in player
                 showOsd(if (hint != null) HINT_SHOWN_MS else OSD_SHOWN_MS)
             } else {
                 endSeek(apply = true)
-                if (fullscreen && cursorRequested && !suspended) host.showCursor()
+                if (fullscreen && cursorRequested && !suspended) showCursor()
             }
             host.onActiveChanged(active)
         }
+        //the mode was turned off for a video it controlled: the cursor comes back (not under the built-in player)
+        if (!enabled && !suspended && cursorHidden) showCursor()
         renderOsd()
+    }
+
+    private fun showCursor() {
+        cursorHidden = false
+        host.showCursor()
     }
 
     private fun renderOsd() {

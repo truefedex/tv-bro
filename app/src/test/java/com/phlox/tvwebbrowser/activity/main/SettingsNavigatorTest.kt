@@ -1,5 +1,6 @@
 package com.phlox.tvwebbrowser.activity.main
 
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.webengine.SiteView
 import com.phlox.tvwebbrowser.Config
 import com.phlox.tvwebbrowser.R
@@ -103,7 +104,7 @@ class SettingsNavigatorTest {
             return true
         }
         override var pageVideoHint = false
-        override var builtInPlayerByDefault = true
+        override var defaultPlayer = FullscreenPlayer.BUILT_IN
         override var interfaceMode = Config.InterfaceMode.AUTO
         override var theme = Config.Theme.SYSTEM
         override var supportsDarkening = true
@@ -479,11 +480,14 @@ class SettingsNavigatorTest {
         val navigator = navigator(tvUi = true)
         navigator.show(Category.SITES)
         val choice = row<Row.Choice>(Key.VIDEO_PLAYER)
-        assertEquals(SettingsNavigator.VIDEO_PLAYER_BUILT_IN, choice.selected)
+        assertEquals(0, choice.selected)
+        assertEquals(FullscreenPlayer.entries.size, choice.options.size)
         assertTrue(choice.segmented)
-        navigator.choose(Key.VIDEO_PLAYER, SettingsNavigator.VIDEO_PLAYER_SITE)
-        assertFalse(store.builtInPlayerByDefault)
-        assertEquals(SettingsNavigator.VIDEO_PLAYER_SITE, row<Row.Choice>(Key.VIDEO_PLAYER).selected)
+        for (player in listOf(FullscreenPlayer.SITE, FullscreenPlayer.SITE_PLAIN, FullscreenPlayer.BUILT_IN)) {
+            navigator.choose(Key.VIDEO_PLAYER, player.ordinal)
+            assertEquals(player, store.defaultPlayer)
+            assertEquals(player.ordinal, row<Row.Choice>(Key.VIDEO_PLAYER).selected)
+        }
         navigator(tvUi = false).show(Category.SITES)
         assertFalse(Key.VIDEO_PLAYER in keys())
     }

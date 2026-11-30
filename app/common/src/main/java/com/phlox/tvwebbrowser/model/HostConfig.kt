@@ -27,11 +27,11 @@ class HostConfig(
     @ColumnInfo(name = "desktop_view")
     var siteView: Int? = null
     /**
-     * Videos of this host put in fullscreen go to the built-in player (true) or stay in the player of the site
-     * (false); null if they follow the default
+     * The player of the videos this host puts in fullscreen, the [FullscreenPlayer.code] (the column kept its name
+     * of when it was true for the built-in player and false for the one of the site); null if they follow the default
      */
     @ColumnInfo(name = "built_in_player")
-    var builtInPlayer: Boolean? = null
+    var player: Int? = null
     /**
      * The zoom of the pages of this host in percent, below 100 to show more of them (their layout gets wider);
      * null for 100

@@ -1,5 +1,6 @@
 package com.phlox.tvwebbrowser
 
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.net.ProxySettings
 import com.phlox.tvwebbrowser.webengine.SiteView
 import com.phlox.tvwebbrowser.widgets.cursor.PointerMode
@@ -28,6 +29,21 @@ class ConfigTest {
         //a value this version does not know
         config.prefs.edit().putString(Config.HISTORY_RETENTION_KEY, "FOREVER").commit()
         assertEquals(Config.HistoryRetention.YEAR, config.historyRetention)
+    }
+
+    @Test
+    fun theDefaultPlayerKeepsTheChoiceOfOlderVersions() {
+        assertEquals(FullscreenPlayer.BUILT_IN, config.defaultPlayer)
+        config.prefs.edit().putBoolean(Config.LEGACY_BUILT_IN_PLAYER_BY_DEFAULT_KEY, false).commit()
+        assertEquals(FullscreenPlayer.SITE, config.defaultPlayer)
+        for (player in FullscreenPlayer.entries) {
+            config.defaultPlayer = player
+            assertEquals(player, config.defaultPlayer)
+        }
+        assertFalse(config.prefs.contains(Config.LEGACY_BUILT_IN_PLAYER_BY_DEFAULT_KEY))
+        //a value this version does not know
+        config.prefs.edit().putInt(Config.DEFAULT_PLAYER_KEY, 7).commit()
+        assertEquals(FullscreenPlayer.BUILT_IN, config.defaultPlayer)
     }
 
     @Test

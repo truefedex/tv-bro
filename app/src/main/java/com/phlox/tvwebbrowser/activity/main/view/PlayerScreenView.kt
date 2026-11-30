@@ -17,13 +17,18 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
+import com.phlox.tvwebbrowser.activity.main.defaultCaption
 import com.phlox.tvwebbrowser.AppContext
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.browser.StreamDownloads
 import com.phlox.tvwebbrowser.activity.main.PageVideoRowText
+import com.phlox.tvwebbrowser.activity.main.shortTitle
+import com.phlox.tvwebbrowser.activity.main.summary
+import com.phlox.tvwebbrowser.activity.main.title
 import com.phlox.tvwebbrowser.activity.main.VideoModeController
 import com.phlox.tvwebbrowser.databinding.ViewPlayerScreenBinding
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.player.FrameRateSwitcher
 import com.phlox.tvwebbrowser.player.NativePlayer
 import com.phlox.tvwebbrowser.player.PictureInPicturePlayback
@@ -87,17 +92,17 @@ class PlayerScreenView @JvmOverloads constructor(
         fun openPictureInPicture()
         /** Which player the site of the page chose for its fullscreen videos; null for a page without a site */
         fun sitePlayer(): SitePlayer?
-        /** The site of the page chooses [builtIn] (true: this player, false: its own, null: the default) */
-        fun setSitePlayer(builtIn: Boolean?)
+        /** The site of the page chooses [player] (null: the default) */
+        fun setSitePlayer(player: FullscreenPlayer?)
     }
 
     /**
-     * The player of the fullscreen videos of the site ([host]): [setting] true the built-in one, false its own, null
-     * the default ([byDefault]: true the built-in one)
+     * The player of the fullscreen videos of the site ([host]): [setting] its own choice, null the default
+     * ([byDefault])
      */
-    data class SitePlayer(val host: String, val setting: Boolean?, val byDefault: Boolean) {
+    data class SitePlayer(val host: String, val setting: FullscreenPlayer?, val byDefault: FullscreenPlayer) {
         /** The player its videos get */
-        val builtIn: Boolean get() = setting ?: byDefault
+        val player: FullscreenPlayer get() = setting ?: byDefault
     }
 
     /** How the player closed: what the page does with its video then */
@@ -506,7 +511,7 @@ class PlayerScreenView @JvmOverloads constructor(
         val site = if (pageMedia) callback.sitePlayer() else null
         if (site != null) {
             //the player its videos get, also by the default (the page of the options tells which)
-            val value = context.getString(if (site.builtIn) R.string.player_for_site_built_in else R.string.player_for_site_site)
+            val value = context.getString(site.player.shortTitle)
             val index = rows.size
             rows += PlayerPanelView.Row(R.drawable.ic_globe, context.getString(R.string.player_for_site), value = value,
                 chevron = true, dividerBefore = true) { vb.vPanel.push(sitePlayerPage(site, index)) }
@@ -546,19 +551,17 @@ class PlayerScreenView @JvmOverloads constructor(
     }
 
     /**
-     * Default, this player, the player of the site, each with what it is good for; the choice is kept for the site,
+     * Default, this player, the player of the site with and without the video mode, each with what it is good for; the choice is kept for the site,
      * and one that gives its videos to the site takes this one back to the page, from the same second
      */
     private fun sitePlayerPage(site: SitePlayer, settingsRow: Int): PlayerPanelView.Page {
-        val options = listOf(null, true, false)
-        val labels = listOf(context.getString(R.string.player_for_site_default), context.getString(R.string.built_in_player),
-            context.getString(R.string.site_player))
-        val captions = listOf(context.getString(if (site.byDefault) R.string.player_default_built_in else R.string.player_default_site),
-            context.getString(R.string.built_in_player_summary), context.getString(R.string.site_player_summary))
+        val options = listOf(null) + FullscreenPlayer.entries
+        val labels = options.map { context.getString(it?.title ?: R.string.player_for_site_default) }
+        val captions = options.map { context.getString(it?.summary ?: site.byDefault.defaultCaption) }
         return PlayerPanelView.Page(context.getString(R.string.player_for_site), site.host, options.mapIndexed { i, option ->
             PlayerPanelView.Row(R.drawable.ic_check, labels[i], caption = captions[i], checked = option == site.setting) {
                 callback.setSitePlayer(option)
-                if (!(option ?: site.byDefault)) close(Exit.SITE_PLAYER) else settingsPage(settingsRow)?.let { vb.vPanel.open(it) }
+                if ((option ?: site.byDefault) != FullscreenPlayer.BUILT_IN) close(Exit.SITE_PLAYER) else settingsPage(settingsRow)?.let { vb.vPanel.open(it) }
             }
         }, context.getString(R.string.player_panel_back), options.indexOf(site.setting))
     }

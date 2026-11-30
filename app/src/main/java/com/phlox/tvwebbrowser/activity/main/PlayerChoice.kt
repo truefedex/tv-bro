@@ -7,7 +7,7 @@ import com.phlox.tvwebbrowser.webengine.PageVideoMatch
 /**
  * Which player shows the video a page puts in fullscreen: the built-in player (TV Bro player) or the player of the
  * page. The rules, from the top, the first that applies:
- * 1. the site leaves its videos to its own player ([builtInPlayerPreferred] false);
+ * 1. the site leaves its videos to its own player, with the video mode or without ([builtInPlayerPreferred] false);
  * 2. the video is protected (DRM, [MediaState.drm]): the built-in player can not play it;
  * 3. no stream of it is known: the page streams it itself, or it may be one of several ([PageVideoMatch.video] null);
  * 4. it is shorter than [MIN_DURATION] seconds (ads, previews), and not a live stream;

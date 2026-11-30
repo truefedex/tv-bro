@@ -1,5 +1,6 @@
 package com.phlox.tvwebbrowser.singleton
 
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.webengine.SiteView
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
@@ -356,13 +357,13 @@ class AppDatabaseMigrationTest {
         val db = openMigrated()
         val host = runBlocking { db.hostsDao().findByHostName("example.com") }!!
         //the videos of the host follow the default
-        assertNull(host.builtInPlayer)
+        assertNull(host.player)
         assertEquals(SiteView.DESKTOP.code, host.siteView)
         assertEquals(false, host.adblock)
         assertEquals("example.png", host.favicon)
-        runBlocking { db.hostsDao().setBuiltInPlayer("example.com", false) }
-        assertEquals(listOf(HostsDao.BuiltInPlayerSetting("example.com", false)),
-            runBlocking { db.hostsDao().builtInPlayerSettings() })
+        runBlocking { db.hostsDao().setPlayer("example.com", FullscreenPlayer.SITE.code) }
+        assertEquals(listOf(HostsDao.PlayerSetting("example.com", FullscreenPlayer.SITE.code)),
+            runBlocking { db.hostsDao().playerSettings() })
     }
 
     @Test
@@ -439,7 +440,7 @@ class AppDatabaseMigrationTest {
         //the pages of the host keep their size
         assertNull(host.pageZoom)
         assertEquals(SiteView.DESKTOP.code, host.siteView)
-        assertEquals(false, host.builtInPlayer)
+        assertEquals(FullscreenPlayer.SITE.code, host.player)
         assertEquals(false, host.adblock)
         runBlocking { db.hostsDao().setPageZoom("example.com", 80) }
         assertEquals(listOf(HostsDao.PageZoomSetting("example.com", 80)),

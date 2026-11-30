@@ -13,6 +13,7 @@ import androidx.annotation.DimenRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updateMarginsRelative
+import com.phlox.tvwebbrowser.activity.main.shortTitle
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.main.siteViewPosition
 import com.phlox.tvwebbrowser.browser.CurrentTabState
@@ -112,8 +113,8 @@ class SiteSettingsView @JvmOverloads constructor(
         val player = if (variant == Variant.PANEL && state.host.isNotEmpty()) VISIBLE else GONE
         vb.vPlayerSeparator.visibility = player
         vb.llPlayer.visibility = player
-        vb.tvPlayerValue.setText(if (state.builtInPlayer) R.string.player_for_site_built_in else R.string.player_for_site_site)
-        vb.tvPlayerCaption.setText(if (state.builtInPlayerIsDefault) R.string.site_view_default else R.string.site_view_of_site)
+        vb.tvPlayerValue.setText(state.player.shortTitle)
+        vb.tvPlayerCaption.setText(if (state.playerIsDefault) R.string.site_view_default else R.string.site_view_of_site)
         val clearData = if (state.siteDataClearable && variant != Variant.MENU) VISIBLE else GONE
         //the site sheet sets it apart in a section of its own instead
         vb.vClearDataSeparator.visibility = if (variant == Variant.PANEL) clearData else GONE

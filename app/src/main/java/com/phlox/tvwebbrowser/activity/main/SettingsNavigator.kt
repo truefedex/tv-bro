@@ -9,6 +9,7 @@ import androidx.annotation.StringRes
 import com.phlox.tvwebbrowser.Config
 import com.phlox.tvwebbrowser.browser.adblock.FilterListCatalog
 import com.phlox.tvwebbrowser.data.FavoritesRepository
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.net.DnsSettings
 import com.phlox.tvwebbrowser.net.ProxySettings
@@ -189,8 +190,8 @@ class SettingsNavigator(
         fun setCustomFilterList(url: String)
         /** Downloads all enabled lists; false when one could not be downloaded */
         suspend fun updateFilterLists(): Boolean
-        /** Fullscreen videos go to the built-in player by themselves, unless a site chose otherwise (TV only) */
-        var builtInPlayerByDefault: Boolean
+        /** The player of fullscreen videos, unless a site chose otherwise (TV only) */
+        var defaultPlayer: FullscreenPlayer
         /** A hint about a found video that starts to play in the page (TV only) */
         var pageVideoHint: Boolean
 
@@ -421,9 +422,6 @@ class SettingsNavigator(
         const val HOME_PAGE_FOLDER_CHOSEN = 1
 
         /** Positions of the default site views */
-        /** The options of the player of fullscreen videos */
-        const val VIDEO_PLAYER_BUILT_IN = 0
-        const val VIDEO_PLAYER_SITE = 1
         const val SITE_VIEW_AUTO = 0
         const val SITE_VIEW_DESKTOP_OPTION = 1
         const val SITE_VIEW_TABLET_OPTION = 2
@@ -576,7 +574,7 @@ class SettingsNavigator(
                 }
                 else -> return
             }
-            Key.VIDEO_PLAYER -> store.builtInPlayerByDefault = index == VIDEO_PLAYER_BUILT_IN
+            Key.VIDEO_PLAYER -> store.defaultPlayer = FullscreenPlayer.entries[index]
             Key.SITE_VIEW -> store.defaultSiteView = SITE_VIEW_OPTIONS.getOrNull(index - 1)
             Key.USER_AGENT -> when (index) {
                 USER_AGENT_CUSTOM -> customUserAgentChosen = userAgentOption(store.userAgent) != USER_AGENT_CUSTOM
@@ -1160,9 +1158,11 @@ class SettingsNavigator(
         //the built-in player and its hint are on TV only
         if (tvUi) {
             sections += Section(string(R.string.settings_group_videos), listOf(
-                Row.Choice(Key.VIDEO_PLAYER, string(R.string.settings_video_player), string(R.string.settings_video_player_summary),
-                    listOf(string(R.string.built_in_player), string(R.string.site_player)),
-                    if (store.builtInPlayerByDefault) VIDEO_PLAYER_BUILT_IN else VIDEO_PLAYER_SITE, segmented = true),
+                //the segments are short: the summary tells what the chosen one is
+                Row.Choice(Key.VIDEO_PLAYER, string(R.string.settings_video_player),
+                    string(R.string.settings_video_player_summary) + "\n" +
+                            store.defaultPlayer.let { context.getString(R.string.settings_video_player_chosen, string(it.title), string(it.summary)) },
+                    FullscreenPlayer.entries.map { string(it.shortTitle) }, store.defaultPlayer.ordinal, segmented = true),
                 Row.Toggle(Key.VIDEO_HINT, string(R.string.settings_video_hint), string(R.string.settings_video_hint_summary),
                     store.pageVideoHint)))
         }

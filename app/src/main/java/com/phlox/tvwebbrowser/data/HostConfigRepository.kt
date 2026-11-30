@@ -3,6 +3,7 @@ package com.phlox.tvwebbrowser.data
 import android.util.LruCache
 import com.phlox.tvwebbrowser.model.HostConfig
 import com.phlox.tvwebbrowser.model.dao.HostsDao
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.webengine.SiteView
 import java.util.concurrent.ConcurrentHashMap
 
@@ -24,7 +25,7 @@ class HostConfigRepository(private val dao: HostsDao) {
     private val adBlockSettings = ConcurrentHashMap<String, Boolean>()
     private val siteViewSettings = ConcurrentHashMap<String, SiteView>()
     /** The player of fullscreen videos: decided on the main thread when a video goes fullscreen, so in memory too */
-    private val builtInPlayerSettings = ConcurrentHashMap<String, Boolean>()
+    private val playerSettings = ConcurrentHashMap<String, FullscreenPlayer>()
     /** The page zoom: the scripts of pages ask for it on the threads of the engines when a page starts */
     private val pageZoomSettings = ConcurrentHashMap<String, Int>()
     /** The sites the site filter lets in, by their registrable domain: [allowed at, allowed until] */
@@ -52,7 +53,7 @@ class HostConfigRepository(private val dao: HostsDao) {
         reload(host)
     }
 
-    /** Loads [adBlockSetting]s, [siteViewSetting]s, [builtInPlayerSetting]s and [pageZoomSetting]s, once */
+    /** Loads [adBlockSetting]s, [siteViewSetting]s, [playerSetting]s and [pageZoomSetting]s, once */
     suspend fun loadSiteSettings() {
         if (siteSettingsLoaded) return
         //settings changed while loading are newer
@@ -61,7 +62,9 @@ class HostConfigRepository(private val dao: HostsDao) {
             //a view of a newer version is no setting
             SiteView.ofCode(setting.siteView)?.let { siteViewSettings.putIfAbsent(setting.hostName, it) }
         }
-        dao.builtInPlayerSettings().forEach { builtInPlayerSettings.putIfAbsent(it.hostName, it.builtInPlayer) }
+        dao.playerSettings().forEach { setting ->
+            FullscreenPlayer.ofCode(setting.player)?.let { playerSettings.putIfAbsent(setting.hostName, it) }
+        }
         dao.pageZoomSettings().forEach { pageZoomSettings.putIfAbsent(it.hostName, it.pageZoom) }
         dao.allowedSites().forEach { allowedSites.putIfAbsent(it.hostName, longArrayOf(it.allowedAt, it.allowedUntil)) }
         siteSettingsLoaded = true
@@ -100,18 +103,17 @@ class HostConfigRepository(private val dao: HostsDao) {
     }
 
     /**
-     * The player of fullscreen videos of the host (true: the built-in one, false: the site's); null if it has none
-     * (or [loadSiteSettings] was not done yet)
+     * The player of fullscreen videos of the host; null if it has none (or [loadSiteSettings] was not done yet)
      */
-    fun builtInPlayerSetting(host: String): Boolean? = builtInPlayerSettings[host]
+    fun playerSetting(host: String): FullscreenPlayer? = playerSettings[host]
 
     /**
-     * Sets the player of fullscreen videos of the host, null to follow the default. [builtInPlayerSetting] gives the
-     * new value right away, before the write is done.
+     * Sets the player of fullscreen videos of the host, null to follow the default. [playerSetting] gives the new
+     * value right away, before the write is done.
      */
-    suspend fun setBuiltInPlayer(host: String, builtInPlayer: Boolean?) {
-        if (builtInPlayer == null) builtInPlayerSettings.remove(host) else builtInPlayerSettings[host] = builtInPlayer
-        dao.setBuiltInPlayer(host, builtInPlayer)
+    suspend fun setPlayer(host: String, player: FullscreenPlayer?) {
+        if (player == null) playerSettings.remove(host) else playerSettings[host] = player
+        dao.setPlayer(host, player?.code)
         reload(host)
     }
 
@@ -162,7 +164,7 @@ class HostConfigRepository(private val dao: HostsDao) {
         dao.resetSiteSettings()
         adBlockSettings.clear()
         siteViewSettings.clear()
-        builtInPlayerSettings.clear()
+        playerSettings.clear()
         pageZoomSettings.clear()
         cache.evictAll()
     }

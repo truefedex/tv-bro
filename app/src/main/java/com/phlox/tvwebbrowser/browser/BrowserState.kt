@@ -2,6 +2,7 @@ package com.phlox.tvwebbrowser.browser
 
 import android.content.Intent
 import com.phlox.tvwebbrowser.model.BrowserTab
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.model.HostConfig
 import com.phlox.tvwebbrowser.webengine.SiteView
 
@@ -32,10 +33,10 @@ data class CurrentTabState(
     val siteView: SiteView = SiteView.MOBILE,
     /** The site view is the default for all sites, not a setting of this site */
     val siteViewIsDefault: Boolean = true,
-    /** The videos the site puts in fullscreen go to the built-in player (TV), not to its own */
-    val builtInPlayer: Boolean = true,
+    /** The player of the videos the site puts in fullscreen (TV) */
+    val player: FullscreenPlayer = FullscreenPlayer.BUILT_IN,
     /** That player is the default for all sites, not a setting of this site */
-    val builtInPlayerIsDefault: Boolean = true,
+    val playerIsDefault: Boolean = true,
     /** The engine can clear the data of the site */
     val siteDataClearable: Boolean = false
 )

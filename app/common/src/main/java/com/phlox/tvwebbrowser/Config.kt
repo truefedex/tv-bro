@@ -2,6 +2,7 @@ package com.phlox.tvwebbrowser
 
 import android.annotation.SuppressLint
 import android.content.SharedPreferences
+import com.phlox.tvwebbrowser.model.FullscreenPlayer
 import com.phlox.tvwebbrowser.net.DnsSettings
 import com.phlox.tvwebbrowser.net.ProxySettings
 import com.phlox.tvwebbrowser.utils.Utils
@@ -50,7 +51,9 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         /** "Don't show again" of the dialog that told about the built-in player before its toast ([builtInPlayerIntroShown]) */
         const val BUILT_IN_PLAYER_HINT_SUPPRESS_KEY = "built_in_player_hint_suppress"
         const val BUILT_IN_PLAYER_INTRO_SHOWN_KEY = "built_in_player_intro_shown"
-        const val BUILT_IN_PLAYER_BY_DEFAULT_KEY = "built_in_player_by_default"
+        /** The choice of the versions with two players (true: the built-in one) */
+        const val LEGACY_BUILT_IN_PLAYER_BY_DEFAULT_KEY = "built_in_player_by_default"
+        const val DEFAULT_PLAYER_KEY = "default_player"
         /** The toast about the built-in player shows the first times it opens */
         const val BUILT_IN_PLAYER_INTRO_TIMES = 3
         const val DIRECT_NAVIGATION_MODE_HINT_SUPPRESS_KEY = "direct_navigation_mode_hint_suppress"
@@ -249,13 +252,19 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         }
 
     /**
-     * Videos that pages put in fullscreen go to the built-in player by themselves (true) or stay in the player of the
-     * site (false), on TV; a site may have its own choice ([com.phlox.tvwebbrowser.model.HostConfig.builtInPlayer])
+     * The player of the videos that pages put in fullscreen, on TV; a site may have its own choice
+     * ([com.phlox.tvwebbrowser.model.HostConfig.player]). The choice of older versions (the built-in player or the one
+     * of the site) is kept.
      */
-    var builtInPlayerByDefault: Boolean
-        get() = prefs.getBoolean(BUILT_IN_PLAYER_BY_DEFAULT_KEY, true)
+    var defaultPlayer: FullscreenPlayer
+        get() = when {
+            prefs.contains(DEFAULT_PLAYER_KEY) ->
+                FullscreenPlayer.ofCode(prefs.getInt(DEFAULT_PLAYER_KEY, -1)) ?: FullscreenPlayer.BUILT_IN
+            prefs.getBoolean(LEGACY_BUILT_IN_PLAYER_BY_DEFAULT_KEY, true) -> FullscreenPlayer.BUILT_IN
+            else -> FullscreenPlayer.SITE
+        }
         set(value) {
-            prefs.edit().putBoolean(BUILT_IN_PLAYER_BY_DEFAULT_KEY, value).apply()
+            prefs.edit().remove(LEGACY_BUILT_IN_PLAYER_BY_DEFAULT_KEY).putInt(DEFAULT_PLAYER_KEY, value.code).apply()
         }
 
     var directNavigationModeHintSuppress: Boolean
