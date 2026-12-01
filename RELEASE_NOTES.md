@@ -1,7 +1,5 @@
-* Kids profile behind a PIN (TV interface): own tabs, bookmarks, history and sign-ins, site filters
-* Custom DNS: DNS-over-HTTPS servers (Cloudflare, Google, AdGuard, Quad9, DNS.SB or your own)
-* Clear browsing data of each profile from the settings or a hotkey
-* New cursor setting: act as a mouse or a finger
-* Thanks to the migration to new WebView APIs, Incognito mode has been optimized.
-* WebView version: incognito mode and the kids profile need WebView 119 or newer
+* Long press of Back goes to the previous page (can be set to another action)
+* New player option for videos: site player without TV Bro controls (as before v3.x)
+* Fixed: the arrows of Gboard left text fields and repeated without end
+* Fixed: pages showed a crash error after returning to the app
 * Bugfixes and minor UI improvements

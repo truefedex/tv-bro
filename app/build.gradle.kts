@@ -14,8 +14,8 @@ android {
 
     defaultConfig {
         applicationId = "com.phlox.tvwebbrowser"
-        versionCode = 86
-        versionName = "3.1.0"
+        versionCode = 87
+        versionName = "3.1.1"
     }
 
     signingConfigs {
