@@ -1014,7 +1014,7 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
                 val event = if (shell.keyboardArrowsLeaveTextFields) KeyboardArrows.asDpad(keyEvent, currentFocus) else keyEvent
                 backNavigationEventsAdapter.dispatchKeyEvent(event)
 
-                val keyCode = if (event.keyCode != 0) event.keyCode else event.scanCode
+                val keyCode = event.keyCode
                 val keyCodeBackNavigation = keyCode == KeyEvent.KEYCODE_ESCAPE ||
                         keyCode == KeyEvent.KEYCODE_BUTTON_B || keyCode == KeyEvent.KEYCODE_BACK
                 if (keyCodeBackNavigation && isFullscreen) {

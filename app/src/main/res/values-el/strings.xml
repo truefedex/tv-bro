@@ -595,6 +595,7 @@
     <string name="settings_keys_default">Προεπιλογή</string>
     <string name="settings_keys_max_d">Μια ενέργεια έχει έως %d πλήκτρα: ένα νέο αντικαθιστά το παλαιότερο</string>
     <string name="settings_key_taken_s_s">Το %1$s έχει οριστεί για «%2$s». Πατήστε το ξανά για να οριστεί εδώ</string>
+    <string name="settings_key_unsupported">Αυτό το πλήκτρο δεν υποστηρίζεται. Πατήστε άλλο</string>
     <string name="settings_engine_debug">Εντοπισμός σφαλμάτων μηχανής ιστού</string>
     <string name="settings_engine_debug_summary">Ένας υπολογιστής συνδεδεμένος για εντοπισμό σφαλμάτων μπορεί να δει σελίδες και cookies</string>
     <string name="settings_history_retention">Διατήρηση ιστορικού</string>

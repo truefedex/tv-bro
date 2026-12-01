@@ -622,6 +622,7 @@
   <string name="settings_keys_default">Типово</string>
   <string name="settings_keys_max_d">Дія має до %d клавіш: нова замінює найстарішу</string>
   <string name="settings_key_taken_s_s">%1$s призначено на «%2$s». Натисніть її ще раз, щоб призначити сюди</string>
+  <string name="settings_key_unsupported">Ця клавіша не підтримується. Натисніть іншу</string>
   <string name="settings_engine_debug">Налагодження вебрушія</string>
   <string name="settings_engine_debug_summary">Комп\'ютер, підключений для налагодження, може бачити сторінки й cookie</string>
   <string name="settings_history_retention">Зберігати історію</string>

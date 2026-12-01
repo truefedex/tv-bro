@@ -609,6 +609,7 @@
     <string name="settings_keys_default">Predeterminado</string>
     <string name="settings_keys_max_d">Una acción tiene hasta %d teclas: una nueva sustituye a la más antigua</string>
     <string name="settings_key_taken_s_s">%1$s está asignada a «%2$s». Púlsela otra vez para asignarla aquí</string>
+    <string name="settings_key_unsupported">Esta tecla no es compatible. Pulsa otra</string>
     <string name="settings_engine_debug">Depuración del motor web</string>
     <string name="settings_engine_debug_summary">Un ordenador conectado para depurar puede ver las páginas y las cookies</string>
     <string name="settings_history_retention">Conservar el historial</string>

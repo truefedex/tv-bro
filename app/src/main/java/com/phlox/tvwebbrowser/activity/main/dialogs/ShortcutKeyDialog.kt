@@ -17,8 +17,9 @@ import com.phlox.tvwebbrowser.utils.NavigationReservedShortcutKeyCodes
  * to its keys and the dialog closes. A key another action has is added only when it is pressed a second
  * time, after the dialog told which action loses it. Clear removes all keys of the action, Default gives it
  * its default keys again. The keys of the browser navigation (the D-pad, OK, Back) still move the focus to
- * the buttons, so they can not be set. A dialog has its own window, so the keys do not reach the shortcuts
- * of the activity while it is open.
+ * the buttons, so they can not be set; nor can the buttons the system knows no key code of
+ * ([KeyEvent.KEYCODE_UNKNOWN]), which the dialog tells. A dialog has its own window, so the keys do not
+ * reach the shortcuts of the activity while it is open.
  */
 class ShortcutKeyDialog(context: Context, private val shortcut: Shortcut) : AlertDialog(context) {
     private val shortcutMgr = ShortcutMgr.getInstance(context)
@@ -56,15 +57,13 @@ class ShortcutKeyDialog(context: Context, private val shortcut: Shortcut) : Aler
         return message
     }
 
-    private fun resolveKeyCode(event: KeyEvent): Int = if (event.keyCode != 0) event.keyCode else event.scanCode
-
     private fun isReserved(event: KeyEvent) =
-        resolveKeyCode(event) in NavigationReservedShortcutKeyCodes.reservedForUserShortcuts
+        event.keyCode in NavigationReservedShortcutKeyCodes.reservedForUserShortcuts
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (isReserved(event)) return super.onKeyDown(keyCode, event)
         //a modifier waits for the key it is held with
-        if (!KeyBinding.isModifierKey(resolveKeyCode(event)) && event.repeatCount == 0) {
+        if (!KeyBinding.isModifierKey(keyCode) && event.repeatCount == 0) {
             downModifiers = event.modifiers
             event.startTracking()
         }
@@ -73,14 +72,21 @@ class ShortcutKeyDialog(context: Context, private val shortcut: Shortcut) : Aler
 
     override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
         if (isReserved(event)) return super.onKeyLongPress(keyCode, event)
-        longPressBinding = KeyBinding(resolveKeyCode(event), event.modifiers, longPress = true)
+        if (keyCode != KeyEvent.KEYCODE_UNKNOWN) {
+            longPressBinding = KeyBinding(keyCode, event.modifiers, longPress = true)
+        }
         return true
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (isReserved(event)) return super.onKeyUp(keyCode, event)
-        if (KeyBinding.isModifierKey(resolveKeyCode(event))) return true
-        val binding = longPressBinding ?: KeyBinding(resolveKeyCode(event), downModifiers)
+        if (KeyBinding.isModifierKey(keyCode)) return true
+        if (keyCode == KeyEvent.KEYCODE_UNKNOWN) {
+            keyToMove = null
+            setMessage(context.getString(R.string.settings_key_unsupported))
+            return true
+        }
+        val binding = longPressBinding ?: KeyBinding(keyCode, downModifiers)
         longPressBinding = null
         val owner = shortcutMgr.shortcutOf(binding)
         if (owner != null && owner != shortcut && keyToMove != binding) {

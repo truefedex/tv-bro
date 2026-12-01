@@ -670,6 +670,7 @@
     <string name="settings_keys_default">Default</string>
     <string name="settings_keys_max_d">An action has up to %d keys: a new one replaces the oldest</string>
     <string name="settings_key_taken_s_s">%1$s is set for “%2$s”. Press it again to set it here instead</string>
+    <string name="settings_key_unsupported">This button is not supported. Press another one</string>
     <!-- Advanced -->
     <string name="settings_engine_debug">Web engine debugging</string>
     <string name="settings_engine_debug_summary">A computer connected for debugging can see pages and cookies</string>

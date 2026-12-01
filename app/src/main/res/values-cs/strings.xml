@@ -623,6 +623,7 @@
     <string name="settings_keys_default">Výchozí</string>
     <string name="settings_keys_max_d">Akce může mít nejvýše %d klávesy: nová nahradí nejstarší</string>
     <string name="settings_key_taken_s_s">%1$s je nastavena pro „%2$s“. Stiskněte ji znovu a nastaví se zde</string>
+    <string name="settings_key_unsupported">Toto tlačítko není podporováno. Stiskněte jiné</string>
     <string name="settings_engine_debug">Ladění webového jádra</string>
     <string name="settings_engine_debug_summary">Počítač připojený k ladění může vidět stránky a soubory cookie</string>
     <string name="settings_history_retention">Uchovávat historii</string>

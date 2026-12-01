@@ -608,6 +608,7 @@
   <string name="settings_keys_default">Predefinito</string>
   <string name="settings_keys_max_d">Un\'azione ha fino a %d tasti: uno nuovo sostituisce il più vecchio</string>
   <string name="settings_key_taken_s_s">%1$s è assegnato a «%2$s». Premilo di nuovo per assegnarlo qui</string>
+  <string name="settings_key_unsupported">Questo tasto non è supportato. Premine un altro</string>
   <string name="settings_engine_debug">Debug del motore web</string>
   <string name="settings_engine_debug_summary">Un computer collegato per il debug può vedere le pagine e i cookie</string>
   <string name="settings_history_retention">Conserva la cronologia</string>

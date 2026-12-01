@@ -622,6 +622,7 @@
   <string name="settings_keys_default">По умолчанию</string>
   <string name="settings_keys_max_d">У действия до %d клавиш: новая заменяет самую старую</string>
   <string name="settings_key_taken_s_s">%1$s назначена на «%2$s». Нажмите её ещё раз, чтобы назначить сюда</string>
+  <string name="settings_key_unsupported">Эта клавиша не поддерживается. Нажмите другую</string>
   <string name="settings_engine_debug">Отладка веб-движка</string>
   <string name="settings_engine_debug_summary">Компьютер, подключённый для отладки, может видеть страницы и cookie</string>
   <string name="settings_history_retention">Хранить историю</string>
