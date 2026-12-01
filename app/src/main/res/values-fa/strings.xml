@@ -583,6 +583,7 @@
   <string name="settings_cursor_pointer_touch">انگشت</string>
   <string name="settings_group_keys">کلیدهای ریموت</string>
   <string name="settings_press_key">یک کلید ریموت را فشار دهید تا به این عمل افزوده شود. برای افزودن فشار طولانی آن را نگه دارید</string>
+  <string name="settings_key_back_long">کلید بازگشت را فقط به‌صورت فشار طولانی می‌توان افزود</string>
   <string name="settings_key_now_s">اکنون: %s</string>
   <string name="next_tab">زبانه بعدی</string>
   <string name="previous_tab">زبانه قبلی</string>

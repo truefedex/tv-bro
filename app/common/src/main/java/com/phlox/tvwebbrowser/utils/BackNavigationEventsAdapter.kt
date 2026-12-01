@@ -26,8 +26,15 @@ import android.view.ViewConfiguration
  * With [gameControllersLongPressBForBackNavigation] (the direct navigation mode, where a short B
  * goes to the page), keys of game controllers go back on a long press only; remotes and keyboards
  * still go back on a short one.
+ *
+ * A BACK key held for [longPressBackMs] may run an action instead ([onLongPressBack]); in every other
+ * case its release is a Back, however long it was held.
+ *
+ * @param onLongPressBack takes a long press of the BACK key while the key is still held and returns what to do
+ * on its release (maybe nothing); null if it has no action now, the release is a Back then
  */
 class BackNavigationEventsAdapter(
+    private val onLongPressBack: () -> (() -> Unit)? = { null },
     private val onEmulatedBackEvent: () -> Unit,
 ) {
     var gameControllersLongPressBForBackNavigation: Boolean = false
@@ -39,6 +46,14 @@ class BackNavigationEventsAdapter(
 
     private val handler = Handler(Looper.getMainLooper())
     private val longPressRunnable = Runnable { fireBack() }
+    private val longPressBackRunnable = Runnable {
+        if (!keyPressActive || !keyPressBackOnRelease) return@Runnable
+        longPressBackRelease = onLongPressBack() ?: return@Runnable
+        keyPressBackOnRelease = false
+    }
+
+    /** What the release of the BACK key does after its long press; null if the press is not such one. */
+    private var longPressBackRelease: (() -> Unit)? = null
 
     /** Between the DOWN that started a key press and its UP. */
     private var keyPressActive = false
@@ -52,6 +67,8 @@ class BackNavigationEventsAdapter(
     private var mouseBackOnRelease = false
 
     fun dispatchSystemBackNavigationEvent(): Boolean {
+        // the release of that press, which may come before its UP and long after its last key event
+        if (longPressBackRelease != null) return false
         if (!takeChannel(Channel.SYSTEM, SystemClock.uptimeMillis())) return false
         fireBack()
         return true
@@ -67,17 +84,23 @@ class BackNavigationEventsAdapter(
                 keyPressActive = true
                 val longPressOnly = gameControllersLongPressBForBackNavigation && isControllerKey(event)
                 keyPressBackOnRelease = !longPressOnly
-                handler.removeCallbacks(longPressRunnable)
+                longPressBackRelease = null
+                cancelLongPress()
+                val held = event.eventTime - event.downTime
                 if (longPressOnly) {
-                    val held = event.eventTime - event.downTime
                     handler.postDelayed(longPressRunnable, (LONG_PRESS_TIMEOUT_MS - held).coerceAtLeast(0L))
+                } else if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                    handler.postDelayed(longPressBackRunnable, (longPressBackMs - held).coerceAtLeast(0L))
                 }
             }
             KeyEvent.ACTION_UP -> {
                 // a canceled release is still a Back (see the class comment)
-                handler.removeCallbacks(longPressRunnable)
+                val longPressRelease = longPressBackRelease
+                longPressBackRelease = null
+                cancelLongPress()
                 if (keyPressActive && keyPressBackOnRelease) fireBack()
                 keyPressActive = false
+                longPressRelease?.invoke()
             }
         }
         return true
@@ -109,9 +132,14 @@ class BackNavigationEventsAdapter(
      * callback handles Back (seen on Android 16), the release of every BACK key comes canceled.
      */
     fun consumeCurrentPress() {
-        handler.removeCallbacks(longPressRunnable)
+        cancelLongPress()
         keyPressBackOnRelease = false
         mouseBackOnRelease = false
+    }
+
+    private fun cancelLongPress() {
+        handler.removeCallbacks(longPressRunnable)
+        handler.removeCallbacks(longPressBackRunnable)
     }
 
     /** False when another channel took the same press; else the press belongs to [channel] now. */
@@ -146,5 +174,13 @@ class BackNavigationEventsAdapter(
         private const val TAG = "BackNavigationEventsAdapter"
         private const val SAME_PRESS_WINDOW_MS = 1000L
         private val LONG_PRESS_TIMEOUT_MS = ViewConfiguration.getLongPressTimeout().toLong()
+        private const val MIN_LONG_PRESS_BACK_MS = 600L
+
+        /**
+         * How long the BACK key is held for its long press: longer than other keys by default, since leaving
+         * the page by a slow press of Back would surprise; a longer delay the user set in the system is kept.
+         */
+        val longPressBackMs: Long
+            get() = ViewConfiguration.getLongPressTimeout().toLong().coerceAtLeast(MIN_LONG_PRESS_BACK_MS)
     }
 }

@@ -20,7 +20,21 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 class BackNavigationEventsAdapterTest {
     private var backs = 0
-    private val adapter = BackNavigationEventsAdapter(onEmulatedBackEvent = { backs++ })
+    private var longBacks = 0
+    private var longBackReleases = 0
+    /** Whether a long press of BACK has an action now */
+    private var longBackTaken = false
+    private val adapter = BackNavigationEventsAdapter(
+        onLongPressBack = {
+            if (longBackTaken) {
+                longBacks++
+                fun() { longBackReleases++ }
+            } else {
+                null
+            }
+        },
+        onEmulatedBackEvent = { backs++ }
+    )
 
     private fun key(action: Int, keyCode: Int = KeyEvent.KEYCODE_BACK, time: Long = 1000L, repeat: Int = 0,
                     flags: Int = 0, source: Int = InputDevice.SOURCE_KEYBOARD) =
@@ -182,5 +196,123 @@ class BackNavigationEventsAdapterTest {
         adapter.dispatchKeyEvent(key(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_B))
         adapter.dispatchKeyEvent(key(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_B))
         assertEquals(0, backs)
+    }
+
+    private fun hold(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+
+    private fun down(keyCode: Int = KeyEvent.KEYCODE_BACK, source: Int = InputDevice.SOURCE_KEYBOARD) =
+        adapter.dispatchKeyEvent(key(KeyEvent.ACTION_DOWN, keyCode, SystemClock.uptimeMillis(), source = source))
+
+    private fun up(keyCode: Int = KeyEvent.KEYCODE_BACK, source: Int = InputDevice.SOURCE_KEYBOARD) =
+        adapter.dispatchKeyEvent(key(KeyEvent.ACTION_UP, keyCode, SystemClock.uptimeMillis(), source = source))
+
+    @Test
+    fun longBackRunsItsActionOnceWhileHeld() {
+        longBackTaken = true
+        down()
+        hold(BackNavigationEventsAdapter.longPressBackMs - 10)
+        assertEquals(0, longBacks)
+        hold(20)
+        assertEquals(1, longBacks)
+        hold(5000)
+        assertEquals(0, longBackReleases)
+        up()
+        assertEquals(1, longBacks)
+        assertEquals(1, longBackReleases)
+        assertEquals(0, backs)
+    }
+
+    @Test
+    fun shortBackIsBackWhenTheLongOneHasAnAction() {
+        longBackTaken = true
+        down()
+        hold(100)
+        up()
+        hold(5000)
+        assertEquals(1, backs)
+        assertEquals(0, longBacks)
+    }
+
+    @Test
+    fun longBackWithoutActionIsBackOnRelease() {
+        down()
+        hold(5000)
+        assertEquals(0, backs)
+        up()
+        assertEquals(1, backs)
+    }
+
+    /** The system tells the release before the UP, and long after the last key event if the key does not repeat */
+    @Test
+    fun systemBackOfAHeldLongBackIsNotBack() {
+        longBackTaken = true
+        down()
+        hold(5000)
+        assertFalse(adapter.dispatchSystemBackNavigationEvent())
+        up()
+        assertEquals(0, backs)
+        assertEquals(1, longBacks)
+        assertEquals(1, longBackReleases)
+    }
+
+    /** Before Android 13 the activity goes back after the UP */
+    @Test
+    fun systemBackAfterALongBackIsNotBack() {
+        longBackTaken = true
+        down()
+        hold(5000)
+        up()
+        adapter.dispatchSystemBackNavigationEvent()
+        assertEquals(0, backs)
+    }
+
+    @Test
+    fun backsAfterALongBackWork() {
+        longBackTaken = true
+        down()
+        hold(1000)
+        up()
+        hold(100)
+        down()
+        up()
+        assertEquals(1, backs)
+        hold(2000)
+        adapter.dispatchSystemBackNavigationEvent()
+        assertEquals(2, backs)
+    }
+
+    @Test
+    fun consumedBackHasNoLongPress() {
+        longBackTaken = true
+        down()
+        adapter.consumeCurrentPress()
+        hold(5000)
+        up()
+        assertEquals(0, longBacks)
+        assertEquals(0, backs)
+    }
+
+    @Test
+    fun onlyTheBackKeyHasALongPressAction() {
+        longBackTaken = true
+        for (keyCode in intArrayOf(KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_B)) {
+            down(keyCode)
+            hold(5000)
+            up(keyCode)
+        }
+        assertEquals(0, longBacks)
+        assertEquals(2, backs)
+    }
+
+    /** In the direct navigation mode the long press of a game controller leaves the mode */
+    @Test
+    fun longBackOfAControllerIsBackInDirectNavigation() {
+        longBackTaken = true
+        adapter.gameControllersLongPressBForBackNavigation = true
+        down(source = InputDevice.SOURCE_GAMEPAD)
+        hold(5000)
+        up(source = InputDevice.SOURCE_GAMEPAD)
+        assertEquals(0, longBacks)
+        assertEquals(1, backs)
     }
 }

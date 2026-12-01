@@ -7,6 +7,7 @@ import com.phlox.tvwebbrowser.AppContext
 import com.phlox.tvwebbrowser.browser.BrowserCommands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -262,6 +263,42 @@ class ShortcutMgrTest {
         ShortcutMgr(prefs).save(Shortcut.VOICE_SEARCH, emptyList())
         prefs.edit().clear().commit()
         assertEquals(Shortcut.VOICE_SEARCH.defaultBindings.toList(), ShortcutMgr(prefs).bindingsOf(Shortcut.VOICE_SEARCH))
+    }
+
+    @Test
+    fun longBackGoesBackByDefault() {
+        val mgr = ShortcutMgr(prefs)
+        val release = mgr.handleLongBack(commands)!!
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("goBack"), commands.log)
+        release()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("goBack"), commands.log)
+    }
+
+    /** The release would close what the action shows, so it runs after it */
+    @Test
+    fun longBackRunsAnActionClosedByBackOnRelease() {
+        val mgr = ShortcutMgr(prefs)
+        mgr.add(Shortcut.VOICE_SEARCH, KeyBinding.LONG_BACK)
+        assertEquals(emptyList<KeyBinding>(), mgr.bindingsOf(Shortcut.NAVIGATE_BACK))
+        val release = mgr.handleLongBack(commands)!!
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(emptyList<String>(), commands.log)
+        release()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("startVoiceSearch"), commands.log)
+    }
+
+    /** Keys the user set stay as they are, also a Back of an older version (versions before 2.1.0 took a short one) */
+    @Test
+    fun longBackOfNoActionIsNotTaken() {
+        val mgr = ShortcutMgr(prefs)
+        mgr.save(Shortcut.NAVIGATE_BACK, listOf(KeyBinding(KeyEvent.KEYCODE_BACK)))
+        assertNull(mgr.handleLongBack(commands))
+        assertNull(ShortcutMgr(prefs).handleLongBack(commands))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(emptyList<String>(), commands.log)
     }
 
     private class RecordingCommands : BrowserCommands {

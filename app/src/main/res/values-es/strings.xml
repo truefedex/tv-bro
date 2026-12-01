@@ -598,6 +598,7 @@
     <string name="settings_cursor_pointer_touch">Dedo</string>
     <string name="settings_group_keys">Teclas del mando</string>
     <string name="settings_press_key">Pulsa una tecla del mando para añadirla a esta acción. Mantenla pulsada para añadir una pulsación larga</string>
+    <string name="settings_key_back_long">La tecla Atrás solo se puede añadir como pulsación larga</string>
     <string name="settings_key_now_s">Ahora: %s</string>
     <string name="next_tab">Pestaña siguiente</string>
     <string name="previous_tab">Pestaña anterior</string>

@@ -1402,34 +1402,50 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
     }
 
+    /** The callbacks of Back, see [registerBackCallbacks] */
+    private val backCallbacks = ArrayList<OnBackPressedCallback>()
+
+    /**
+     * While Back opens or closes the bar, its address not edited; the plate of the hint only shows over the page, and the direct navigation
+     * mode (not the grab mode) stays while the user goes through the pages
+     */
+    override fun takesLongBack(): Boolean = !vb.vActionBar.isEditingAddress() && backCallbacks.filter { it.isEnabled }.all {
+        it === menuBackCallback || it === pageVideoHint.backCallback ||
+                (it === cursorModesBackCallback && !cursorModes.grab)
+    }
+
     override fun registerBackCallbacks(dispatcher: OnBackPressedDispatcher, fullscreen: OnBackPressedCallback) {
         //the enabled callback added last goes first
-        dispatcher.addCallback(activity, menuBackCallback)
-        dispatcher.addCallback(activity, addressSuggestionsBackCallback)
+        fun add(callback: OnBackPressedCallback) {
+            dispatcher.addCallback(activity, callback)
+            backCallbacks += callback
+        }
+        add(menuBackCallback)
+        add(addressSuggestionsBackCallback)
         //Back on the hint plate opens the bar at the Videos panel; it shows only while nothing else is open
-        dispatcher.addCallback(activity, pageVideoHint.backCallback)
-        dispatcher.addCallback(activity, findBackCallback)
-        dispatcher.addCallback(activity, vb.vSitePanel.backCallback)
-        dispatcher.addCallback(activity, vb.vTabMenu.backCallback)
-        dispatcher.addCallback(activity, vb.vBookmarksPanel.backCallback)
-        dispatcher.addCallback(activity, vb.vDownloadsScreen.backCallback)
-        dispatcher.addCallback(activity, vb.vHistoryScreen.backCallback)
-        dispatcher.addCallback(activity, vb.vSendScreen.backCallback)
-        dispatcher.addCallback(activity, vb.vSettingsScreen.backCallback)
-        dispatcher.addCallback(activity, vb.vDownloadsPanel.backCallback)
-        dispatcher.addCallback(activity, vb.vVideosPanel.backCallback)
-        dispatcher.addCallback(activity, vb.vPopupMenu.backCallback)
-        dispatcher.addCallback(activity, fullscreen)
-        dispatcher.addCallback(activity, videoMode.backCallback)
-        dispatcher.addCallback(activity, vb.vCursorMenu.backCallback)
-        dispatcher.addCallback(activity, cursorModesBackCallback)
+        add(pageVideoHint.backCallback)
+        add(findBackCallback)
+        add(vb.vSitePanel.backCallback)
+        add(vb.vTabMenu.backCallback)
+        add(vb.vBookmarksPanel.backCallback)
+        add(vb.vDownloadsScreen.backCallback)
+        add(vb.vHistoryScreen.backCallback)
+        add(vb.vSendScreen.backCallback)
+        add(vb.vSettingsScreen.backCallback)
+        add(vb.vDownloadsPanel.backCallback)
+        add(vb.vVideosPanel.backCallback)
+        add(vb.vPopupMenu.backCallback)
+        add(fullscreen)
+        add(videoMode.backCallback)
+        add(vb.vCursorMenu.backCallback)
+        add(cursorModesBackCallback)
         //the choice of a stream over the fullscreen video: Back stays with the player of the page, whatever the mode of
         //the cursor (the video mode is off meanwhile, so the callback of the cursor modes may be on)
-        dispatcher.addCallback(activity, videoChoiceBackCallback)
+        add(videoChoiceBackCallback)
         //the built-in player over everything: Back closes it, whatever the cursor of the page under it does
-        dispatcher.addCallback(activity, vb.vPlayerScreen.backCallback)
+        add(vb.vPlayerScreen.backCallback)
         //the voice input of the bookmarks search: Back cancels it
-        dispatcher.addCallback(activity, bookmarksVoiceSearch.backCallback)
+        add(bookmarksVoiceSearch.backCallback)
     }
 
     /**

@@ -611,6 +611,7 @@
   <string name="settings_cursor_pointer_touch">Палець</string>
   <string name="settings_group_keys">Клавіші пульта</string>
   <string name="settings_press_key">Натисніть клавішу на пульті, щоб додати її до цієї дії. Утримуйте її, щоб додати довге натискання</string>
+  <string name="settings_key_back_long">Клавішу «Назад» можна додати лише як довге натискання</string>
   <string name="settings_key_now_s">Зараз: %s</string>
   <string name="next_tab">Наступна вкладка</string>
   <string name="previous_tab">Попередня вкладка</string>

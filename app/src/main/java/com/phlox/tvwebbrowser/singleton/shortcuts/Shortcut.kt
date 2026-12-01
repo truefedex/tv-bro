@@ -13,7 +13,8 @@ import com.phlox.tvwebbrowser.R
  */
 enum class Shortcut(val titleResId: Int, val prefsKey: String, vararg val defaultBindings: KeyBinding) {
     //no Alt+arrows: the D-pad keys are reserved for the navigation (NavigationReservedShortcutKeyCodes)
-    NAVIGATE_BACK(R.string.navigate_back, "shortcut_nav_back"),
+    //a short BACK opens and closes the bar
+    NAVIGATE_BACK(R.string.navigate_back, "shortcut_nav_back", KeyBinding.LONG_BACK),
     NAVIGATE_FORWARD(R.string.navigate_forward, "shortcut_nav_forward", KeyBinding(KeyEvent.KEYCODE_FORWARD)),
     NAVIGATE_HOME(R.string.navigate_home, "shortcut_nav_home",
         KeyBinding(KeyEvent.KEYCODE_MOVE_HOME, KeyEvent.META_ALT_ON)),
@@ -38,6 +39,11 @@ enum class Shortcut(val titleResId: Int, val prefsKey: String, vararg val defaul
     MEDIA_FAST_FORWARD(R.string.media_fast_forward, "shortcut_media_fast_forward",
         KeyBinding(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)),
     CLEAR_BROWSING_DATA(R.string.clear_browsing_data, "shortcut_clear_browsing_data");
+
+    /**
+     * The action shows what the release of a Back key still held would close: a dialog, the keyboard, the voice input
+     */
+    val closedByBack: Boolean get() = this == VOICE_SEARCH || this == FIND_IN_PAGE || this == CLEAR_BROWSING_DATA
 
     companion object {
         /** The most keys an action keeps: a new one drops the oldest */
@@ -83,6 +89,8 @@ class KeyBinding(val keyCode: Int, modifiers: Int = 0, val longPress: Boolean = 
 
     companion object {
         val NONE = KeyBinding(0)
+        /** The only press of the BACK key a shortcut may have */
+        val LONG_BACK = KeyBinding(KeyEvent.KEYCODE_BACK, longPress = true)
 
         /** The modifiers a binding tells apart: not the side of a key, the lock keys or Fn */
         private const val MODIFIERS_MASK = KeyEvent.META_CTRL_ON or KeyEvent.META_ALT_ON or

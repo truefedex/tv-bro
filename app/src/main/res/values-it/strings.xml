@@ -597,6 +597,7 @@
   <string name="settings_cursor_pointer_touch">Dito</string>
   <string name="settings_group_keys">Tasti del telecomando</string>
   <string name="settings_press_key">Premi un tasto del telecomando per aggiungerlo a questa azione. Tienilo premuto per aggiungere una pressione prolungata</string>
+  <string name="settings_key_back_long">Il tasto Indietro può essere aggiunto solo come pressione prolungata</string>
   <string name="settings_key_now_s">Ora: %s</string>
   <string name="next_tab">Scheda successiva</string>
   <string name="previous_tab">Scheda precedente</string>

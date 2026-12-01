@@ -611,6 +611,7 @@
   <string name="settings_cursor_pointer_touch">Palec</string>
   <string name="settings_group_keys">Przyciski pilota</string>
   <string name="settings_press_key">Naciśnij przycisk na pilocie, aby dodać go do tej akcji. Przytrzymaj go, aby dodać długie naciśnięcie</string>
+  <string name="settings_key_back_long">Przycisk Wstecz można dodać tylko jako długie naciśnięcie</string>
   <string name="settings_key_now_s">Teraz: %s</string>
   <string name="next_tab">Następna karta</string>
   <string name="previous_tab">Poprzednia karta</string>

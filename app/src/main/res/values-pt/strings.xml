@@ -598,6 +598,7 @@
     <string name="settings_cursor_pointer_touch">Dedo</string>
     <string name="settings_group_keys">Teclas do controle remoto</string>
     <string name="settings_press_key">Pressione uma tecla do controle remoto para adicioná-la a esta ação. Mantenha pressionada para adicionar um toque longo</string>
+    <string name="settings_key_back_long">A tecla Voltar só pode ser adicionada como toque longo</string>
     <string name="settings_key_now_s">Atual: %s</string>
     <string name="next_tab">Próxima aba</string>
     <string name="previous_tab">Aba anterior</string>

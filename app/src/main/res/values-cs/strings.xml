@@ -612,6 +612,7 @@
     <string name="settings_cursor_pointer_touch">Prst</string>
     <string name="settings_group_keys">Tlačítka ovladače</string>
     <string name="settings_press_key">Stiskněte tlačítko na ovladači a přidá se k této akci. Podržením přidáte dlouhé stisknutí</string>
+    <string name="settings_key_back_long">Tlačítko Zpět lze přidat jen jako dlouhé stisknutí</string>
     <string name="settings_key_now_s">Nyní: %s</string>
     <string name="next_tab">Další karta</string>
     <string name="previous_tab">Předchozí karta</string>

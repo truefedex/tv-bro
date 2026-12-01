@@ -569,6 +569,7 @@
   <string name="settings_cursor_pointer_touch">Ngón tay</string>
   <string name="settings_group_keys">Phím điều khiển</string>
   <string name="settings_press_key">Nhấn một phím trên điều khiển để thêm vào thao tác này. Giữ phím để thêm thao tác nhấn giữ</string>
+  <string name="settings_key_back_long">Phím Quay lại chỉ có thể được thêm dưới dạng nhấn giữ</string>
   <string name="settings_key_now_s">Hiện tại: %s</string>
   <string name="next_tab">Thẻ tiếp theo</string>
   <string name="previous_tab">Thẻ trước</string>

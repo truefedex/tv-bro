@@ -9,6 +9,7 @@ import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.singleton.shortcuts.KeyBinding
 import com.phlox.tvwebbrowser.singleton.shortcuts.Shortcut
 import com.phlox.tvwebbrowser.singleton.shortcuts.ShortcutMgr
+import com.phlox.tvwebbrowser.utils.BackNavigationEventsAdapter
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -96,5 +97,79 @@ class ShortcutKeyDialogTest {
         press(KeyEvent.KEYCODE_SEARCH)
         assertTrue(dialog.isShowing)
         assertEquals(Shortcut.VOICE_SEARCH, mgr.shortcutOf(KeyBinding(KeyEvent.KEYCODE_SEARCH)))
+    }
+
+    private fun sendBack(action: Int, held: Long = 0, repeat: Int = 0, flags: Int = 0) {
+        dialog.dispatchKeyEvent(KeyEvent(1000L, 1000L + held, action, KeyEvent.KEYCODE_BACK, repeat, 0, 0, 0, flags))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** Holds BACK until its long press; the release is left to the test */
+    private fun holdBack(flags: Int = 0) {
+        sendBack(KeyEvent.ACTION_DOWN, flags = flags)
+        sendBack(KeyEvent.ACTION_DOWN, held = BackNavigationEventsAdapter.longPressBackMs, repeat = 1,
+            flags = flags or KeyEvent.FLAG_LONG_PRESS)
+    }
+
+    private fun longPressBack() {
+        holdBack()
+        sendBack(KeyEvent.ACTION_UP, held = BackNavigationEventsAdapter.longPressBackMs + 500)
+    }
+
+    @Test
+    fun shortBackClosesTheDialog() {
+        sendBack(KeyEvent.ACTION_DOWN)
+        sendBack(KeyEvent.ACTION_DOWN, held = 450, repeat = 1, flags = KeyEvent.FLAG_LONG_PRESS)
+        assertTrue(dialog.isShowing)
+        sendBack(KeyEvent.ACTION_UP, held = 460)
+        assertFalse(dialog.isShowing)
+        assertTrue(mgr.hasDefaultBindings(Shortcut.REFRESH_PAGE))
+    }
+
+    @Test
+    fun longBackOfNoActionIsAddedAndItsReleaseClosesTheDialog() {
+        mgr.save(Shortcut.NAVIGATE_BACK, emptyList())
+        holdBack()
+        assertTrue(dialog.isShowing)
+        assertTrue(KeyBinding.LONG_BACK in mgr.bindingsOf(Shortcut.REFRESH_PAGE))
+        sendBack(KeyEvent.ACTION_UP, held = 1000)
+        assertFalse(dialog.isShowing)
+    }
+
+    @Test
+    fun longBackOfAnotherActionIsAddedWhenPressedAgain() {
+        longPressBack()
+        assertTrue(dialog.isShowing)
+        assertEquals(Shortcut.NAVIGATE_BACK, mgr.shortcutOf(KeyBinding.LONG_BACK))
+        longPressBack()
+        assertFalse(dialog.isShowing)
+        assertEquals(Shortcut.REFRESH_PAGE, mgr.shortcutOf(KeyBinding.LONG_BACK))
+    }
+
+    @Test
+    fun shortBackClosesTheDialogThatAsksToPressLongBackAgain() {
+        longPressBack()
+        sendBack(KeyEvent.ACTION_DOWN)
+        sendBack(KeyEvent.ACTION_UP)
+        assertFalse(dialog.isShowing)
+        assertEquals(Shortcut.NAVIGATE_BACK, mgr.shortcutOf(KeyBinding.LONG_BACK))
+    }
+
+    /** Where the system tells the release of BACK, it comes first and the UP comes canceled */
+    @Test
+    fun systemBackOfAHeldLongBackLeavesTheDialogThatAsks() {
+        holdBack()
+        dialog.onBackPressedDispatcher.onBackPressed()
+        sendBack(KeyEvent.ACTION_UP, held = 1000, flags = KeyEvent.FLAG_CANCELED)
+        assertTrue(dialog.isShowing)
+    }
+
+    @Test
+    fun backMadeOfAButtonOfAControllerIsNotAdded() {
+        mgr.save(Shortcut.NAVIGATE_BACK, emptyList())
+        holdBack(flags = KeyEvent.FLAG_FALLBACK)
+        sendBack(KeyEvent.ACTION_UP, held = 1000, flags = KeyEvent.FLAG_FALLBACK)
+        assertFalse(dialog.isShowing)
+        assertEquals(null, mgr.shortcutOf(KeyBinding.LONG_BACK))
     }
 }

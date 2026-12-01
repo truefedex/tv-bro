@@ -582,6 +582,7 @@
   <string name="settings_cursor_pointer_touch">Finger</string>
   <string name="settings_group_keys">Tasten der Fernbedienung</string>
   <string name="settings_press_key">Drücken Sie eine Taste auf der Fernbedienung, um sie dieser Aktion hinzuzufügen. Halten Sie sie gedrückt, um ein langes Drücken hinzuzufügen</string>
+  <string name="settings_key_back_long">Die Zurück-Taste kann nur als langes Drücken hinzugefügt werden</string>
   <string name="settings_key_now_s">Aktuell: %s</string>
   <string name="next_tab">Nächster Tab</string>
   <string name="previous_tab">Vorheriger Tab</string>

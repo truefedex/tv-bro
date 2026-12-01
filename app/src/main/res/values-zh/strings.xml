@@ -569,6 +569,7 @@
   <string name="settings_cursor_pointer_touch">手指</string>
   <string name="settings_group_keys">遥控器按键</string>
   <string name="settings_press_key">按下遥控器上的按键即可添加到此操作。按住可添加长按</string>
+  <string name="settings_key_back_long">返回键只能添加为长按</string>
   <string name="settings_key_now_s">当前：%s</string>
   <string name="next_tab">下一个标签页</string>
   <string name="previous_tab">上一个标签页</string>

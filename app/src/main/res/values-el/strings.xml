@@ -584,6 +584,7 @@
     <string name="settings_cursor_pointer_touch">Δάχτυλο</string>
     <string name="settings_group_keys">Πλήκτρα τηλεχειριστηρίου</string>
     <string name="settings_press_key">Πατήστε ένα πλήκτρο στο τηλεχειριστήριο για να το προσθέσετε σε αυτή την ενέργεια. Κρατήστε το πατημένο για να προσθέσετε παρατεταμένο πάτημα</string>
+    <string name="settings_key_back_long">Το πλήκτρο «Πίσω» μπορεί να προστεθεί μόνο ως παρατεταμένο πάτημα</string>
     <string name="settings_key_now_s">Τώρα: %s</string>
     <string name="next_tab">Επόμενη καρτέλα</string>
     <string name="previous_tab">Προηγούμενη καρτέλα</string>

@@ -658,6 +658,7 @@
     <string name="settings_cursor_pointer_touch">Finger</string>
     <string name="settings_group_keys">Keys of the remote</string>
     <string name="settings_press_key">Press a key on the remote to add it to this action. Hold it to add a long press</string>
+    <string name="settings_key_back_long">The Back key can be added only as a long press</string>
     <!-- %s: the key of the shortcut now -->
     <string name="settings_key_now_s">Now: %s</string>
     <string name="next_tab">Next tab</string>

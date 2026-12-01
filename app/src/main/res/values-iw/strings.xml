@@ -611,6 +611,7 @@
   <string name="settings_cursor_pointer_touch">אצבע</string>
   <string name="settings_group_keys">מקשי השלט</string>
   <string name="settings_press_key">לחץ על מקש בשלט כדי להוסיף אותו לפעולה זו. החזק אותו כדי להוסיף לחיצה ארוכה</string>
+  <string name="settings_key_back_long">אפשר להוסיף את מקש החזרה רק כלחיצה ארוכה</string>
   <string name="settings_key_now_s">עכשיו: %s</string>
   <string name="next_tab">הכרטיסייה הבאה</string>
   <string name="previous_tab">הכרטיסייה הקודמת</string>

@@ -979,6 +979,13 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
     }
 
     private val backNavigationEventsAdapter = BackNavigationEventsAdapter(
+        onLongPressBack = {
+            if (shell.takesLongBack() && !voiceSearchHelper.backCallback.isEnabled && !isSoftwareKeyboardVisible()) {
+                ShortcutMgr.getInstance(this).handleLongBack(commands)
+            } else {
+                null
+            }
+        },
         onEmulatedBackEvent = {
             Log.d(TAG, "onBackNavigation")
             if (!hideSoftwareKeyboardIfVisible()) {
@@ -1051,16 +1058,15 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
      * @return true if the IME was visible and a hide was requested.
      */
     private fun hideSoftwareKeyboardIfVisible(): Boolean {
-        val root = window.decorView.rootView
-        val insets = ViewCompat.getRootWindowInsets(root) ?: return false
-        if (!insets.isVisible(WindowInsetsCompat.Type.ime())) {
-            return false
-        }
-        val view = currentFocus ?: root
+        if (!isSoftwareKeyboardVisible()) return false
+        val view = currentFocus ?: window.decorView.rootView
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(view.windowToken, 0)
         return true
     }
+
+    private fun isSoftwareKeyboardVisible(): Boolean =
+        ViewCompat.getRootWindowInsets(window.decorView.rootView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
 
     private fun initiateVoiceSearch() {
         shell.showPage()

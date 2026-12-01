@@ -58,6 +58,12 @@ interface BrowserShell {
     fun onFullscreenChanged(fullscreen: Boolean) {}
 
     /**
+     * A long press of the Back key may run its shortcut now: a Back would go to the page or the bar over it, not to
+     * a panel, a screen or a video; else the press is an ordinary Back
+     */
+    fun takesLongBack(): Boolean = false
+
+    /**
      * A key event before the views and the shortcuts get it (Back goes to the back callbacks instead)
      * @return true if the shell took it
      */

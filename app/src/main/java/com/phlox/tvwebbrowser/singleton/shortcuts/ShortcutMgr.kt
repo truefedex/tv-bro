@@ -199,6 +199,19 @@ class ShortcutMgr @VisibleForTesting internal constructor(private val prefs: Sha
         }
     }
 
+    /**
+     * The BACK key was held long. The Back keys do not come to [handle]: the Back adapter of the activity tells
+     * their long press ([com.phlox.tvwebbrowser.utils.BackNavigationEventsAdapter]).
+     * @return what to do when the key is released (a [Shortcut.closedByBack] action runs only then, the others run
+     * at once), or null if no action has it
+     */
+    fun handleLongBack(commands: BrowserCommands): (() -> Unit)? {
+        val shortcut = shortcutOf(KeyBinding.LONG_BACK) ?: return null
+        if (shortcut.closedByBack) return { run(shortcut, commands) }
+        run(shortcut, commands)
+        return {}
+    }
+
     companion object {
         const val PREFS_SHORTCUTS = "shortcuts"
         private const val KEYS_SUFFIX = "_keys"

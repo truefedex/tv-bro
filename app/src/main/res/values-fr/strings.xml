@@ -598,6 +598,7 @@
     <string name="settings_cursor_pointer_touch">Doigt</string>
     <string name="settings_group_keys">Touches de la télécommande</string>
     <string name="settings_press_key">Appuyez sur une touche de la télécommande pour l\'ajouter à cette action. Maintenez-la pour ajouter un appui long</string>
+    <string name="settings_key_back_long">La touche Retour ne peut être ajoutée que comme appui long</string>
     <string name="settings_key_now_s">Actuellement : %s</string>
     <string name="next_tab">Onglet suivant</string>
     <string name="previous_tab">Onglet précédent</string>

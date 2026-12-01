@@ -598,6 +598,7 @@
     <string name="settings_cursor_pointer_touch">Dedo</string>
     <string name="settings_group_keys">Teclas do comando</string>
     <string name="settings_press_key">Prima uma tecla do comando para a adicionar a esta ação. Mantenha-a premida para adicionar uma pressão longa</string>
+    <string name="settings_key_back_long">A tecla Retroceder só pode ser adicionada como pressão longa</string>
     <string name="settings_key_now_s">Atual: %s</string>
     <string name="next_tab">Separador seguinte</string>
     <string name="previous_tab">Separador anterior</string>

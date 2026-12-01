@@ -4,7 +4,7 @@ import android.view.KeyEvent
 
 /**
  * Keys consumed by [DPADNavigationEventsAdapter] and [BackNavigationEventsAdapter].
- * User-configurable shortcuts must not use these codes.
+ * User-configurable shortcuts must not use these codes, except a long press of the BACK key.
  */
 object NavigationReservedShortcutKeyCodes {
     val dpadNavigationKeys: Set<Int> = intArrayOf(
