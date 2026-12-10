@@ -153,6 +153,7 @@
     <string name="add_this_page">Añadir esta página</string>
     <string name="add_this_page_to">Añadir esta página a \"%s\"</string>
     <string name="edit_bookmark_of_this_page">Editar el marcador de esta página</string>
+    <string name="bookmark_this_page">Añadir página a marcadores</string>
     <string name="page_title_and_host">%1$s · %2$s</string>
     <string name="bookmarked_host">En marcadores · %s</string>
     <plurals name="bookmark_count">
@@ -596,6 +597,11 @@
     <string name="settings_cursor_pointer_summary">Automática: ratón para sitios en la vista de ordenador o tableta, dedo en la vista móvil. El ratón señala los elementos y desplaza con la rueda, el dedo arrastra la página</string>
     <string name="settings_cursor_pointer_mouse">Ratón</string>
     <string name="settings_cursor_pointer_touch">Dedo</string>
+    <string name="settings_bar_focus">Foco al abrir la barra</string>
+    <string name="settings_bar_focus_summary">Lo que se selecciona al abrir la barra. Último: el botón seleccionado al cerrarla</string>
+    <string name="settings_bar_focus_address">Dirección</string>
+    <string name="settings_bar_focus_back">Atrás</string>
+    <string name="settings_bar_focus_last">Último</string>
     <string name="settings_group_keys">Teclas del mando</string>
     <string name="settings_press_key">Pulsa una tecla del mando para añadirla a esta acción. Mantenla pulsada para añadir una pulsación larga</string>
     <string name="settings_key_back_long">La tecla Atrás solo se puede añadir como pulsación larga</string>

@@ -152,6 +152,7 @@
     <string name="add_this_page">Προσθήκη αυτής της σελίδας</string>
     <string name="add_this_page_to">Προσθήκη αυτής της σελίδας στο «%s»</string>
     <string name="edit_bookmark_of_this_page">Επεξεργασία σελιδοδείκτη αυτής της σελίδας</string>
+    <string name="bookmark_this_page">Προσθήκη σελίδας στους σελιδοδείκτες</string>
     <string name="page_title_and_host">%1$s · %2$s</string>
     <string name="bookmarked_host">Στους σελιδοδείκτες · %s</string>
     <plurals name="bookmark_count">
@@ -582,6 +583,11 @@
     <string name="settings_cursor_pointer_summary">Αυτόματα: ποντίκι για ιστότοπους σε προβολή υπολογιστή ή τάμπλετ, δάχτυλο σε προβολή κινητού. Το ποντίκι δείχνει τα στοιχεία και κυλά με τη ροδέλα, το δάχτυλο σύρει τη σελίδα</string>
     <string name="settings_cursor_pointer_mouse">Ποντίκι</string>
     <string name="settings_cursor_pointer_touch">Δάχτυλο</string>
+    <string name="settings_bar_focus">Εστίαση στο άνοιγμα της γραμμής</string>
+    <string name="settings_bar_focus_summary">Τι είναι επιλεγμένο όταν ανοίγει η γραμμή. Τελευταίο: το κουμπί που ήταν επιλεγμένο όταν έκλεισε</string>
+    <string name="settings_bar_focus_address">Διεύθυνση</string>
+    <string name="settings_bar_focus_back">Πίσω</string>
+    <string name="settings_bar_focus_last">Τελευταίο</string>
     <string name="settings_group_keys">Πλήκτρα τηλεχειριστηρίου</string>
     <string name="settings_press_key">Πατήστε ένα πλήκτρο στο τηλεχειριστήριο για να το προσθέσετε σε αυτή την ενέργεια. Κρατήστε το πατημένο για να προσθέσετε παρατεταμένο πάτημα</string>
     <string name="settings_key_back_long">Το πλήκτρο «Πίσω» μπορεί να προστεθεί μόνο ως παρατεταμένο πάτημα</string>

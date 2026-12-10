@@ -339,6 +339,7 @@ class AppSettingsStore(
     override val supportsDarkening: Boolean
         get() = WebEngineFactory.supportsSetting(EngineSpecificSetting.ALGORITHMIC_DARKENING)
     override var darkening: Boolean by config::webviewUseAlgorithmicDarkeningWithDarkUiMode
+    override var barFocus: Config.BarFocus by config::barFocus
     /** Its observer sets the window flag */
     override var matchFrameRate: Boolean
         get() = config.matchFrameRate

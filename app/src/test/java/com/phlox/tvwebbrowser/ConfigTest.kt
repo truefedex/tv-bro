@@ -65,6 +65,16 @@ class ConfigTest {
     }
 
     @Test
+    fun theBarFocusesTheAddressUnlessChosen() {
+        assertEquals(Config.BarFocus.ADDRESS, config.barFocus)
+        config.barFocus = Config.BarFocus.LAST
+        assertEquals(Config.BarFocus.LAST, config.barFocus)
+        //a value this version does not know
+        config.prefs.edit().putString(Config.BAR_FOCUS_KEY, "TABS").commit()
+        assertEquals(Config.BarFocus.ADDRESS, config.barFocus)
+    }
+
+    @Test
     fun adBlockEnabledFollowsThePrefs() {
         //another process (incognito) writes the same prefs
         config.prefs.edit().putBoolean(Config.ADBLOCK_ENABLED_PREF_KEY, false).commit()

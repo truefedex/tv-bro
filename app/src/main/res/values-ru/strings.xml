@@ -153,6 +153,7 @@
   <string name="add_this_page">Добавить эту страницу</string>
   <string name="add_this_page_to">Добавить эту страницу в «%s»</string>
   <string name="edit_bookmark_of_this_page">Изменить закладку этой страницы</string>
+  <string name="bookmark_this_page">Добавить страницу в закладки</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">В закладках · %s</string>
   <plurals name="bookmark_count">
@@ -609,6 +610,11 @@
   <string name="settings_cursor_pointer_summary">Авто: мышь для сайтов в компьютерном и планшетном виде, палец в мобильном. Мышь наводится на элементы и крутит колесо, палец тянет страницу</string>
   <string name="settings_cursor_pointer_mouse">Мышь</string>
   <string name="settings_cursor_pointer_touch">Палец</string>
+  <string name="settings_bar_focus">Фокус при открытии панели</string>
+  <string name="settings_bar_focus_summary">Что выбрано, когда панель открывается. Последняя: кнопка, выбранная при её закрытии</string>
+  <string name="settings_bar_focus_address">Адрес</string>
+  <string name="settings_bar_focus_back">Назад</string>
+  <string name="settings_bar_focus_last">Последняя</string>
   <string name="settings_group_keys">Клавиши пульта</string>
   <string name="settings_press_key">Нажмите клавишу на пульте, чтобы добавить её к этому действию. Удерживайте её, чтобы добавить долгое нажатие</string>
   <string name="settings_key_back_long">Клавишу «Назад» можно добавить только как долгое нажатие</string>

@@ -150,6 +150,7 @@
   <string name="add_this_page">Thêm trang này</string>
   <string name="add_this_page_to">Thêm trang này vào \"%s\"</string>
   <string name="edit_bookmark_of_this_page">Sửa dấu trang của trang này</string>
+  <string name="bookmark_this_page">Đánh dấu trang này</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">Đã đánh dấu · %s</string>
   <plurals name="bookmark_count">
@@ -567,6 +568,11 @@
   <string name="settings_cursor_pointer_summary">Tự động: chuột cho trang ở chế độ xem máy tính hoặc máy tính bảng, ngón tay ở chế độ di động. Chuột di qua phần tử và cuộn bằng bánh xe, ngón tay kéo trang</string>
   <string name="settings_cursor_pointer_mouse">Chuột</string>
   <string name="settings_cursor_pointer_touch">Ngón tay</string>
+  <string name="settings_bar_focus">Tiêu điểm khi mở thanh</string>
+  <string name="settings_bar_focus_summary">Mục được chọn khi thanh mở ra. Cuối cùng: nút được chọn khi thanh đóng</string>
+  <string name="settings_bar_focus_address">Địa chỉ</string>
+  <string name="settings_bar_focus_back">Quay lại</string>
+  <string name="settings_bar_focus_last">Cuối cùng</string>
   <string name="settings_group_keys">Phím điều khiển</string>
   <string name="settings_press_key">Nhấn một phím trên điều khiển để thêm vào thao tác này. Giữ phím để thêm thao tác nhấn giữ</string>
   <string name="settings_key_back_long">Phím Quay lại chỉ có thể được thêm dưới dạng nhấn giữ</string>

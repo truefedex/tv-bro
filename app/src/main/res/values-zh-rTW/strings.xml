@@ -150,6 +150,7 @@
     <string name="add_this_page">新增此頁面</string>
     <string name="add_this_page_to">將此頁面新增至「%s」</string>
     <string name="edit_bookmark_of_this_page">編輯此頁面的書籤</string>
+    <string name="bookmark_this_page">將此頁加入書籤</string>
     <string name="page_title_and_host">%1$s · %2$s</string>
     <string name="bookmarked_host">已加入書籤 · %s</string>
     <plurals name="bookmark_count">
@@ -567,6 +568,11 @@
     <string name="settings_cursor_pointer_summary">自動：電腦版或平板版網站用滑鼠，行動版用手指。滑鼠可懸停並以滾輪捲動，手指拖曳頁面</string>
     <string name="settings_cursor_pointer_mouse">滑鼠</string>
     <string name="settings_cursor_pointer_touch">手指</string>
+    <string name="settings_bar_focus">開啟工具列時的焦點</string>
+    <string name="settings_bar_focus_summary">開啟工具列時選取的項目。上次：關閉時選取的按鈕</string>
+    <string name="settings_bar_focus_address">網址</string>
+    <string name="settings_bar_focus_back">返回</string>
+    <string name="settings_bar_focus_last">上次</string>
     <string name="settings_group_keys">遙控器按鍵</string>
     <string name="settings_press_key">按下遙控器上的按鍵即可加入此動作。按住即可加入長按</string>
     <string name="settings_key_back_long">返回鍵只能加入為長按</string>

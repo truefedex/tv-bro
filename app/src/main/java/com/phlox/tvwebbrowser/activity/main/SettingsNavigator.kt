@@ -57,7 +57,7 @@ class SettingsNavigator(
         SEARCH_ENGINE, SEARCH_URL, SEARCH_SUGGESTIONS, SEARCH_SUGGEST_URL, HOME_PAGE, HOME_PAGE_URL, HOME_PAGE_LINKS, HOME_PAGE_BOOKMARKS_FOLDER,
         CHANNEL_BOOKMARKS, CHANNEL_BOOKMARKS_SOURCE, CHANNEL_TABS, CHANNEL_DOWNLOADS,
         SITE_VIEW, USER_AGENT, USER_AGENT_STRING, AUTOPLAY, AD_BLOCK, TRACKING_PROTECTION, FILTER_LIST, REGIONAL_LIST, CUSTOM_LIST, UPDATE_LISTS, VIDEO_PLAYER, VIDEO_HINT,
-        INTERFACE, THEME, DARKENING, KEEP_SCREEN_ON, MATCH_FRAME_RATE,
+        INTERFACE, THEME, DARKENING, BAR_FOCUS, KEEP_SCREEN_ON, MATCH_FRAME_RATE,
         CURSOR_POINTER, CURSOR_SPEED, CURSOR_ACCELERATION, JOYSTICK, SHORTCUT,
         CLEAR_DATA, ENGINE_DEBUG, HISTORY_RETENTION, DOWNLOAD_FOLDER, PROXY, PROXY_TYPE, PROXY_HOST, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD, DNS, DNS_URL,
         INFO, UPDATE, AUTO_UPDATE, UPDATE_CHANNEL,
@@ -200,6 +200,8 @@ class SettingsNavigator(
         /** The engine can darken pages that have no dark look */
         val supportsDarkening: Boolean
         var darkening: Boolean
+        /** What has the focus when the bar opens (TV only) */
+        var barFocus: Config.BarFocus
         var keepScreenOn: Boolean
         /** The built-in player switches the display to the frame rate of the video (TV only) */
         var matchFrameRate: Boolean
@@ -590,6 +592,7 @@ class SettingsNavigator(
             Key.INTERFACE -> store.interfaceMode = Config.InterfaceMode.entries[index]
             Key.THEME -> store.theme = Config.Theme.entries[index]
             Key.CURSOR_POINTER -> store.cursorPointer = Config.CursorPointer.entries.getOrNull(index) ?: return
+            Key.BAR_FOCUS -> store.barFocus = Config.BarFocus.entries.getOrNull(index) ?: return
             Key.HISTORY_RETENTION -> store.historyRetention = Config.HistoryRetention.entries[index]
             Key.KIDS_LOCK_DELAY -> store.kidsProfile?.lockDelay = ProfileLock.LockDelay.entries.getOrNull(index) ?: return
             Key.KIDS_SITES_MODE -> {
@@ -1218,6 +1221,12 @@ class SettingsNavigator(
         if (store.supportsDarkening) {
             ui += Row.Toggle(Key.DARKENING, string(R.string.settings_darken_pages),
                 string(R.string.settings_darken_pages_summary), store.darkening, restart = true)
+        }
+        //the bar of the TV interface; in the order of Config.BarFocus
+        if (tvUi) {
+            ui += Row.Choice(Key.BAR_FOCUS, string(R.string.settings_bar_focus), string(R.string.settings_bar_focus_summary),
+                listOf(string(R.string.settings_bar_focus_address), string(R.string.settings_bar_focus_back),
+                    string(R.string.settings_bar_focus_last)), store.barFocus.ordinal, segmented = true)
         }
         val screen = arrayListOf<Row>(Row.Toggle(Key.KEEP_SCREEN_ON, string(R.string.toggle_keep_screen_on),
             string(if (tvUi) R.string.settings_keep_screen_on_summary_tv else R.string.settings_keep_screen_on_summary_phone),

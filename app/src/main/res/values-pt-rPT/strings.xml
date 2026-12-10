@@ -153,6 +153,7 @@
     <string name="add_this_page">Adicionar esta página</string>
     <string name="add_this_page_to">Adicionar esta página a \"%s\"</string>
     <string name="edit_bookmark_of_this_page">Editar o marcador desta página</string>
+    <string name="bookmark_this_page">Adicionar página aos marcadores</string>
     <string name="page_title_and_host">%1$s · %2$s</string>
     <string name="bookmarked_host">Nos marcadores · %s</string>
     <plurals name="bookmark_count">
@@ -596,6 +597,11 @@
     <string name="settings_cursor_pointer_summary">Automática: rato para sites na vista de computador ou tablet, dedo na vista móvel. O rato passa sobre os elementos e desloca com a roda, o dedo arrasta a página</string>
     <string name="settings_cursor_pointer_mouse">Rato</string>
     <string name="settings_cursor_pointer_touch">Dedo</string>
+    <string name="settings_bar_focus">Foco ao abrir a barra</string>
+    <string name="settings_bar_focus_summary">O que fica selecionado ao abrir a barra. Último: o botão selecionado quando ela foi fechada</string>
+    <string name="settings_bar_focus_address">Endereço</string>
+    <string name="settings_bar_focus_back">Voltar</string>
+    <string name="settings_bar_focus_last">Último</string>
     <string name="settings_group_keys">Teclas do comando</string>
     <string name="settings_press_key">Prima uma tecla do comando para a adicionar a esta ação. Mantenha-a premida para adicionar uma pressão longa</string>
     <string name="settings_key_back_long">A tecla Retroceder só pode ser adicionada como pressão longa</string>

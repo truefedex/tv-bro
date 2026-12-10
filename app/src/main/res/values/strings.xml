@@ -46,6 +46,7 @@
     <!-- %s: the name of the folder that is open -->
     <string name="add_this_page_to">Add this page to %s</string>
     <string name="edit_bookmark_of_this_page">Edit bookmark for this page</string>
+    <string name="bookmark_this_page">Bookmark this page</string>
     <!-- %1$s: a page title, %2$s: its host -->
     <string name="page_title_and_host">%1$s · %2$s</string>
     <!-- %s: the host of the page -->
@@ -656,6 +657,11 @@
     <string name="settings_cursor_pointer_summary">Auto: a mouse for sites in the desktop or tablet view, a finger in the mobile view. A mouse hovers and scrolls with the wheel, a finger drags pages</string>
     <string name="settings_cursor_pointer_mouse">Mouse</string>
     <string name="settings_cursor_pointer_touch">Finger</string>
+    <string name="settings_bar_focus">Focus when the bar opens</string>
+    <string name="settings_bar_focus_summary">What is selected when the bar opens. Last: the button selected when it closed</string>
+    <string name="settings_bar_focus_address">Address</string>
+    <string name="settings_bar_focus_back">Back</string>
+    <string name="settings_bar_focus_last">Last</string>
     <string name="settings_group_keys">Keys of the remote</string>
     <string name="settings_press_key">Press a key on the remote to add it to this action. Hold it to add a long press</string>
     <string name="settings_key_back_long">The Back key can be added only as a long press</string>

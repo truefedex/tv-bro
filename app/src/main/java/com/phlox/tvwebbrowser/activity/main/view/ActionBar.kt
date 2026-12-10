@@ -54,7 +54,7 @@ class ActionBar @JvmOverloads constructor(
         /** The panel of the videos of the page other apps can play */
         fun showPageVideos()
         fun showFavorites()
-        /** The menu of the less used functions (History, Phone sync, Settings) */
+        /** The menu of the less used functions (the home page, a new tab, History, Settings…) */
         fun showMoreMenu()
         fun initiateVoiceSearch()
         fun search(text: String)
@@ -260,9 +260,33 @@ class ActionBar @JvmOverloads constructor(
         vb.ibRefresh.contentDescription = context.getString(if (loading) R.string.stop_loading else R.string.refresh_page)
     }
 
-    /** The field shows the state of the address, whether the address or its text has the focus */
-    private val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, _ ->
+    /** The view of the bar that had the focus last (the address for its text), for [Config.BarFocus.LAST] */
+    private var lastFocused: View? = null
+
+    /**
+     * The bar is open: the view of the bar that gets the focus is kept. Not while it closes, when the focus
+     * leaving the hidden bar may land on another of its views for a moment.
+     */
+    var tracksFocus = false
+
+    /**
+     * The field shows the state of the address, whether the address or its text has the focus.
+     * The view of the bar that gets the focus is kept for [Config.BarFocus.LAST].
+     */
+    private val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { _, newFocus ->
         vb.llAddress.addressFocused = vb.flUrl.hasFocus()
+        if (tracksFocus && newFocus != null && isDescendant(newFocus)) {
+            lastFocused = if (newFocus == vb.etUrl) vb.flUrl else newFocus
+        }
+    }
+
+    private fun isDescendant(view: View): Boolean {
+        var parent = view.parent
+        while (parent != null) {
+            if (parent === this) return true
+            parent = parent.parent
+        }
+        return false
     }
 
     override fun onAttachedToWindow() {
@@ -373,9 +397,22 @@ class ActionBar @JvmOverloads constructor(
     /** Stops editing the address without using it */
     fun cancelEditing() = stopEditing(submitted = false)
 
-    /** The bar opens with the focus on the address */
+    /** The focus goes to the address */
     fun catchFocus() {
         vb.flUrl.requestFocus()
+    }
+
+    /**
+     * The bar opened: the focus goes where [Config.barFocus] says, to the address when that view can not take it
+     * (another profile hides the button)
+     */
+    fun focusOnOpen() {
+        val view = when (AppContext.provideConfig().barFocus) {
+            Config.BarFocus.ADDRESS -> null
+            Config.BarFocus.BACK -> vb.ibBack
+            Config.BarFocus.LAST -> lastFocused
+        }
+        if (view == null || !view.isShown || !view.requestFocus()) catchFocus()
     }
 
     companion object {

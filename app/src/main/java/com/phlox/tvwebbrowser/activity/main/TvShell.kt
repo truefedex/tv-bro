@@ -195,7 +195,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         if (!barOpen) showPage()
         val tab = controller.openInNewTab(settingsModel.homePage, index, navigateImmediately = true) ?: return
         if (!barOpen) {
-            showMenuOverlay()
+            showMenuOverlay { vb.vActionBar.catchFocus() }
             return
         }
         //the strip previews the new tab (it follows the current one): its page is under the bar, covered
@@ -552,12 +552,32 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
     }
 
-    /** Under the ⋮ button, its end under the end of the group of the button, as the panels of the bar */
+    /**
+     * Under the ⋮ button, its end under the end of the group of the button, as the panels of the bar: the tab,
+     * then the page, then the browser. Rows that can not act on the current page are dimmed.
+     */
     override fun showMoreMenu() {
+        val tab = controller.currentTab.value
+        val page = BookmarksNavigator.PageInfo.of(tab)
+        val cursor = tab?.takeIf { it.isWebEngineCreated }?.webEngine?.virtualCursor
         val items = arrayListOf(
+            PopupMenuView.Item(R.drawable.ic_home, activity.getString(R.string.home_page)) { goHome() },
+            PopupMenuView.Item(R.drawable.ic_new_tab, activity.getString(R.string.new_tab)) { openNewTab() },
+            PopupMenuView.Item(R.drawable.ic_favorites, activity.getString(R.string.bookmark_this_page),
+                enabled = page != null) { page?.let { bookmarkPage(it) } },
             PopupMenuView.Item(R.drawable.ic_search, activity.getString(R.string.find_in_page)) { showFindInPage() },
+            PopupMenuView.Item(R.drawable.ic_dpad_mode, activity.getString(R.string.direct_navigation_mode_title),
+                enabled = cursor != null) { toggleDirectNavigation() },
             PopupMenuView.Item(R.drawable.ic_history, activity.getString(R.string.history)) { showHistory() }
         )
+        //the kids profile deletes no history
+        if (policy.deleteHistory) {
+            items += PopupMenuView.Item(R.drawable.ic_clear_all, activity.getString(R.string.clear_browsing_data)) {
+                host.clearBrowsingData {
+                    showMessage(R.drawable.ic_check, activity.getString(R.string.clear_browsing_data_done))
+                }
+            }
+        }
         if (policy.sendToTv) {
             items += PopupMenuView.Item(R.drawable.ic_devices, activity.getString(R.string.send_title)) { showSendScreen() }
         }
@@ -579,6 +599,29 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     override fun showFavorites() {
         vb.vBookmarksPanel.show(vb.vActionBar.favoritesButton, vb.vActionBar.functionsGroup)
+    }
+
+    /** The home page in the current tab; the bar closes */
+    private fun goHome() {
+        hideMenuOverlay()
+        host.navigate(settingsModel.homePage)
+    }
+
+    /**
+     * Adds the [page] to the bookmarks (a toast tells it), or opens the form of its bookmark in the bookmarks panel
+     * when it has one
+     */
+    private fun bookmarkPage(page: BookmarksNavigator.PageInfo) {
+        lifecycleScope.launch {
+            val bookmark = TVBro.container.data.favorites.findByUrl(page.url)
+            if (bookmark != null) {
+                if (vb.rlActionBar.isVisible && !menuOverlayClosing) {
+                    vb.vBookmarksPanel.showForm(vb.vActionBar.favoritesButton, vb.vActionBar.functionsGroup, bookmark)
+                }
+            } else {
+                vb.vBookmarksPanel.addPage(page)
+            }
+        }
     }
 
     private val bookmarksCallback = object : BookmarksNavigator.ShellCallback {
@@ -1204,7 +1247,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         val currentTab = controller.currentTab.value
         //a restored tab has the url the alias loaded
         if (currentTab == null || HomePageUrl.isHomePage(currentTab.url, AppContext.provideConfig())) {
-            showMenuOverlay()
+            //a blank home page has nothing to do on it but the address, as a new tab
+            if (settingsModel.homePageMode == Config.HomePageMode.BLANK) {
+                showMenuOverlay { vb.vActionBar.catchFocus() }
+            } else {
+                showMenuOverlay()
+            }
         }
         val texts = pendingTexts.toList()
         pendingTexts.clear()
@@ -1450,7 +1498,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     /**
      * Opens the bar; [onShown] is called when it is in place (a panel opened under its button measures it there),
-     * instead of giving the focus to the address
+     * instead of giving the focus to the view [Config.barFocus] chooses
      */
     private fun showMenuOverlay(onShown: (() -> Unit)? = null) {
         //the bar covers the page: its search ends
@@ -1515,7 +1563,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
                 .setDuration(300)
                 .setInterpolator(DecelerateInterpolator())
                 .withEndAction {
-                    if (onShown != null) onShown() else vb.vActionBar.catchFocus()
+                    vb.vActionBar.tracksFocus = true
+                    if (onShown != null) onShown() else vb.vActionBar.focusOnOpen()
                 }
                 .start()
 
@@ -1576,6 +1625,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         if (vb.rlActionBar.visibility == View.INVISIBLE || menuOverlayClosing) {
             return
         }
+        //the bar keeps the view that had the focus before it moves (Config.BarFocus.LAST)
+        vb.vActionBar.tracksFocus = false
         //closed before it showed: it does not show
         menuOverlayCapture?.cancel()
         menuOverlayCapture = null

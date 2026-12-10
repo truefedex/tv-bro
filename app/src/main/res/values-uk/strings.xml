@@ -153,6 +153,7 @@
   <string name="add_this_page">Додати цю сторінку</string>
   <string name="add_this_page_to">Додати цю сторінку в «%s»</string>
   <string name="edit_bookmark_of_this_page">Змінити закладку цієї сторінки</string>
+  <string name="bookmark_this_page">Додати сторінку в закладки</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">У закладках · %s</string>
   <plurals name="bookmark_count">
@@ -609,6 +610,11 @@
   <string name="settings_cursor_pointer_summary">Авто: миша для сайтів у настільному та планшетному вигляді, палець у мобільному. Миша наводиться на елементи й крутить коліщатко, палець тягне сторінку</string>
   <string name="settings_cursor_pointer_mouse">Миша</string>
   <string name="settings_cursor_pointer_touch">Палець</string>
+  <string name="settings_bar_focus">Фокус під час відкриття панелі</string>
+  <string name="settings_bar_focus_summary">Що вибрано, коли панель відкривається. Остання: кнопка, вибрана під час її закриття</string>
+  <string name="settings_bar_focus_address">Адреса</string>
+  <string name="settings_bar_focus_back">Назад</string>
+  <string name="settings_bar_focus_last">Остання</string>
   <string name="settings_group_keys">Клавіші пульта</string>
   <string name="settings_press_key">Натисніть клавішу на пульті, щоб додати її до цієї дії. Утримуйте її, щоб додати довге натискання</string>
   <string name="settings_key_back_long">Клавішу «Назад» можна додати лише як довге натискання</string>

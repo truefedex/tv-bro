@@ -152,6 +152,7 @@
   <string name="add_this_page">Aggiungi questa pagina</string>
   <string name="add_this_page_to">Aggiungi questa pagina a \"%s\"</string>
   <string name="edit_bookmark_of_this_page">Modifica il segnalibro di questa pagina</string>
+  <string name="bookmark_this_page">Aggiungi la pagina ai segnalibri</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">Nei segnalibri · %s</string>
   <plurals name="bookmark_count">
@@ -595,6 +596,11 @@
   <string name="settings_cursor_pointer_summary">Automatica: mouse per i siti in vista desktop o tablet, dito in vista mobile. Il mouse passa sopra gli elementi e scorre con la rotella, il dito trascina la pagina</string>
   <string name="settings_cursor_pointer_mouse">Mouse</string>
   <string name="settings_cursor_pointer_touch">Dito</string>
+  <string name="settings_bar_focus">Focus all\'apertura della barra</string>
+  <string name="settings_bar_focus_summary">Cosa è selezionato quando si apre la barra. Ultimo: il pulsante selezionato quando è stata chiusa</string>
+  <string name="settings_bar_focus_address">Indirizzo</string>
+  <string name="settings_bar_focus_back">Indietro</string>
+  <string name="settings_bar_focus_last">Ultimo</string>
   <string name="settings_group_keys">Tasti del telecomando</string>
   <string name="settings_press_key">Premi un tasto del telecomando per aggiungerlo a questa azione. Tienilo premuto per aggiungere una pressione prolungata</string>
   <string name="settings_key_back_long">Il tasto Indietro può essere aggiunto solo come pressione prolungata</string>

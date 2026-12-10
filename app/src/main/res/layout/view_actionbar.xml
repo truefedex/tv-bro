@@ -212,7 +212,7 @@ to each button never changes.
 
     <View style="@style/Widget.TVBro.ToolbarSeparator" />
 
-    <!-- History, Phone sync and Settings; selected (activated) while its menu is open -->
+    <!-- the less used actions (TvShell.showMoreMenu); selected (activated) while its menu is open -->
     <ImageButton
         style="@style/Widget.TVBro.ImageButton.Ds.Segment"
         android:id="@+id/ibMore"

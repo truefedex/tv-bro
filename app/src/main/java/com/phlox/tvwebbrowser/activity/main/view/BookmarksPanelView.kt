@@ -23,6 +23,7 @@ import com.phlox.tvwebbrowser.activity.main.BookmarksNavigator.Row
 import com.phlox.tvwebbrowser.activity.main.BookmarksNavigator.Screen
 import com.phlox.tvwebbrowser.databinding.ViewBookmarkRowBinding
 import com.phlox.tvwebbrowser.databinding.ViewBookmarksPanelBinding
+import com.phlox.tvwebbrowser.model.FavoriteItem
 import com.phlox.tvwebbrowser.singleton.FaviconsPool
 import com.phlox.tvwebbrowser.utils.themeColor
 import kotlinx.coroutines.CoroutineScope
@@ -127,15 +128,29 @@ class BookmarksPanelView @JvmOverloads constructor(
      * Opens the panel under the [anchor] (the star), its end under the end of [endAlignTo], with the
      * top level of the bookmarks; the bookmark opened last is focused, else the first row.
      */
-    fun show(anchor: View, endAlignTo: View) {
+    fun show(anchor: View, endAlignTo: View) = open(anchor, endAlignTo) { navigator.start() }
+
+    /** Opens the panel as [show] does, with the form of the bookmark [item] of the current page; Back closes it */
+    fun showForm(anchor: View, endAlignTo: View, item: FavoriteItem) =
+        open(anchor, endAlignTo) { navigator.startWithForm(item) }
+
+    /** Adds the current page to the top level of the bookmarks, without opening the panel (a toast tells it) */
+    suspend fun addPage(info: BookmarksNavigator.PageInfo) = navigator.addPage(info)
+
+    /** The panel shows once [start] rendered its first screen */
+    private fun open(anchor: View, endAlignTo: View, start: () -> Unit) {
         if (isOpen) return
         pendingShow = {
             anchor.isActivated = true
             showUnder(anchor, resources.getDimensionPixelSize(R.dimen.ds_site_panel_gap),
-                if (adapter.rows.isEmpty()) fallbackFocus() else vb.rvItems, endAlignTo,
+                when {
+                    screen is Screen.Form -> vb.etName
+                    adapter.rows.isEmpty() -> fallbackFocus()
+                    else -> vb.rvItems
+                }, endAlignTo,
                 resources.getDimensionPixelSize(R.dimen.ds_bookmarks_panel_margin_bottom))
         }
-        navigator.start()
+        start()
     }
 
     override fun onBack() {
