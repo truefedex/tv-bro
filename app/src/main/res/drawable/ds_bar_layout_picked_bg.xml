@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row of the editor of the bar picked up to be moved: selected, with a dashed outline -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="@dimen/ds_radius_control" />
+    <solid android:color="?attr/tbColorDsControlSelected" />
+    <stroke android:color="?attr/tbColorDsFocus" android:width="@dimen/ds_focus_outline"
+        android:dashWidth="8dp" android:dashGap="4dp" />
+</shape>

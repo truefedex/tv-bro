@@ -735,4 +735,19 @@
     <string name="settings_kids_add_site_summary">زیردامنه‌هایش هم باز می‌شوند</string>
     <string name="settings_kids_add_site_invalid">این نشانی یک سایت نیست</string>
     <string name="settings_kids_site_added">%s مجاز است</string>
+    <string name="bar_layout">نوار و منو</string>
+    <string name="settings_bar_layout_summary">دکمه‌های نوار و موارد منوی ⋮ به ترتیب دلخواه شما</string>
+    <string name="bar_layout_reset">بازنشانی</string>
+    <string name="bar_layout_reset_message">دکمه‌ها و منوی پیش‌فرض برگردانده شوند؟</string>
+    <string name="bar_layout_start">نوار، پیش از نشانی</string>
+    <string name="bar_layout_end">نوار، پس از نشانی</string>
+    <string name="bar_layout_menu">منوی ⋮</string>
+    <string name="bar_layout_hidden">نمایش داده نمی‌شوند</string>
+    <string name="bar_layout_empty">چیزی اینجا نیست</string>
+    <string name="bar_layout_close_button">دکمه بستن</string>
+    <string name="bar_layout_close_button_summary">در ابتدای نوار. بدون آن، بستن برنامه در منوی ⋮ است</string>
+    <string name="bar_layout_move">جابه‌جایی با ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ برای جابه‌جایی، OK برای پایان</string>
+    <string name="bar_layout_unavailable">اکنون در دسترس نیست</string>
+    <string name="bar_layout_buttons">دکمه‌ها: %1$d/%2$d</string>
 </resources>

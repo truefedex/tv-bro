@@ -734,4 +734,19 @@
     <string name="settings_kids_add_site_summary">Ihre Subdomains öffnen sich auch</string>
     <string name="settings_kids_add_site_invalid">Das ist keine Adresse einer Website</string>
     <string name="settings_kids_site_added">%s ist erlaubt</string>
+    <string name="bar_layout">Leiste und Menü</string>
+    <string name="settings_bar_layout_summary">Die Schaltflächen der Leiste und die Einträge des ⋮-Menüs in Ihrer Reihenfolge</string>
+    <string name="bar_layout_reset">Zurücksetzen</string>
+    <string name="bar_layout_reset_message">Standard-Schaltflächen und -Menü wiederherstellen?</string>
+    <string name="bar_layout_start">Leiste, vor der Adresse</string>
+    <string name="bar_layout_end">Leiste, nach der Adresse</string>
+    <string name="bar_layout_menu">⋮-Menü</string>
+    <string name="bar_layout_hidden">Nicht angezeigt</string>
+    <string name="bar_layout_empty">Hier ist nichts</string>
+    <string name="bar_layout_close_button">Schließen-Schaltfläche</string>
+    <string name="bar_layout_close_button_summary">Am Anfang der Leiste. Ohne sie ist „App schließen“ im ⋮-Menü</string>
+    <string name="bar_layout_move">Mit ↑ ↓ verschieben</string>
+    <string name="bar_layout_moving">↑ ↓ verschieben, OK zum Abschließen</string>
+    <string name="bar_layout_unavailable">Gerade nicht verfügbar</string>
+    <string name="bar_layout_buttons">Schaltflächen: %1$d/%2$d</string>
 </resources>

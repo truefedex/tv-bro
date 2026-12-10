@@ -57,7 +57,7 @@ class SettingsNavigator(
         SEARCH_ENGINE, SEARCH_URL, SEARCH_SUGGESTIONS, SEARCH_SUGGEST_URL, HOME_PAGE, HOME_PAGE_URL, HOME_PAGE_LINKS, HOME_PAGE_BOOKMARKS_FOLDER,
         CHANNEL_BOOKMARKS, CHANNEL_BOOKMARKS_SOURCE, CHANNEL_TABS, CHANNEL_DOWNLOADS,
         SITE_VIEW, USER_AGENT, USER_AGENT_STRING, AUTOPLAY, AD_BLOCK, TRACKING_PROTECTION, FILTER_LIST, REGIONAL_LIST, CUSTOM_LIST, UPDATE_LISTS, VIDEO_PLAYER, VIDEO_HINT,
-        INTERFACE, THEME, DARKENING, BAR_FOCUS, KEEP_SCREEN_ON, MATCH_FRAME_RATE,
+        INTERFACE, THEME, DARKENING, BAR_FOCUS, BAR_LAYOUT, KEEP_SCREEN_ON, MATCH_FRAME_RATE,
         CURSOR_POINTER, CURSOR_SPEED, CURSOR_ACCELERATION, JOYSTICK, SHORTCUT,
         CLEAR_DATA, ENGINE_DEBUG, HISTORY_RETENTION, DOWNLOAD_FOLDER, PROXY, PROXY_TYPE, PROXY_HOST, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD, DNS, DNS_URL,
         INFO, UPDATE, AUTO_UPDATE, UPDATE_CHANNEL,
@@ -284,6 +284,8 @@ class SettingsNavigator(
         fun choosePin(onChosen: (String?) -> Unit) = onChosen(null)
         /** Closes the screen and shows the browser in the kids profile */
         fun openKidsProfile() {}
+        /** Opens the editor of the buttons of the TV bar and the rows of its ⋮ menu over the screen */
+        fun editBarLayout() {}
     }
 
     /** What the settings screens need from their shell */
@@ -861,6 +863,7 @@ class SettingsNavigator(
                     }
                 }
                 Key.KIDS_OPEN -> host.openKidsProfile()
+                Key.BAR_LAYOUT -> host.editBarLayout()
                 Key.KIDS_UPDATE_SITE_LISTS -> {
                     val kids = store.kidsProfile ?: return
                     if (siteListsUpdating || kids.siteLists.updating) return
@@ -1227,6 +1230,8 @@ class SettingsNavigator(
             ui += Row.Choice(Key.BAR_FOCUS, string(R.string.settings_bar_focus), string(R.string.settings_bar_focus_summary),
                 listOf(string(R.string.settings_bar_focus_address), string(R.string.settings_bar_focus_back),
                     string(R.string.settings_bar_focus_last)), store.barFocus.ordinal, segmented = true)
+            ui += Row.Action(Key.BAR_LAYOUT, string(R.string.bar_layout), string(R.string.settings_bar_layout_summary),
+                string(R.string.edit))
         }
         val screen = arrayListOf<Row>(Row.Toggle(Key.KEEP_SCREEN_ON, string(R.string.toggle_keep_screen_on),
             string(if (tvUi) R.string.settings_keep_screen_on_summary_tv else R.string.settings_keep_screen_on_summary_phone),

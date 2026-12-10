@@ -41,6 +41,7 @@ import com.phlox.tvwebbrowser.TVBro
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.PictureInPictureActivity
 import com.phlox.tvwebbrowser.activity.main.view.ActionBar
+import com.phlox.tvwebbrowser.activity.main.view.BarLayoutEditorView
 import com.phlox.tvwebbrowser.activity.main.view.BookmarksPanelView
 import com.phlox.tvwebbrowser.activity.main.view.ClearDownloadsDialog
 import com.phlox.tvwebbrowser.activity.main.view.PopupMenuView
@@ -723,6 +724,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     /** The settings closed: the focus goes back to their button (or ⋮) of the bar, or to the page if the bar is closed */
     private fun onSettingsClosed() {
         if (vb.rlActionBar.isVisible) {
+            //the layout may have changed there: Settings may be a button now
+            applyBarLayout()
             vb.vActionBar.anchorOf(BrowserAction.SETTINGS).view.requestFocus()
         } else {
             controller.currentTab.value?.webEngine?.getView()?.requestFocus()
@@ -1227,6 +1230,24 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         vb.vHistoryScreen.attach(lifecycleScope, vb.vPopupMenu, historyCallback, ::onHistoryScreenClosed)
         vb.vSendScreen.attach(lifecycleScope, sendScreenCallback)
         vb.vSettingsScreen.attach(lifecycleScope, vb.vPopupMenu, settingsCallback, ::onSettingsClosed)
+        vb.vBarLayoutEditor.attach(vb.vPopupMenu, object : BarLayoutEditor.Store {
+            override var layout: BarLayout
+                get() = barLayout()
+                set(value) {
+                    AppContext.provideConfig().barLayout = BarLayout.textOf(value)
+                }
+        }, object : BarLayoutEditorView.Callback {
+            //the actions themselves, not what their buttons show now (Refresh is Stop while the page loads)
+            override fun titleOf(action: BrowserAction) =
+                if (action == BrowserAction.SWITCH_PROFILE) this@TvShell.titleOf(action) else activity.getString(action.titleResId)
+            override fun iconOf(action: BrowserAction) =
+                if (action == BrowserAction.SWITCH_PROFILE) this@TvShell.iconOf(action) else action.icon
+            override fun isAvailable(action: BrowserAction) = host.commands.isAvailable(action)
+            override val address: String get() = controller.currentTabState.value.url
+            override fun confirm(title: String?, message: String, positive: String, onResult: (Boolean) -> Unit) =
+                settingsCallback.confirm(title, message, positive, onResult)
+        })
+        vb.vSettingsScreen.barLayoutEditor = vb.vBarLayoutEditor
         activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
             //the screen stayed open while the activity was stopped
             override fun onStart(owner: LifecycleOwner) {
@@ -1527,6 +1548,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         add(vb.vHistoryScreen.backCallback)
         add(vb.vSendScreen.backCallback)
         add(vb.vSettingsScreen.backCallback)
+        add(vb.vBarLayoutEditor.backCallback)
         add(vb.vDownloadsPanel.backCallback)
         add(vb.vVideosPanel.backCallback)
         add(vb.vPopupMenu.backCallback)

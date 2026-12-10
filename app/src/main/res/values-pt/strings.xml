@@ -751,4 +751,19 @@
     <string name="settings_kids_add_site_summary">Os subdomínios também abrem</string>
     <string name="settings_kids_add_site_invalid">Isto não é o endereço de um site</string>
     <string name="settings_kids_site_added">%s está permitido</string>
+    <string name="bar_layout">Barra e menu</string>
+    <string name="settings_bar_layout_summary">Os botões da barra e os itens do menu ⋮, na sua ordem</string>
+    <string name="bar_layout_reset">Redefinir</string>
+    <string name="bar_layout_reset_message">Voltar aos botões e ao menu padrão?</string>
+    <string name="bar_layout_start">Barra, antes do endereço</string>
+    <string name="bar_layout_end">Barra, depois do endereço</string>
+    <string name="bar_layout_menu">Menu ⋮</string>
+    <string name="bar_layout_hidden">Não exibidos</string>
+    <string name="bar_layout_empty">Nada aqui</string>
+    <string name="bar_layout_close_button">Botão Fechar</string>
+    <string name="bar_layout_close_button_summary">No início da barra. Sem ele, Fechar app fica no menu ⋮</string>
+    <string name="bar_layout_move">Mover com ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ para mover, OK para concluir</string>
+    <string name="bar_layout_unavailable">Indisponível agora</string>
+    <string name="bar_layout_buttons">Botões: %1$d/%2$d</string>
 </resources>

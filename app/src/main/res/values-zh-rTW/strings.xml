@@ -719,4 +719,19 @@
     <string name="settings_kids_add_site_summary">其子網域也能開啟</string>
     <string name="settings_kids_add_site_invalid">這不是網站位址</string>
     <string name="settings_kids_site_added">已允許 %s</string>
+    <string name="bar_layout">工具列和選單</string>
+    <string name="settings_bar_layout_summary">工具列按鈕和 ⋮ 選單項目，依您的順序排列</string>
+    <string name="bar_layout_reset">重設</string>
+    <string name="bar_layout_reset_message">恢復預設的按鈕和選單？</string>
+    <string name="bar_layout_start">工具列，網址之前</string>
+    <string name="bar_layout_end">工具列，網址之後</string>
+    <string name="bar_layout_menu">⋮ 選單</string>
+    <string name="bar_layout_hidden">不顯示</string>
+    <string name="bar_layout_empty">這裡沒有內容</string>
+    <string name="bar_layout_close_button">關閉按鈕</string>
+    <string name="bar_layout_close_button_summary">位於工具列開頭。沒有它時，「關閉應用程式」在 ⋮ 選單中</string>
+    <string name="bar_layout_move">用 ↑ ↓ 移動</string>
+    <string name="bar_layout_moving">↑ ↓ 移動，OK 完成</string>
+    <string name="bar_layout_unavailable">目前無法使用</string>
+    <string name="bar_layout_buttons">按鈕：%1$d/%2$d</string>
 </resources>

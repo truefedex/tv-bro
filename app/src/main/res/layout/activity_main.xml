@@ -193,6 +193,14 @@
         android:elevation="7dp"
         android:outlineProvider="none" />
 
+    <!-- the editor of the bar and its menu, over the settings -->
+    <com.phlox.tvwebbrowser.activity.main.view.BarLayoutEditorView
+        android:id="@+id/vBarLayoutEditor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="7dp"
+        android:outlineProvider="none" />
+
     <!-- sending to the TV from other devices, over the whole window and the bar -->
     <com.phlox.tvwebbrowser.activity.main.view.TvSendScreenView
         android:id="@+id/vSendScreen"

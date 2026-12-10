@@ -736,4 +736,19 @@
     <string name="settings_kids_add_site_summary">Ανοίγουν και οι υποτομείς του</string>
     <string name="settings_kids_add_site_invalid">Δεν είναι διεύθυνση ιστότοπου</string>
     <string name="settings_kids_site_added">Ο %s επιτρέπεται</string>
+    <string name="bar_layout">Γραμμή και μενού</string>
+    <string name="settings_bar_layout_summary">Τα κουμπιά της γραμμής και οι γραμμές του μενού ⋮, με τη σειρά σας</string>
+    <string name="bar_layout_reset">Επαναφορά</string>
+    <string name="bar_layout_reset_message">Επαναφορά των προεπιλεγμένων κουμπιών και μενού;</string>
+    <string name="bar_layout_start">Γραμμή, πριν από τη διεύθυνση</string>
+    <string name="bar_layout_end">Γραμμή, μετά τη διεύθυνση</string>
+    <string name="bar_layout_menu">Μενού ⋮</string>
+    <string name="bar_layout_hidden">Δεν εμφανίζονται</string>
+    <string name="bar_layout_empty">Τίποτα εδώ</string>
+    <string name="bar_layout_close_button">Κουμπί κλεισίματος</string>
+    <string name="bar_layout_close_button_summary">Στην αρχή της γραμμής. Χωρίς αυτό, το Κλείσιμο εφαρμογής είναι στο μενού ⋮</string>
+    <string name="bar_layout_move">Μετακίνηση με ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ για μετακίνηση, OK για τέλος</string>
+    <string name="bar_layout_unavailable">Μη διαθέσιμο τώρα</string>
+    <string name="bar_layout_buttons">Κουμπιά: %1$d/%2$d</string>
 </resources>

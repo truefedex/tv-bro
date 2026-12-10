@@ -828,4 +828,19 @@
     <string name="settings_kids_add_site_hint" translatable="false">example.com</string>
     <string name="settings_kids_add_site_invalid">This is not an address of a site</string>
     <string name="settings_kids_site_added">%s is allowed</string>
+    <string name="bar_layout">Bar and menu</string>
+    <string name="settings_bar_layout_summary">The buttons of the bar and the rows of the ⋮ menu, in your order</string>
+    <string name="bar_layout_reset">Reset</string>
+    <string name="bar_layout_reset_message">Put the default buttons and menu back?</string>
+    <string name="bar_layout_start">Bar, before the address</string>
+    <string name="bar_layout_end">Bar, after the address</string>
+    <string name="bar_layout_menu">⋮ menu</string>
+    <string name="bar_layout_hidden">Not shown</string>
+    <string name="bar_layout_empty">Nothing here</string>
+    <string name="bar_layout_close_button">Close button</string>
+    <string name="bar_layout_close_button_summary">At the start of the bar. Without it, Close app is in the ⋮ menu</string>
+    <string name="bar_layout_move">Move with ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ to move, OK when done</string>
+    <string name="bar_layout_unavailable">Not available now</string>
+    <string name="bar_layout_buttons">Buttons: %1$d/%2$d</string>
 </resources>

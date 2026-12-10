@@ -96,6 +96,12 @@ data class BarLayout(
         fun canBeButton(action: BrowserAction): Boolean = action.icon != 0 && canBePlaced(action)
 
         /**
+         * The text to keep for the [layout]: none for the default, so a user who comes back to it gets the defaults of
+         * later versions
+         */
+        fun textOf(layout: BarLayout): String? = layout.normalized().let { if (it == DEFAULT) null else it.encode() }
+
+        /**
          * The layout of the [text] kept in the settings, normalized; [DEFAULT] for none (the user never changed
          * it: the default of each version applies) or one that can not be read
          */

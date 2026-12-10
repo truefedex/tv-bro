@@ -765,4 +765,19 @@
     <string name="settings_kids_add_site_summary">גם תת־הדומיינים שלו ייפתחו</string>
     <string name="settings_kids_add_site_invalid">זו לא כתובת של אתר</string>
     <string name="settings_kids_site_added">%s מורשה</string>
+    <string name="bar_layout">סרגל ותפריט</string>
+    <string name="settings_bar_layout_summary">הכפתורים של הסרגל והשורות של תפריט ⋮, בסדר שלך</string>
+    <string name="bar_layout_reset">איפוס</string>
+    <string name="bar_layout_reset_message">להחזיר את כפתורי ברירת המחדל והתפריט?</string>
+    <string name="bar_layout_start">סרגל, לפני הכתובת</string>
+    <string name="bar_layout_end">סרגל, אחרי הכתובת</string>
+    <string name="bar_layout_menu">תפריט ⋮</string>
+    <string name="bar_layout_hidden">לא מוצגים</string>
+    <string name="bar_layout_empty">אין כאן כלום</string>
+    <string name="bar_layout_close_button">כפתור סגירה</string>
+    <string name="bar_layout_close_button_summary">בתחילת הסרגל. בלעדיו, סגירת האפליקציה נמצאת בתפריט ⋮</string>
+    <string name="bar_layout_move">הזזה עם ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ להזזה, OK לסיום</string>
+    <string name="bar_layout_unavailable">לא זמין כעת</string>
+    <string name="bar_layout_buttons">כפתורים: %1$d/%2$d</string>
 </resources>

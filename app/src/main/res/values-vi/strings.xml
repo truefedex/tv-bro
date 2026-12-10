@@ -719,4 +719,19 @@
     <string name="settings_kids_add_site_summary">Các tên miền con cũng sẽ mở</string>
     <string name="settings_kids_add_site_invalid">Đây không phải địa chỉ trang web</string>
     <string name="settings_kids_site_added">Đã cho phép %s</string>
+    <string name="bar_layout">Thanh và menu</string>
+    <string name="settings_bar_layout_summary">Các nút của thanh và các mục của menu ⋮, theo thứ tự của bạn</string>
+    <string name="bar_layout_reset">Đặt lại</string>
+    <string name="bar_layout_reset_message">Khôi phục các nút và menu mặc định?</string>
+    <string name="bar_layout_start">Thanh, trước địa chỉ</string>
+    <string name="bar_layout_end">Thanh, sau địa chỉ</string>
+    <string name="bar_layout_menu">Menu ⋮</string>
+    <string name="bar_layout_hidden">Không hiển thị</string>
+    <string name="bar_layout_empty">Không có gì ở đây</string>
+    <string name="bar_layout_close_button">Nút đóng</string>
+    <string name="bar_layout_close_button_summary">Ở đầu thanh. Không có nút này, Đóng ứng dụng nằm trong menu ⋮</string>
+    <string name="bar_layout_move">Di chuyển bằng ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ để di chuyển, OK để xong</string>
+    <string name="bar_layout_unavailable">Hiện không khả dụng</string>
+    <string name="bar_layout_buttons">Nút: %1$d/%2$d</string>
 </resources>

@@ -750,4 +750,19 @@
     <string name="settings_kids_add_site_summary">Si aprono anche i suoi sottodomini</string>
     <string name="settings_kids_add_site_invalid">Non è l\'indirizzo di un sito</string>
     <string name="settings_kids_site_added">%s è consentito</string>
+    <string name="bar_layout">Barra e menu</string>
+    <string name="settings_bar_layout_summary">I pulsanti della barra e le voci del menu ⋮, nel tuo ordine</string>
+    <string name="bar_layout_reset">Ripristina</string>
+    <string name="bar_layout_reset_message">Ripristinare i pulsanti e il menu predefiniti?</string>
+    <string name="bar_layout_start">Barra, prima dell\'indirizzo</string>
+    <string name="bar_layout_end">Barra, dopo l\'indirizzo</string>
+    <string name="bar_layout_menu">Menu ⋮</string>
+    <string name="bar_layout_hidden">Non mostrati</string>
+    <string name="bar_layout_empty">Qui non c\'è niente</string>
+    <string name="bar_layout_close_button">Pulsante Chiudi</string>
+    <string name="bar_layout_close_button_summary">All\'inizio della barra. Senza, Chiudi app è nel menu ⋮</string>
+    <string name="bar_layout_move">Sposta con ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ per spostare, OK per finire</string>
+    <string name="bar_layout_unavailable">Non disponibile ora</string>
+    <string name="bar_layout_buttons">Pulsanti: %1$d/%2$d</string>
 </resources>

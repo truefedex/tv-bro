@@ -767,4 +767,19 @@
     <string name="settings_kids_add_site_summary">Його піддомени теж відкриватимуться</string>
     <string name="settings_kids_add_site_invalid">Це не адреса сайту</string>
     <string name="settings_kids_site_added">%s дозволено</string>
+    <string name="bar_layout">Панель і меню</string>
+    <string name="settings_bar_layout_summary">Кнопки панелі та пункти меню ⋮ у вашому порядку</string>
+    <string name="bar_layout_reset">Скинути</string>
+    <string name="bar_layout_reset_message">Повернути кнопки й меню за замовчуванням?</string>
+    <string name="bar_layout_start">Панель, перед адресою</string>
+    <string name="bar_layout_end">Панель, після адреси</string>
+    <string name="bar_layout_menu">Меню ⋮</string>
+    <string name="bar_layout_hidden">Не показані</string>
+    <string name="bar_layout_empty">Тут порожньо</string>
+    <string name="bar_layout_close_button">Кнопка закриття</string>
+    <string name="bar_layout_close_button_summary">На початку панелі. Без неї «Закрити застосунок» буде в меню ⋮</string>
+    <string name="bar_layout_move">Перемістити ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ — перемістити, OK — готово</string>
+    <string name="bar_layout_unavailable">Зараз недоступно</string>
+    <string name="bar_layout_buttons">Кнопки: %1$d/%2$d</string>
 </resources>

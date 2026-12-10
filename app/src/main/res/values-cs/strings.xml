@@ -768,4 +768,19 @@
     <string name="settings_kids_add_site_summary">Otevřou se i jeho subdomény</string>
     <string name="settings_kids_add_site_invalid">Toto není adresa webu</string>
     <string name="settings_kids_site_added">%s je povolen</string>
+    <string name="bar_layout">Lišta a nabídka</string>
+    <string name="settings_bar_layout_summary">Tlačítka lišty a položky nabídky ⋮ ve vašem pořadí</string>
+    <string name="bar_layout_reset">Obnovit</string>
+    <string name="bar_layout_reset_message">Vrátit výchozí tlačítka a nabídku?</string>
+    <string name="bar_layout_start">Lišta, před adresou</string>
+    <string name="bar_layout_end">Lišta, za adresou</string>
+    <string name="bar_layout_menu">Nabídka ⋮</string>
+    <string name="bar_layout_hidden">Nezobrazeno</string>
+    <string name="bar_layout_empty">Nic tu není</string>
+    <string name="bar_layout_close_button">Tlačítko zavření</string>
+    <string name="bar_layout_close_button_summary">Na začátku lišty. Bez něj je Zavřít aplikaci v nabídce ⋮</string>
+    <string name="bar_layout_move">Přesunout ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ přesouvá, OK dokončí</string>
+    <string name="bar_layout_unavailable">Teď nedostupné</string>
+    <string name="bar_layout_buttons">Tlačítka: %1$d/%2$d</string>
 </resources>

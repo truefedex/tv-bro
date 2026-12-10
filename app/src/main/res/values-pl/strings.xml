@@ -767,4 +767,19 @@
     <string name="settings_kids_add_site_summary">Jej subdomeny też się otworzą</string>
     <string name="settings_kids_add_site_invalid">To nie jest adres witryny</string>
     <string name="settings_kids_site_added">%s jest dozwolona</string>
+    <string name="bar_layout">Pasek i menu</string>
+    <string name="settings_bar_layout_summary">Przyciski paska i pozycje menu ⋮ w Twojej kolejności</string>
+    <string name="bar_layout_reset">Resetuj</string>
+    <string name="bar_layout_reset_message">Przywrócić domyślne przyciski i menu?</string>
+    <string name="bar_layout_start">Pasek, przed adresem</string>
+    <string name="bar_layout_end">Pasek, za adresem</string>
+    <string name="bar_layout_menu">Menu ⋮</string>
+    <string name="bar_layout_hidden">Niewyświetlane</string>
+    <string name="bar_layout_empty">Nic tu nie ma</string>
+    <string name="bar_layout_close_button">Przycisk zamykania</string>
+    <string name="bar_layout_close_button_summary">Na początku paska. Bez niego Zamknij aplikację jest w menu ⋮</string>
+    <string name="bar_layout_move">Przenieś ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ przenosi, OK kończy</string>
+    <string name="bar_layout_unavailable">Teraz niedostępne</string>
+    <string name="bar_layout_buttons">Przyciski: %1$d/%2$d</string>
 </resources>

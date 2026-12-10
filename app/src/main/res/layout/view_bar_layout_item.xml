@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An action in the editor of the bar: its icon, its name and what is to know about it (moved, not available) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.TVBro.SettingsRow.Ds.Clickable">
+
+  <ImageView
+      style="@style/Widget.TVBro.MenuIcon"
+      android:id="@+id/ivIcon"
+      tools:src="@drawable/ic_history" />
+
+  <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:layout_marginStart="@dimen/ds_space_icon_text"
+      android:orientation="vertical">
+
+    <TextView
+        style="@style/Widget.TVBro.Text.SettingsTitle"
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:ellipsize="end"
+        tools:text="History" />
+
+    <TextView
+        style="@style/Widget.TVBro.Text.SettingsSummary"
+        android:id="@+id/tvSummary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_settings_summary_gap"
+        android:visibility="gone"
+        tools:text="Not available now"
+        tools:visibility="visible" />
+  </LinearLayout>
+
+  <ImageView
+      style="@style/Widget.TVBro.MenuIcon"
+      android:id="@+id/ivMove"
+      android:layout_marginStart="@dimen/ds_settings_row_gap"
+      android:src="@drawable/ic_move_vertical"
+      android:visibility="gone" />
+</LinearLayout>

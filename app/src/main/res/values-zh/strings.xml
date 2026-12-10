@@ -719,4 +719,19 @@
     <string name="settings_kids_add_site_summary">其子域名也能打开</string>
     <string name="settings_kids_add_site_invalid">这不是网站地址</string>
     <string name="settings_kids_site_added">已允许 %s</string>
+    <string name="bar_layout">工具栏和菜单</string>
+    <string name="settings_bar_layout_summary">工具栏按钮和 ⋮ 菜单项，按您的顺序排列</string>
+    <string name="bar_layout_reset">重置</string>
+    <string name="bar_layout_reset_message">恢复默认的按钮和菜单？</string>
+    <string name="bar_layout_start">工具栏，地址之前</string>
+    <string name="bar_layout_end">工具栏，地址之后</string>
+    <string name="bar_layout_menu">⋮ 菜单</string>
+    <string name="bar_layout_hidden">不显示</string>
+    <string name="bar_layout_empty">这里没有内容</string>
+    <string name="bar_layout_close_button">关闭按钮</string>
+    <string name="bar_layout_close_button_summary">位于工具栏开头。没有它时，“关闭应用”在 ⋮ 菜单中</string>
+    <string name="bar_layout_move">用 ↑ ↓ 移动</string>
+    <string name="bar_layout_moving">↑ ↓ 移动，OK 完成</string>
+    <string name="bar_layout_unavailable">当前不可用</string>
+    <string name="bar_layout_buttons">按钮：%1$d/%2$d</string>
 </resources>

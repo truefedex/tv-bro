@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The place of a section of the editor of the bar that has nothing -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.TVBro.Text.SettingsSummary"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/ds_settings_row_margin"
+    android:layout_marginEnd="@dimen/ds_settings_row_margin"
+    android:paddingStart="@dimen/ds_settings_group_padding_horizontal"
+    android:paddingEnd="@dimen/ds_settings_group_padding_horizontal"
+    android:paddingTop="@dimen/ds_settings_row_vertical_padding"
+    android:paddingBottom="@dimen/ds_settings_row_vertical_padding"
+    android:textColor="?attr/tbColorDsInkFaint"
+    android:text="@string/bar_layout_empty" />
