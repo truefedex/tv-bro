@@ -21,6 +21,8 @@ import com.phlox.tvwebbrowser.R
 import androidx.core.view.isVisible
 import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.activity.main.AddressSuggestions
+import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.DownloadsModel
 import com.phlox.tvwebbrowser.browser.HomePageUrl
 import com.phlox.tvwebbrowser.browser.SiteConnection
@@ -45,25 +47,18 @@ class ActionBar @JvmOverloads constructor(
     private var textBeforeEditing = ""
 
     interface Callback {
-        fun closeWindow()
-        fun navigateBack()
-        fun navigateForward()
-        /** Stops the page if it is loading, reloads it otherwise */
-        fun reloadOrStop()
-        fun showDownloads()
-        /** The panel of the videos of the page other apps can play */
-        fun showPageVideos()
-        fun showFavorites()
+        /** A button of the bar runs its action ([ActionOrigin.BAR]) */
+        fun onAction(action: BrowserAction)
         /** The menu of the less used functions (the home page, a new tab, History, Settings…) */
         fun showMoreMenu()
-        fun initiateVoiceSearch()
         fun search(text: String)
         /** Opens the [url] as it is (a suggestion of the history) */
         fun openUrl(url: String)
         fun onUrlInputDone()
-        fun toggleIncognitoMode()
-        fun showSitePanel()
     }
+
+    /** The page loads: Refresh is Stop */
+    private var loading = false
 
     private val etUrlFocusChangeListener = OnFocusChangeListener { _, focused ->
         //leaving the text (to the tabs, or the bar is hidden) cancels the editing
@@ -197,15 +192,14 @@ class ActionBar @JvmOverloads constructor(
 
         val incognitoMode = AppContext.provideConfig().incognitoMode
 
-        vb.ibMenu.setOnClickListener { callback?.closeWindow() }
-        vb.ibBack.setOnClickListener { callback?.navigateBack() }
-        vb.ibForward.setOnClickListener { callback?.navigateForward() }
-        vb.ibRefresh.setOnClickListener { callback?.reloadOrStop() }
-        vb.ibDownloads.setOnClickListener { callback?.showDownloads() }
-        vb.ibVideos.setOnClickListener { callback?.showPageVideos() }
+        for ((button, action) in listOf(vb.ibMenu to BrowserAction.CLOSE_APP, vb.ibBack to BrowserAction.NAVIGATE_BACK,
+                vb.ibForward to BrowserAction.NAVIGATE_FORWARD, vb.ibDownloads to BrowserAction.DOWNLOADS,
+                vb.ibVideos to BrowserAction.PAGE_VIDEOS, vb.ibFavorites to BrowserAction.BOOKMARKS,
+                vb.ibIncognito to BrowserAction.INCOGNITO, vb.ibSite to BrowserAction.SITE_SETTINGS)) {
+            button.setOnClickListener { callback?.onAction(action) }
+        }
+        vb.ibRefresh.setOnClickListener { callback?.onAction(refreshAction(loading)) }
         setPageVideoCount(0)
-        vb.ibFavorites.setOnClickListener { callback?.showFavorites() }
-        vb.ibIncognito.setOnClickListener { callback?.toggleIncognitoMode() }
         vb.ibMore.setOnClickListener { callback?.showMoreMenu() }
 
         //the groups and the address field clip their buttons to the rounded border
@@ -217,7 +211,7 @@ class ActionBar @JvmOverloads constructor(
             vb.ibVoiceSearch.visibility = GONE
             vb.vVoiceSearchDivider.visibility = GONE
         } else {
-            vb.ibVoiceSearch.setOnClickListener { callback?.initiateVoiceSearch() }
+            vb.ibVoiceSearch.setOnClickListener { callback?.onAction(BrowserAction.VOICE_SEARCH) }
         }
 
         vb.ibIncognito.isActivated = incognitoMode
@@ -228,7 +222,6 @@ class ActionBar @JvmOverloads constructor(
         vb.ibIncognito.isVisible = policy.incognito
         vb.vIncognitoSeparator.isVisible = policy.incognito
 
-        vb.ibSite.setOnClickListener { callback?.showSitePanel() }
         vb.flUrl.setOnClickListener { startEditing(selectAllLater = true) }
         vb.flUrl.setOnKeyListener(addressFieldKeyListener)
         vb.etUrl.onFocusChangeListener = etUrlFocusChangeListener
@@ -254,6 +247,7 @@ class ActionBar @JvmOverloads constructor(
      * of presses to each button never changes. Refresh becomes Stop while the page loads.
      */
     fun setNavigationState(canGoBack: Boolean, canGoForward: Boolean, loading: Boolean) {
+        this.loading = loading
         vb.ibBack.imageAlpha = if (canGoBack) OPAQUE else DIMMED
         vb.ibForward.imageAlpha = if (canGoForward) OPAQUE else DIMMED
         vb.ibRefresh.setImageResource(if (loading) R.drawable.ic_stop else R.drawable.ic_refresh)
@@ -416,6 +410,9 @@ class ActionBar @JvmOverloads constructor(
     }
 
     companion object {
+        /** What Refresh runs: Stop while the page loads */
+        fun refreshAction(loading: Boolean) = if (loading) BrowserAction.STOP_LOADING else BrowserAction.REFRESH_PAGE
+
         private const val OPAQUE = 255
         /** Disabled icons are drawn at 40% */
         private const val DIMMED = 102

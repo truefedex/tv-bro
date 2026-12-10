@@ -32,6 +32,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.phlox.tvwebbrowser.AppContext
+import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.HomePageUrl
 import com.phlox.tvwebbrowser.Config
 import com.phlox.tvwebbrowser.TVBro
@@ -97,6 +99,43 @@ import kotlinx.coroutines.launch
 class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Callback {
     companion object {
         private val TAG = TvShell::class.java.simpleName
+
+        /** The rows of the ⋮ menu of the bar: the tab, then the page, then the browser */
+        val MORE_MENU = listOf(BrowserAction.NAVIGATE_HOME, BrowserAction.NEW_TAB, BrowserAction.BOOKMARK_PAGE,
+            BrowserAction.FIND_IN_PAGE, BrowserAction.DIRECT_NAVIGATION, BrowserAction.HISTORY,
+            BrowserAction.CLEAR_BROWSING_DATA, BrowserAction.SEND_TO_TV, BrowserAction.SETTINGS,
+            BrowserAction.SWITCH_PROFILE)
+
+        /**
+         * How the TV shell runs an [action] from the [origin]: the bar acts on what it shows (Back stays in the bar,
+         * Home closes it), the panels open under their buttons of the bar; [Route.ACTIVITY] leaves it to the activity
+         * (a key runs everything else as it always did)
+         */
+        fun routeOf(action: BrowserAction, origin: ActionOrigin): Route = when (action) {
+            BrowserAction.NAVIGATE_BACK -> if (origin == ActionOrigin.BAR) Route.BACK_IN_PLACE else Route.ACTIVITY
+            BrowserAction.NAVIGATE_HOME -> if (origin == ActionOrigin.BAR) Route.HOME_CLOSING_BAR else Route.ACTIVITY
+            BrowserAction.SITE_SETTINGS -> Route.SITE_PANEL
+            BrowserAction.PAGE_VIDEOS -> Route.VIDEOS_PANEL
+            BrowserAction.BOOKMARKS -> Route.BOOKMARKS_PANEL
+            BrowserAction.DOWNLOADS -> Route.DOWNLOADS_PANEL
+            BrowserAction.BOOKMARK_PAGE -> Route.BOOKMARK_PAGE
+            BrowserAction.HISTORY -> Route.HISTORY
+            BrowserAction.SEND_TO_TV -> Route.SEND_SCREEN
+            else -> Route.ACTIVITY
+        }
+    }
+
+    /** See [routeOf] */
+    enum class Route {
+        ACTIVITY,
+        /** Back in the history of the tab, nothing without one (no `onNoBackHistory`) */
+        BACK_IN_PLACE,
+        /** The home page in the current tab, the bar closes */
+        HOME_CLOSING_BAR,
+        SITE_PANEL, VIDEOS_PANEL, BOOKMARKS_PANEL, DOWNLOADS_PANEL,
+        /** Adds the page to the bookmarks, or opens the form of its bookmark */
+        BOOKMARK_PAGE,
+        HISTORY, SEND_SCREEN
     }
 
     private val activity = host.activity
@@ -265,26 +304,37 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         hint.visibility = View.VISIBLE
     }
 
-    override fun closeWindow() = host.closeWindow()
+    /** A button of the bar: its action runs as one of the bar */
+    override fun onAction(action: BrowserAction) = host.commands.perform(action, ActionOrigin.BAR)
 
-    //the bar stays open: the page under it is updated when it finishes loading
-    override fun navigateBack() {
-        //a dimmed Back does nothing (Back of the remote opens and closes the bar)
-        controller.goBack()
+    override fun performAction(action: BrowserAction, origin: ActionOrigin): Boolean {
+        when (routeOf(action, origin)) {
+            Route.ACTIVITY -> return false
+            //the bar stays open: the page under it is updated when it finishes loading; a dimmed Back does nothing
+            //(Back of the remote opens and closes the bar)
+            Route.BACK_IN_PLACE -> controller.goBack()
+            Route.HOME_CLOSING_BAR -> goHome()
+            Route.SITE_PANEL -> inBar { showSitePanel() }
+            Route.VIDEOS_PANEL -> inBar { showPageVideos() }
+            Route.BOOKMARKS_PANEL -> inBar { showFavorites() }
+            Route.DOWNLOADS_PANEL -> inBar { showDownloads() }
+            Route.BOOKMARK_PAGE -> BookmarksNavigator.PageInfo.of(controller.currentTab.value)?.let { bookmarkPage(it) }
+            Route.HISTORY -> showHistory()
+            Route.SEND_SCREEN -> showSendScreen()
+        }
+        return true
     }
 
-    override fun navigateForward() = controller.goForward()
-
-    override fun reloadOrStop() {
-        if (controller.currentTabState.value.loading) {
-            controller.stopLoading()
-        } else {
-            controller.reload()
-        }
+    /**
+     * Runs [show] (a panel under a button of the bar) in the open bar, or once the bar opened: the panel takes the
+     * focus then
+     */
+    private fun inBar(show: () -> Unit) {
+        if (vb.rlActionBar.isVisible && !menuOverlayClosing && menuOverlayCapture == null) show() else showMenuOverlay(show)
     }
 
     /** The Videos button of the bar */
-    override fun showPageVideos() {
+    private fun showPageVideos() {
         vb.vVideosPanel.show(vb.vActionBar.videosButton, vb.vActionBar.functionsGroup)
     }
 
@@ -465,7 +515,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     override fun onMediaCommand(command: MediaCommand): Boolean = vb.vPlayerScreen.mediaCommand(command)
 
     /** The Downloads button of the bar */
-    override fun showDownloads() {
+    private fun showDownloads() {
         if (!policy.downloads) return
         vb.vDownloadsPanel.show(vb.vActionBar.downloadsButton, vb.vActionBar.functionsGroup)
     }
@@ -553,51 +603,37 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     }
 
     /**
-     * Under the ⋮ button, its end under the end of the group of the button, as the panels of the bar: the tab,
-     * then the page, then the browser. Rows that can not act on the current page are dimmed.
+     * Under the ⋮ button, its end under the end of the group of the button, as the panels of the bar: the actions of
+     * [MORE_MENU] the profile and the device have. Rows that can not act on the current page are dimmed.
      */
     override fun showMoreMenu() {
-        val tab = controller.currentTab.value
-        val page = BookmarksNavigator.PageInfo.of(tab)
-        val cursor = tab?.takeIf { it.isWebEngineCreated }?.webEngine?.virtualCursor
-        val items = arrayListOf(
-            PopupMenuView.Item(R.drawable.ic_home, activity.getString(R.string.home_page)) { goHome() },
-            PopupMenuView.Item(R.drawable.ic_new_tab, activity.getString(R.string.new_tab)) { openNewTab() },
-            PopupMenuView.Item(R.drawable.ic_favorites, activity.getString(R.string.bookmark_this_page),
-                enabled = page != null) { page?.let { bookmarkPage(it) } },
-            PopupMenuView.Item(R.drawable.ic_search, activity.getString(R.string.find_in_page)) { showFindInPage() },
-            PopupMenuView.Item(R.drawable.ic_dpad_mode, activity.getString(R.string.direct_navigation_mode_title),
-                enabled = cursor != null) { toggleDirectNavigation() },
-            PopupMenuView.Item(R.drawable.ic_history, activity.getString(R.string.history)) { showHistory() }
-        )
-        //the kids profile deletes no history
-        if (policy.deleteHistory) {
-            items += PopupMenuView.Item(R.drawable.ic_clear_all, activity.getString(R.string.clear_browsing_data)) {
-                host.clearBrowsingData {
-                    showMessage(R.drawable.ic_check, activity.getString(R.string.clear_browsing_data_done))
-                }
-            }
-        }
-        if (policy.sendToTv) {
-            items += PopupMenuView.Item(R.drawable.ic_devices, activity.getString(R.string.send_title)) { showSendScreen() }
-        }
-        if (policy.settings) {
-            items += PopupMenuView.Item(R.drawable.ic_settings, activity.getString(R.string.settings)) { showSettings() }
-        }
-        //the other profile: the main one (behind the PIN) in the kids profile, the kids one in the main
-        if (host.kidsProfileEnabled) {
-            items += if (policy.kids) {
-                PopupMenuView.Item(R.drawable.ic_lock, activity.getString(R.string.profile_main)) { switchProfile() }
-            } else {
-                PopupMenuView.Item(R.drawable.ic_child, ProfileLock.get(activity).kidsTitle(activity)) { switchProfile() }
-            }
+        val items = MORE_MENU.filter { host.commands.isAvailable(it) }.map { action ->
+            PopupMenuView.Item(iconOf(action), titleOf(action), enabled = canAct(action)) { onAction(action) }
         }
         vb.vPopupMenu.show(vb.vActionBar.moreButton, items, alignEnd = true, endAlignTo = vb.vActionBar.functionsGroup,
             gap = activity.resources.getDimensionPixelSize(R.dimen.ds_site_panel_gap),
             width = R.dimen.ds_size_more_menu_width, activateAnchor = true)
     }
 
-    override fun showFavorites() {
+    /** The other profile is named after it: the main one (behind the PIN) in the kids profile, the kids one in the main */
+    private fun titleOf(action: BrowserAction): String =
+        if (action == BrowserAction.SWITCH_PROFILE && !policy.kids) ProfileLock.get(activity).kidsTitle(activity)
+        else activity.getString(action.titleResId)
+
+    private fun iconOf(action: BrowserAction): Int =
+        if (action == BrowserAction.SWITCH_PROFILE && !policy.kids) R.drawable.ic_child else action.icon
+
+    /** Whether the [action] can act on the current page (a row that can not is dimmed) */
+    private fun canAct(action: BrowserAction): Boolean {
+        val tab = controller.currentTab.value
+        return when (action) {
+            BrowserAction.BOOKMARK_PAGE -> BookmarksNavigator.PageInfo.of(tab) != null
+            BrowserAction.DIRECT_NAVIGATION -> tab?.takeIf { it.isWebEngineCreated }?.webEngine?.virtualCursor != null
+            else -> true
+        }
+    }
+
+    private fun showFavorites() {
         vb.vBookmarksPanel.show(vb.vActionBar.favoritesButton, vb.vActionBar.functionsGroup)
     }
 
@@ -615,9 +651,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         lifecycleScope.launch {
             val bookmark = TVBro.container.data.favorites.findByUrl(page.url)
             if (bookmark != null) {
-                if (vb.rlActionBar.isVisible && !menuOverlayClosing) {
-                    vb.vBookmarksPanel.showForm(vb.vActionBar.favoritesButton, vb.vActionBar.functionsGroup, bookmark)
-                }
+                inBar { vb.vBookmarksPanel.showForm(vb.vActionBar.favoritesButton, vb.vActionBar.functionsGroup, bookmark) }
             } else {
                 vb.vBookmarksPanel.addPage(page)
             }
@@ -656,11 +690,6 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         override fun startVoiceSearch(onResult: (String) -> Unit) = bookmarksVoiceSearch.recognize(onResult)
 
         override val bookmarkFiles = DeviceBookmarkFiles(activity)
-    }
-
-    private fun switchProfile() {
-        vb.vPopupMenu.hide()
-        host.switchProfile()
     }
 
     override fun showSettings(category: SettingsNavigator.Category?) {
@@ -1010,7 +1039,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
     }
 
-    override fun showSitePanel() {
+    private fun showSitePanel() {
         //a page without a host has no site settings
         if (controller.currentTabState.value.host.isEmpty()) return
         vb.vSitePanel.show(vb.vActionBar.siteButton)
@@ -1048,8 +1077,6 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             .show()
     }
 
-    override fun initiateVoiceSearch() = host.commands.startVoiceSearch()
-
     override fun search(text: String) = host.search(text)
 
     override fun openUrl(url: String) = host.navigate(url)
@@ -1086,8 +1113,6 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     private val addressSuggestionsBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = vb.vAddressSuggestions.clearHighlight()
     }
-
-    override fun toggleIncognitoMode() = host.toggleIncognitoMode()
 
     /** Find in page: the find bar over the top end of the page */
     private val findInPage: FindInPageController = FindInPageController(lifecycleScope, object : FindInPageController.Host {

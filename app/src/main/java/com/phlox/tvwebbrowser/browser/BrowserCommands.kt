@@ -1,32 +1,21 @@
 package com.phlox.tvwebbrowser.browser
 
 /**
- * Browser actions that the user can trigger from anywhere: hotkeys, buttons, voice.
- * The UI shell implements them (the TV activity now; a phone shell can do it in its own way).
+ * Runs the [BrowserAction]s the user triggers from anywhere: hotkeys, buttons and menus of the bar, voice.
+ * The activity implements it; the shell gets the actions first (`BrowserShell.performAction`), then the activity
+ * runs those the shell left.
  */
 interface BrowserCommands {
-    /** Back in the history of the current tab (the shell decides what to do when there is none) */
-    fun goBack()
-    fun goForward()
-    fun goHome()
-    fun reload()
-    fun startVoiceSearch()
-    fun togglePlayback()
-    fun stopPlayback()
-    fun rewind()
-    fun fastForward()
-    /** Opens the search of text in the current page */
-    fun findInPage()
-    /** Scrolls a page up or down, as the Page Up and Page Down keys do where the focus is */
-    fun scrollPage(up: Boolean)
-    /** Turns the direct navigation mode of the virtual cursor on or off (the D-pad keys go to the page) */
-    fun toggleDirectNavigation()
-    /** Opens a tab with the home page at the end */
-    fun newTab()
-    /** Closes the current tab (closing the only tab leaves one with the home page) */
-    fun closeTab()
-    /** Shows the tab [offset] places from the current one, going round the ends */
-    fun switchTab(offset: Int)
-    /** Asks which browsing data to clear (as Settings, Advanced does) and clears them */
-    fun clearBrowsingData()
+    /**
+     * Runs the [action]. From a key Back with no history left goes to the shell (`onNoBackHistory`), tab actions do
+     * nothing while a video is in fullscreen or in the player; from the bar ([ActionOrigin.BAR]) a shell may act on
+     * what the bar shows instead (see `TvShell.routeOf`).
+     */
+    fun perform(action: BrowserAction, origin: ActionOrigin = ActionOrigin.KEY)
+
+    /**
+     * Whether the [action] is there at all for the profile shown, the device and the shell (a refused one is not
+     * offered); whether it can act on the current page is up to the shell
+     */
+    fun isAvailable(action: BrowserAction): Boolean
 }

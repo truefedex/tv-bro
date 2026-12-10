@@ -9,6 +9,8 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.OnBackPressedDispatcher
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
+import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.BrowserCommands
 import com.phlox.tvwebbrowser.browser.BrowserController
 import com.phlox.tvwebbrowser.browser.BrowserUiEvent
@@ -135,6 +137,16 @@ interface BrowserShell {
      * a shell without the virtual cursor does nothing)
      */
     fun toggleDirectNavigation() {}
+
+    /**
+     * Runs the [action] if the shell does it itself: its panels and screens, or a way of its own from the [origin]
+     * (the activity runs the rest, see [BrowserCommands.perform])
+     * @return false to leave the action to the activity
+     */
+    fun performAction(action: BrowserAction, origin: ActionOrigin): Boolean = false
+
+    /** Whether the shell has the [action] at all (one it has nothing for is not offered) */
+    fun supportsAction(action: BrowserAction): Boolean = true
 
     /** Opens all downloads, the download [focusId] focused (else the first one) */
     fun showAllDownloads(focusId: Long? = null)
