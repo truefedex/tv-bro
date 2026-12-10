@@ -8,10 +8,11 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.isVisible
+import com.phlox.tvwebbrowser.R
 
 /**
  * A panel opened under the view that opened it (its anchor), aligned to its start (or the end of another
- * view). It is a view over the screen, not a window, so keys and Back keep going through the activity
+ * view), moved in from the edges of the screen when it would not fit. It is a view over the screen, not a window, so keys and Back keep going through the activity
  * ([backCallback] is enabled while it is open), and the focus does not leave the panel while it is open.
  * A click around the panel closes it; the anchor gets the focus back.
  */
@@ -49,16 +50,34 @@ abstract class AnchoredOverlayView @JvmOverloads constructor(
         val ownPosition = IntArray(2).also { getLocationInWindow(it) }
         panel.layoutParams = (panel.layoutParams as LayoutParams).apply {
             gravity = Gravity.TOP or Gravity.LEFT
-            leftMargin = if (endAlignTo != null) {
+            val left = if (endAlignTo != null) {
                 val endPosition = IntArray(2).also { endAlignTo.getLocationInWindow(it) }
                 endPosition[0] + endAlignTo.width - ownPosition[0] - width
             } else {
                 anchorPosition[0] - ownPosition[0]
             }
+            leftMargin = insideScreen(left, width)
             topMargin = anchorPosition[1] - ownPosition[1] + anchor.height + gap
             this.bottomMargin = bottomMargin
         }
         focus.requestFocus()
+    }
+
+    /**
+     * The start of a panel of the [panelWidth] at [left] moved in from the edges of the screen (its margin), the start
+     * kept where it is too wide: a panel under a button far to the right (a long group before the address) ends
+     * at the margin instead of being cut
+     */
+    private fun insideScreen(left: Int, panelWidth: Int): Int {
+        val screenWidth = width.takeIf { it > 0 } ?: (parent as? View)?.width ?: 0
+        val panelWidth = if (panelWidth > 0) panelWidth else {
+            panel.measure(MeasureSpec.makeMeasureSpec(screenWidth, MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            panel.measuredWidth
+        }
+        if (screenWidth <= 0 || panelWidth <= 0) return left
+        val margin = resources.getDimensionPixelSize(R.dimen.ds_space_screen_x)
+        return left.coerceAtMost(screenWidth - margin - panelWidth).coerceAtLeast(margin)
     }
 
     /** Back closes the panel */

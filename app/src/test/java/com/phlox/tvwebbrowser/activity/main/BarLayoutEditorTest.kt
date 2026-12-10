@@ -129,7 +129,7 @@ class BarLayoutEditorTest {
         assertTrue(store.text != null)
         editor.moveTo(HISTORY, Section.MENU)
         editor.pick(HISTORY)
-        //back to its place: after Direct navigation mode
+        //back to its place: after Find in page
         while (editor.layout.menu.indexOf(HISTORY) > BarLayout.DEFAULT.menu.indexOf(HISTORY)) editor.move(down = false)
         assertEquals(BarLayout.DEFAULT, editor.layout)
         assertNull(store.text)
