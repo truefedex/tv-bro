@@ -64,12 +64,4 @@ class BrowserActionTest {
         assertEquals(BrowserAction.REFRESH_PAGE, ActionBar.refreshAction(loading = false))
         assertEquals(BrowserAction.REFRESH_PAGE, Shortcut.REFRESH_PAGE.action)
     }
-
-    @Test
-    fun theMoreMenuKeepsItsRows() {
-        assertEquals(listOf(BrowserAction.NAVIGATE_HOME, BrowserAction.NEW_TAB, BrowserAction.BOOKMARK_PAGE,
-            BrowserAction.FIND_IN_PAGE, BrowserAction.DIRECT_NAVIGATION, BrowserAction.HISTORY,
-            BrowserAction.CLEAR_BROWSING_DATA, BrowserAction.SEND_TO_TV, BrowserAction.SETTINGS,
-            BrowserAction.SWITCH_PROFILE), TvShell.MORE_MENU)
-    }
 }

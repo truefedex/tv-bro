@@ -617,17 +617,19 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
             }
         }
 
-        override fun isAvailable(action: BrowserAction): Boolean = shell.supportsAction(action) && when (action) {
-            BrowserAction.DOWNLOADS -> policy.downloads
-            BrowserAction.INCOGNITO -> policy.incognito
-            BrowserAction.SEND_TO_TV -> policy.sendToTv
-            BrowserAction.SETTINGS -> policy.settings
-            BrowserAction.CLEAR_BROWSING_DATA -> policy.deleteHistory
-            BrowserAction.SWITCH_PROFILE -> kidsProfileEnabled
-            //Fire TV has no voice input for apps
-            BrowserAction.VOICE_SEARCH -> !Utils.isFireTV(this@MainActivity)
-            else -> true
-        }
+        //the shell may ask while it is created, before it is the shell of the activity
+        override fun isAvailable(action: BrowserAction): Boolean =
+            (!::shell.isInitialized || shell.supportsAction(action)) && when (action) {
+                BrowserAction.DOWNLOADS -> policy.downloads
+                BrowserAction.INCOGNITO -> policy.incognito
+                BrowserAction.SEND_TO_TV -> policy.sendToTv
+                BrowserAction.SETTINGS -> policy.settings
+                BrowserAction.CLEAR_BROWSING_DATA -> policy.deleteHistory
+                BrowserAction.SWITCH_PROFILE -> kidsProfileEnabled
+                //Fire TV has no voice input for apps
+                BrowserAction.VOICE_SEARCH -> !Utils.isFireTV(this@MainActivity)
+                else -> true
+            }
 
         /** No history left: the shell decides (the TV bar opens or closes) */
         private fun goBack() {

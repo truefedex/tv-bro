@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A button of a group of the TV bar (ActionBar): the icon of its action and a count (videos, downloads) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="@dimen/ds_size_toolbar_segment"
+    android:layout_height="match_parent">
+
+  <!-- selected (activated) while its panel is open, or while its mode is on (incognito) -->
+  <ImageButton
+      style="@style/Widget.TVBro.ImageButton.Ds.Segment"
+      android:id="@+id/ibAction"
+      android:layout_width="match_parent"
+      android:nextFocusDown="@+id/vTabs"
+      tools:src="@drawable/ic_downloads" />
+
+  <TextView
+      style="@style/Widget.TVBro.Text.CountBadge"
+      android:id="@+id/tvBadge"
+      android:layout_width="wrap_content"
+      android:layout_height="@dimen/ds_size_badge_height"
+      android:layout_gravity="top|end"
+      android:layout_marginTop="@dimen/ds_badge_margin_top"
+      android:layout_marginEnd="@dimen/ds_badge_margin_end"
+      android:minWidth="@dimen/ds_size_badge_min_width"
+      android:paddingStart="@dimen/ds_badge_padding_horizontal"
+      android:paddingEnd="@dimen/ds_badge_padding_horizontal"
+      android:gravity="center"
+      android:background="@drawable/ds_badge_bg"
+      android:textColor="?attr/tbColorDsOnBadge"
+      android:importantForAccessibility="no"
+      android:visibility="gone"
+      tools:text="2"
+      tools:visibility="visible" />
+</FrameLayout>

@@ -125,20 +125,20 @@ class BookmarksPanelView @JvmOverloads constructor(
     }
 
     /**
-     * Opens the panel under the [anchor] (the star), its end under the end of [endAlignTo], with the
+     * Opens the panel under the [anchor] (the star), its end under the end of [endAlignTo] (null: its start under the start of the anchor), with the
      * top level of the bookmarks; the bookmark opened last is focused, else the first row.
      */
-    fun show(anchor: View, endAlignTo: View) = open(anchor, endAlignTo) { navigator.start() }
+    fun show(anchor: View, endAlignTo: View?) = open(anchor, endAlignTo) { navigator.start() }
 
     /** Opens the panel as [show] does, with the form of the bookmark [item] of the current page; Back closes it */
-    fun showForm(anchor: View, endAlignTo: View, item: FavoriteItem) =
+    fun showForm(anchor: View, endAlignTo: View?, item: FavoriteItem) =
         open(anchor, endAlignTo) { navigator.startWithForm(item) }
 
     /** Adds the current page to the top level of the bookmarks, without opening the panel (a toast tells it) */
     suspend fun addPage(info: BookmarksNavigator.PageInfo) = navigator.addPage(info)
 
     /** The panel shows once [start] rendered its first screen */
-    private fun open(anchor: View, endAlignTo: View, start: () -> Unit) {
+    private fun open(anchor: View, endAlignTo: View?, start: () -> Unit) {
         if (isOpen) return
         pendingShow = {
             anchor.isActivated = true

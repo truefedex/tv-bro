@@ -12,7 +12,9 @@ import android.view.ViewTreeObserver
 import android.view.View.OnFocusChangeListener
 import android.view.View.OnKeyListener
 import android.view.inputmethod.InputMethodManager
+import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.phlox.tvwebbrowser.AppContext
@@ -22,6 +24,7 @@ import androidx.core.view.isVisible
 import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.activity.main.AddressSuggestions
 import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BarLayout
 import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.DownloadsModel
 import com.phlox.tvwebbrowser.browser.HomePageUrl
@@ -57,8 +60,22 @@ class ActionBar @JvmOverloads constructor(
         fun onUrlInputDone()
     }
 
+    /** The state the buttons show, kept for buttons built again ([setLayout]) */
+    private var canGoBack = false
+    private var canGoForward = false
     /** The page loads: Refresh is Stop */
     private var loading = false
+    private var pageVideoCount = 0
+    private var activeDownloads = 0
+    private var incognitoMode = false
+
+    /** A button of a group: the view in the group, the button in it and its count */
+    private class BarButton(val root: View, val button: ImageButton, val badge: TextView)
+
+    /** The buttons of the groups by their actions, in the order of the bar */
+    private val buttons = LinkedHashMap<BrowserAction, BarButton>()
+    /** What the groups were built of: the close button, the actions before and after the address */
+    private var builtOf: Triple<Boolean, List<BrowserAction>, List<BrowserAction>>? = null
 
     private val etUrlFocusChangeListener = OnFocusChangeListener { _, focused ->
         //leaving the text (to the tabs, or the bar is hidden) cancels the editing
@@ -190,17 +207,20 @@ class ActionBar @JvmOverloads constructor(
 
         if (isInEditMode) return
 
-        val incognitoMode = AppContext.provideConfig().incognitoMode
+        incognitoMode = AppContext.provideConfig().incognitoMode
 
-        for ((button, action) in listOf(vb.ibMenu to BrowserAction.CLOSE_APP, vb.ibBack to BrowserAction.NAVIGATE_BACK,
-                vb.ibForward to BrowserAction.NAVIGATE_FORWARD, vb.ibDownloads to BrowserAction.DOWNLOADS,
-                vb.ibVideos to BrowserAction.PAGE_VIDEOS, vb.ibFavorites to BrowserAction.BOOKMARKS,
-                vb.ibIncognito to BrowserAction.INCOGNITO, vb.ibSite to BrowserAction.SITE_SETTINGS)) {
-            button.setOnClickListener { callback?.onAction(action) }
-        }
-        vb.ibRefresh.setOnClickListener { callback?.onAction(refreshAction(loading)) }
-        setPageVideoCount(0)
+        vb.ibMenu.setOnClickListener { callback?.onAction(BrowserAction.CLOSE_APP) }
+        vb.ibSite.setOnClickListener { callback?.onAction(BrowserAction.SITE_SETTINGS) }
         vb.ibMore.setOnClickListener { callback?.showMoreMenu() }
+        //until the shell gives the layout and what the profile has
+        val policy = ProfilePolicy.current
+        setLayout(BarLayout.DEFAULT) { action ->
+            when (action) {
+                BrowserAction.DOWNLOADS -> policy.downloads
+                BrowserAction.INCOGNITO -> policy.incognito
+                else -> true
+            }
+        }
 
         //the groups and the address field clip their buttons to the rounded border
         vb.llNavigation.clipToOutline = true
@@ -214,14 +234,6 @@ class ActionBar @JvmOverloads constructor(
             vb.ibVoiceSearch.setOnClickListener { callback?.onAction(BrowserAction.VOICE_SEARCH) }
         }
 
-        vb.ibIncognito.isActivated = incognitoMode
-        //the kids profile has no downloads and no incognito mode
-        val policy = ProfilePolicy.current
-        vb.flDownloads.isVisible = policy.downloads
-        vb.vDownloadsSeparator.isVisible = policy.downloads
-        vb.ibIncognito.isVisible = policy.incognito
-        vb.vIncognitoSeparator.isVisible = policy.incognito
-
         vb.flUrl.setOnClickListener { startEditing(selectAllLater = true) }
         vb.flUrl.setOnKeyListener(addressFieldKeyListener)
         vb.etUrl.onFocusChangeListener = etUrlFocusChangeListener
@@ -231,15 +243,110 @@ class ActionBar @JvmOverloads constructor(
 
         (context as AppCompatActivity).lifecycleScope.launch {
             downloadsModel.activeCount.collect { count ->
-                vb.tvDownloadsBadge.visibility = if (count > 0) VISIBLE else GONE
-                vb.tvDownloadsBadge.text = count.toString()
-                vb.ibDownloads.contentDescription = if (count > 0) {
-                    resources.getQuantityString(R.plurals.downloads_in_progress, count, count)
-                } else {
-                    context.getString(R.string.downloads)
-                }
+                activeDownloads = count
+                showState()
             }
         }
+    }
+
+    /**
+     * Builds the groups of the [layout] again, of the actions [available] has (a profile refuses some); nothing
+     * changes while they are the same. A group without buttons is hidden.
+     * @param iconOf the icon of a button, [titleOf] its name: those of the shell, as on the rows of ⋮ (the other
+     *   profile is named after it)
+     */
+    fun setLayout(layout: BarLayout, iconOf: (BrowserAction) -> Int = { it.icon },
+                  titleOf: (BrowserAction) -> String = { context.getString(it.titleResId) },
+                  available: (BrowserAction) -> Boolean) {
+        val close = layout.closeButton && available(BrowserAction.CLOSE_APP)
+        val start = layout.start.filter(available)
+        val end = layout.end.filter(available)
+        val wanted = Triple(close, start, end)
+        if (wanted == builtOf) return
+        builtOf = wanted
+        //a view of the bar that is built again is no place for the focus to come back to
+        val focusedAction = buttons.entries.find { it.value.button.hasFocus() }?.key
+        buttons.clear()
+        vb.ibMenu.isVisible = close
+        vb.llNavigation.removeAllViews()
+        fill(vb.llNavigation, start, iconOf, titleOf)
+        vb.llNavigation.isVisible = start.isNotEmpty()
+        //⋮ stays the last view of its group
+        while (vb.llFunctions.childCount > 1) vb.llFunctions.removeViewAt(0)
+        fill(vb.llFunctions, end, iconOf, titleOf)
+        if (end.isNotEmpty()) vb.llFunctions.addView(separator(), vb.llFunctions.childCount - 1)
+        if (lastFocused != null && lastFocused !in listOf(vb.ibMenu, vb.ibSite, vb.flUrl, vb.ibVoiceSearch, vb.ibMore) &&
+                buttons.values.none { it.button === lastFocused }) {
+            lastFocused = null
+        }
+        //the first view of the bar is at its start, the others a gutter apart
+        var first = true
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (!child.isVisible) continue
+            (child.layoutParams as MarginLayoutParams).marginStart =
+                if (first) 0 else resources.getDimensionPixelSize(R.dimen.ds_space_gutter)
+            first = false
+        }
+        showState()
+        focusedAction?.let { buttons[it]?.button?.requestFocus() }
+    }
+
+    /** Adds the buttons of the [actions] to the [group], separators between them */
+    private fun fill(group: LinearLayout, actions: List<BrowserAction>, iconOf: (BrowserAction) -> Int,
+                     titleOf: (BrowserAction) -> String) {
+        val inflater = LayoutInflater.from(context)
+        actions.forEachIndexed { i, action ->
+            if (i > 0) group.addView(separator(), group.childCount - (if (group === vb.llFunctions) 1 else 0))
+            val root = inflater.inflate(R.layout.view_bar_button, group, false)
+            val button = root.findViewById<ImageButton>(R.id.ibAction)
+            //each button its own id, so the focus can find it again
+            button.id = generateViewId()
+            button.nextFocusDownId = R.id.vTabs
+            button.setImageResource(iconOf(action))
+            button.contentDescription = titleOf(action)
+            button.setOnClickListener {
+                callback?.onAction(if (action == BrowserAction.REFRESH_PAGE) refreshAction(loading) else action)
+            }
+            group.addView(root, group.childCount - (if (group === vb.llFunctions) 1 else 0))
+            buttons[action] = BarButton(root, button, root.findViewById(R.id.tvBadge))
+        }
+    }
+
+    private fun separator(): View = LayoutInflater.from(context).inflate(R.layout.view_bar_separator, this, false)
+
+    /** The state of the page and the browser on the buttons there are */
+    private fun showState() {
+        buttons[BrowserAction.NAVIGATE_BACK]?.button?.imageAlpha = if (canGoBack) OPAQUE else DIMMED
+        buttons[BrowserAction.NAVIGATE_FORWARD]?.button?.imageAlpha = if (canGoForward) OPAQUE else DIMMED
+        buttons[BrowserAction.REFRESH_PAGE]?.button?.let {
+            val action = refreshAction(loading)
+            it.setImageResource(action.icon)
+            it.contentDescription = context.getString(action.titleResId)
+        }
+        buttons[BrowserAction.PAGE_VIDEOS]?.let {
+            showCount(it, pageVideoCount)
+            it.button.imageAlpha = if (pageVideoCount > 0) OPAQUE else DIMMED
+            it.button.contentDescription = if (pageVideoCount > 0) {
+                resources.getQuantityString(R.plurals.videos_on_page_count, pageVideoCount, pageVideoCount)
+            } else {
+                context.getString(R.string.videos_on_page)
+            }
+        }
+        buttons[BrowserAction.DOWNLOADS]?.let {
+            showCount(it, activeDownloads)
+            it.button.contentDescription = if (activeDownloads > 0) {
+                resources.getQuantityString(R.plurals.downloads_in_progress, activeDownloads, activeDownloads)
+            } else {
+                context.getString(R.string.downloads)
+            }
+        }
+        buttons[BrowserAction.INCOGNITO]?.button?.isActivated = incognitoMode
+    }
+
+    private fun showCount(button: BarButton, count: Int) {
+        button.badge.visibility = if (count > 0) VISIBLE else GONE
+        button.badge.text = count.toString()
     }
 
     /**
@@ -247,11 +354,10 @@ class ActionBar @JvmOverloads constructor(
      * of presses to each button never changes. Refresh becomes Stop while the page loads.
      */
     fun setNavigationState(canGoBack: Boolean, canGoForward: Boolean, loading: Boolean) {
+        this.canGoBack = canGoBack
+        this.canGoForward = canGoForward
         this.loading = loading
-        vb.ibBack.imageAlpha = if (canGoBack) OPAQUE else DIMMED
-        vb.ibForward.imageAlpha = if (canGoForward) OPAQUE else DIMMED
-        vb.ibRefresh.setImageResource(if (loading) R.drawable.ic_stop else R.drawable.ic_refresh)
-        vb.ibRefresh.contentDescription = context.getString(if (loading) R.string.stop_loading else R.string.refresh_page)
+        showState()
     }
 
     /** The view of the bar that had the focus last (the address for its text), for [Config.BarFocus.LAST] */
@@ -298,26 +404,32 @@ class ActionBar @JvmOverloads constructor(
      * focusable (the number of presses to each button never changes) but is dimmed
      */
     fun setPageVideoCount(count: Int) {
-        vb.tvVideosBadge.visibility = if (count > 0) VISIBLE else GONE
-        vb.tvVideosBadge.text = count.toString()
-        vb.ibVideos.imageAlpha = if (count > 0) OPAQUE else DIMMED
-        vb.ibVideos.contentDescription = if (count > 0) {
-            resources.getQuantityString(R.plurals.videos_on_page_count, count, count)
-        } else {
-            context.getString(R.string.videos_on_page)
-        }
+        pageVideoCount = count
+        showState()
     }
 
-    /** The panel of the videos opens under it, and gives the focus back to it */
-    val videosButton: View get() = vb.ibVideos
+    /**
+     * Where a panel or a screen of an action opens and gives the focus back to
+     * @param view the button of the action
+     * @param endAlignTo the panel's end is under the end of this view (the group of a button after the address),
+     *   null to start it under the button (before the address)
+     */
+    class Anchor(val view: View, val endAlignTo: View?)
 
-    /** The site panel opens under it, and gives the focus back to it */
-    val siteButton: View get() = vb.ibSite
+    /** The button of the [action], else ⋮, where its row is (or nothing is: a key ran it) */
+    fun anchorOf(action: BrowserAction): Anchor {
+        if (action == BrowserAction.SITE_SETTINGS) return Anchor(vb.ibSite, null)
+        val button = buttons[action] ?: return Anchor(vb.ibMore, vb.llFunctions)
+        return Anchor(button.button, if (button.root.parent === vb.llFunctions) vb.llFunctions else null)
+    }
 
-    /** The bookmarks panel opens under the star, its end under the end of the group of the star */
-    val favoritesButton: View get() = vb.ibFavorites
-    val downloadsButton: View get() = vb.ibDownloads
-    /** Its menu opens under it, and gives the focus back to it */
+    /** The actions of the buttons of the groups, in the order of the bar */
+    val buttonActions: List<BrowserAction> get() = buttons.keys.toList()
+
+    /** The view of the button of the [action], null if the bar has none */
+    fun buttonOf(action: BrowserAction): View? = buttons[action]?.button
+
+    /** Its menu opens under it, its end under the end of its group, and gives the focus back to it */
     val moreButton: View get() = vb.ibMore
     val functionsGroup: View get() = vb.llFunctions
 
@@ -398,12 +510,12 @@ class ActionBar @JvmOverloads constructor(
 
     /**
      * The bar opened: the focus goes where [Config.barFocus] says, to the address when that view can not take it
-     * (another profile hides the button)
+     * (the layout or the profile has no such button)
      */
     fun focusOnOpen() {
         val view = when (AppContext.provideConfig().barFocus) {
             Config.BarFocus.ADDRESS -> null
-            Config.BarFocus.BACK -> vb.ibBack
+            Config.BarFocus.BACK -> buttons[BrowserAction.NAVIGATE_BACK]?.button
             Config.BarFocus.LAST -> lastFocused
         }
         if (view == null || !view.isShown || !view.requestFocus()) catchFocus()
