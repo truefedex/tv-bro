@@ -96,6 +96,10 @@ import java.util.Calendar
 class MainActivity : AppCompatActivity(), BrowserShell.Host {
     companion object {
         private val TAG = MainActivity::class.java.simpleName
+        /** The actions of keys that open a panel, a screen or another space: none over a video (see [perform]) */
+        private val KEY_LOCKED_BY_VIDEO = setOf(BrowserAction.SITE_SETTINGS, BrowserAction.PAGE_VIDEOS,
+            BrowserAction.BOOKMARKS, BrowserAction.DOWNLOADS, BrowserAction.BOOKMARK_PAGE, BrowserAction.HISTORY,
+            BrowserAction.SEND_TO_TV, BrowserAction.SETTINGS, BrowserAction.INCOGNITO, BrowserAction.SWITCH_PROFILE)
         /**
          * When the app itself started the activity (it restarts), by [SystemClock.elapsedRealtime]: the user was
          * just there, so a fresh process does not lock the main profile
@@ -584,6 +588,9 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
 
     override val commands: BrowserCommands = object : BrowserCommands {
         override fun perform(action: BrowserAction, origin: ActionOrigin) {
+            //the panels, screens and other spaces keys open: not over a video in fullscreen or in the player, where
+            //keys are pressed by habit (as the tab actions)
+            if (origin == ActionOrigin.KEY && action in KEY_LOCKED_BY_VIDEO && tabsLocked()) return
             if (shell.performAction(action, origin)) return
             when (action) {
                 BrowserAction.NAVIGATE_BACK -> goBack()

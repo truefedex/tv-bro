@@ -53,12 +53,23 @@ enum class Shortcut(
     MEDIA_FAST_FORWARD(BrowserAction.MEDIA_FAST_FORWARD, R.string.media_fast_forward, "shortcut_media_fast_forward",
         KeyBinding(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)),
     CLEAR_BROWSING_DATA(BrowserAction.CLEAR_BROWSING_DATA,
-        R.string.clear_browsing_data, "shortcut_clear_browsing_data");
+        R.string.clear_browsing_data, "shortcut_clear_browsing_data"),
+    //the panels and screens of the bar, also where the bar has no button of them; no keys by default
+    BOOKMARK_PAGE(BrowserAction.BOOKMARK_PAGE, R.string.bookmark_this_page, "shortcut_bookmark_page"),
+    BOOKMARKS(BrowserAction.BOOKMARKS, R.string.bookmarks, "shortcut_bookmarks"),
+    HISTORY(BrowserAction.HISTORY, R.string.history, "shortcut_history"),
+    DOWNLOADS(BrowserAction.DOWNLOADS, R.string.downloads, "shortcut_downloads"),
+    INCOGNITO(BrowserAction.INCOGNITO, R.string.incognito_mode, "shortcut_incognito"),
+    SETTINGS(BrowserAction.SETTINGS, R.string.settings, "shortcut_settings"),
+    CLOSE_APP(BrowserAction.CLOSE_APP, R.string.close_application, "shortcut_close_app");
 
     /**
-     * The action shows what the release of a Back key still held would close: a dialog, the keyboard, the voice input
+     * The action shows what the release of a Back key still held would close: a dialog, the keyboard, the voice input,
+     * a panel or a screen (another space: the new activity would get the release)
      */
-    val closedByBack: Boolean get() = this == VOICE_SEARCH || this == FIND_IN_PAGE || this == CLEAR_BROWSING_DATA
+    val closedByBack: Boolean get() = this == VOICE_SEARCH || this == FIND_IN_PAGE || this == CLEAR_BROWSING_DATA ||
+            this == BOOKMARK_PAGE || this == BOOKMARKS || this == HISTORY || this == DOWNLOADS || this == INCOGNITO ||
+            this == SETTINGS
 
     companion object {
         /** The most keys an action keeps: a new one drops the oldest */

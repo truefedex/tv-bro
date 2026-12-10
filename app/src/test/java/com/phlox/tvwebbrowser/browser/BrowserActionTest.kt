@@ -32,7 +32,9 @@ class BrowserActionTest {
             "shortcut_voice_search", "shortcut_find_in_page", "shortcut_page_up", "shortcut_page_down",
             "shortcut_direct_navigation", "shortcut_new_tab", "shortcut_close_tab", "shortcut_next_tab",
             "shortcut_previous_tab", "shortcut_play_pause", "shortcut_media_stop", "shortcut_media_rewind",
-            "shortcut_media_fast_forward", "shortcut_clear_browsing_data"), Shortcut.entries.map { it.prefsKey })
+            "shortcut_media_fast_forward", "shortcut_clear_browsing_data", "shortcut_bookmark_page", "shortcut_bookmarks",
+            "shortcut_history", "shortcut_downloads", "shortcut_incognito", "shortcut_settings", "shortcut_close_app"),
+            Shortcut.entries.map { it.prefsKey })
         //each shortcut runs the action of its name, and no action has two
         Shortcut.entries.forEach { assertEquals(it.name, it.action.name) }
     }
@@ -53,8 +55,11 @@ class BrowserActionTest {
             assertEquals(action.id, bar[action] ?: Route.ACTIVITY, TvShell.routeOf(action, ActionOrigin.BAR))
             assertEquals(action.id, shellOnly[action] ?: Route.ACTIVITY, TvShell.routeOf(action, ActionOrigin.KEY))
         }
-        //the keys of the shortcuts run as before the registry: none of them goes to the shell
-        Shortcut.entries.forEach { assertEquals(Route.ACTIVITY, TvShell.routeOf(it.action, ActionOrigin.KEY)) }
+        //the keys of the shortcuts older than the registry run as before: none of them goes to the shell; the keys of
+        //the panels and screens of the bar (added later) open them as the bar does
+        Shortcut.entries.takeWhile { it != Shortcut.BOOKMARK_PAGE }
+            .forEach { assertEquals(Route.ACTIVITY, TvShell.routeOf(it.action, ActionOrigin.KEY)) }
+        assertEquals(Route.BOOKMARKS_PANEL, TvShell.routeOf(Shortcut.BOOKMARKS.action, ActionOrigin.KEY))
     }
 
     /** Refresh of the bar stops a page that loads; the key of Refresh only reloads */

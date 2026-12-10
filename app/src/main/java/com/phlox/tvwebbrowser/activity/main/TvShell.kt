@@ -304,6 +304,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     override fun onAction(action: BrowserAction) = host.commands.perform(action, ActionOrigin.BAR)
 
     override fun performAction(action: BrowserAction, origin: ActionOrigin): Boolean {
+        if (origin == ActionOrigin.KEY && closeForKey(action)) return true
         when (routeOf(action, origin)) {
             Route.ACTIVITY -> return false
             //the bar stays open: the page under it is updated when it finishes loading; a dimmed Back does nothing
@@ -319,6 +320,49 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             Route.SEND_SCREEN -> showSendScreen()
         }
         return true
+    }
+
+    /**
+     * A key of a panel or a screen: the panels and screens of other actions close first (a panel would open under a
+     * screen); its own one, when open, closes, so the key opens and closes it
+     * @return true when the key closed its own panel or screen, or the profile refuses it (nothing else to do)
+     */
+    private fun closeForKey(action: BrowserAction): Boolean {
+        val own: View? = when (action) {
+            BrowserAction.SITE_SETTINGS -> vb.vSitePanel
+            BrowserAction.PAGE_VIDEOS -> vb.vVideosPanel
+            BrowserAction.BOOKMARKS, BrowserAction.BOOKMARK_PAGE -> vb.vBookmarksPanel
+            BrowserAction.DOWNLOADS -> vb.vDownloadsPanel
+            BrowserAction.HISTORY -> vb.vHistoryScreen
+            BrowserAction.SEND_TO_TV -> vb.vSendScreen
+            BrowserAction.SETTINGS -> vb.vSettingsScreen
+            else -> return false
+        }
+        //one the profile refuses (downloads of the kids profile) leaves what is open as it is
+        if (!host.commands.isAvailable(action)) return true
+        if (action != BrowserAction.BOOKMARK_PAGE && own?.isVisible == true) {
+            when (own) {
+                vb.vSitePanel -> vb.vSitePanel.hide()
+                vb.vVideosPanel -> vb.vVideosPanel.hide()
+                vb.vBookmarksPanel -> vb.vBookmarksPanel.hide()
+                vb.vDownloadsPanel -> vb.vDownloadsPanel.hide()
+                vb.vHistoryScreen -> vb.vHistoryScreen.hide()
+                vb.vSendScreen -> vb.vSendScreen.hide()
+                vb.vSettingsScreen -> vb.vSettingsScreen.hide()
+            }
+            return true
+        }
+        vb.vPopupMenu.hide()
+        vb.vTabMenu.hide()
+        if (own !== vb.vSitePanel) vb.vSitePanel.hide()
+        if (own !== vb.vVideosPanel) vb.vVideosPanel.hide()
+        if (own !== vb.vBookmarksPanel) vb.vBookmarksPanel.hide()
+        if (own !== vb.vDownloadsPanel) vb.vDownloadsPanel.hide()
+        vb.vDownloadsScreen.hide()
+        if (own !== vb.vHistoryScreen) vb.vHistoryScreen.hide()
+        if (own !== vb.vSendScreen) vb.vSendScreen.hide()
+        if (own !== vb.vSettingsScreen) vb.vSettingsScreen.hide()
+        return false
     }
 
     /**
