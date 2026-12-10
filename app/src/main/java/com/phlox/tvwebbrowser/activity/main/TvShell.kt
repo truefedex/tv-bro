@@ -1631,6 +1631,10 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         vb.rlActionBar.visibility = View.VISIBLE
         vb.rlActionBar.translationY = -vb.rlActionBar.height.toFloat()
         vb.rlActionBar.alpha = 0f
+        //the focus is where it goes at once: the page losing it would give it to the first view of the window (the
+        //close button) until the bar showed. A panel takes it from there when it shows
+        vb.vActionBar.focusOnOpen()
+        vb.vActionBar.tracksFocus = true
         coverPage(true)
 
         val currentTab = controller.currentTab.value
@@ -1678,8 +1682,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
                 .setDuration(300)
                 .setInterpolator(DecelerateInterpolator())
                 .withEndAction {
-                    vb.vActionBar.tracksFocus = true
-                    if (onShown != null) onShown() else vb.vActionBar.focusOnOpen()
+                    //the focus is in the bar since it opened (where the user may have moved it meanwhile)
+                    if (onShown != null) onShown() else if (!vb.vActionBar.hasFocus()) vb.vActionBar.focusOnOpen()
                 }
                 .start()
 
