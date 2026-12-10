@@ -153,6 +153,7 @@
     <string name="add_this_page">Ajouter cette page</string>
     <string name="add_this_page_to">Ajouter cette page à « %s »</string>
     <string name="edit_bookmark_of_this_page">Modifier le favori de cette page</string>
+    <string name="bookmark_this_page">Ajouter la page aux favoris</string>
     <string name="page_title_and_host">%1$s · %2$s</string>
     <string name="bookmarked_host">Dans les favoris · %s</string>
     <plurals name="bookmark_count">
@@ -596,6 +597,11 @@
     <string name="settings_cursor_pointer_summary">Auto : souris pour les sites en vue ordinateur ou tablette, doigt en vue mobile. La souris survole les éléments et défile avec la molette, le doigt fait glisser la page</string>
     <string name="settings_cursor_pointer_mouse">Souris</string>
     <string name="settings_cursor_pointer_touch">Doigt</string>
+    <string name="settings_bar_focus">Focus à l\'ouverture de la barre</string>
+    <string name="settings_bar_focus_summary">Ce qui est sélectionné à l\'ouverture de la barre. Dernier : le bouton sélectionné à sa fermeture</string>
+    <string name="settings_bar_focus_address">Adresse</string>
+    <string name="settings_bar_focus_back">Retour</string>
+    <string name="settings_bar_focus_last">Dernier</string>
     <string name="settings_group_keys">Touches de la télécommande</string>
     <string name="settings_press_key">Appuyez sur une touche de la télécommande pour l\'ajouter à cette action. Maintenez-la pour ajouter un appui long</string>
     <string name="settings_key_back_long">La touche Retour ne peut être ajoutée que comme appui long</string>
@@ -745,4 +751,19 @@
     <string name="settings_kids_add_site_summary">Ses sous-domaines s\'ouvrent aussi</string>
     <string name="settings_kids_add_site_invalid">Ce n\'est pas l\'adresse d\'un site</string>
     <string name="settings_kids_site_added">%s est autorisé</string>
+    <string name="bar_layout">Barre et menu</string>
+    <string name="settings_bar_layout_summary">Les boutons de la barre et les lignes du menu ⋮, dans votre ordre</string>
+    <string name="bar_layout_reset">Réinitialiser</string>
+    <string name="bar_layout_reset_message">Rétablir les boutons et le menu par défaut ?</string>
+    <string name="bar_layout_start">Barre, avant l\'adresse</string>
+    <string name="bar_layout_end">Barre, après l\'adresse</string>
+    <string name="bar_layout_menu">Menu ⋮</string>
+    <string name="bar_layout_hidden">Non affichés</string>
+    <string name="bar_layout_empty">Rien ici</string>
+    <string name="bar_layout_close_button">Bouton Fermer</string>
+    <string name="bar_layout_close_button_summary">Au début de la barre. Sans lui, Fermer l\'application est dans le menu ⋮</string>
+    <string name="bar_layout_move">Déplacer avec ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ pour déplacer, OK pour terminer</string>
+    <string name="bar_layout_unavailable">Indisponible pour le moment</string>
+    <string name="bar_layout_buttons">Boutons : %1$d/%2$d</string>
 </resources>

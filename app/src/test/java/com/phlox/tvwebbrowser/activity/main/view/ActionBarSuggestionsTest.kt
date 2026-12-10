@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.room.Room
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.main.AddressSuggestions
+import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.model.HistoryItem
 import com.phlox.tvwebbrowser.singleton.AppDatabase
 import kotlinx.coroutines.CoroutineScope
@@ -70,20 +71,11 @@ class ActionBarSuggestionsTest {
         }, searchContext = EmptyCoroutineContext, clock = { 4 }, searchSource = engine, searchDelayMs = 0)
         bar.setSuggestions(suggestions, list)
         bar.callback = object : ActionBar.Callback {
-            override fun closeWindow() {}
-            override fun navigateBack() {}
-            override fun navigateForward() {}
-            override fun reloadOrStop() {}
-            override fun showDownloads() {}
-            override fun showPageVideos() {}
-            override fun showFavorites() {}
+            override fun onAction(action: BrowserAction) {}
             override fun showMoreMenu() {}
-            override fun initiateVoiceSearch() {}
             override fun search(text: String) { log += "search $text" }
             override fun openUrl(url: String) { log += "open $url" }
             override fun onUrlInputDone() {}
-            override fun toggleIncognitoMode() {}
-            override fun showSitePanel() {}
         }
         idle()
     }

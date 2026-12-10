@@ -154,6 +154,7 @@
     <string name="add_this_page">Přidat tuto stránku</string>
     <string name="add_this_page_to">Přidat tuto stránku do „%s“</string>
     <string name="edit_bookmark_of_this_page">Upravit záložku této stránky</string>
+    <string name="bookmark_this_page">Přidat stránku do záložek</string>
     <string name="page_title_and_host">%1$s · %2$s</string>
     <string name="bookmarked_host">V záložkách · %s</string>
     <plurals name="bookmark_count">
@@ -610,6 +611,11 @@
     <string name="settings_cursor_pointer_summary">Auto: myš pro weby v počítačovém nebo tabletovém zobrazení, prst v mobilním. Myš najíždí na prvky a posouvá kolečkem, prst táhne stránku</string>
     <string name="settings_cursor_pointer_mouse">Myš</string>
     <string name="settings_cursor_pointer_touch">Prst</string>
+    <string name="settings_bar_focus">Výběr při otevření lišty</string>
+    <string name="settings_bar_focus_summary">Co je vybráno při otevření lišty. Poslední: tlačítko vybrané při jejím zavření</string>
+    <string name="settings_bar_focus_address">Adresa</string>
+    <string name="settings_bar_focus_back">Zpět</string>
+    <string name="settings_bar_focus_last">Poslední</string>
     <string name="settings_group_keys">Tlačítka ovladače</string>
     <string name="settings_press_key">Stiskněte tlačítko na ovladači a přidá se k této akci. Podržením přidáte dlouhé stisknutí</string>
     <string name="settings_key_back_long">Tlačítko Zpět lze přidat jen jako dlouhé stisknutí</string>
@@ -762,4 +768,19 @@
     <string name="settings_kids_add_site_summary">Otevřou se i jeho subdomény</string>
     <string name="settings_kids_add_site_invalid">Toto není adresa webu</string>
     <string name="settings_kids_site_added">%s je povolen</string>
+    <string name="bar_layout">Lišta a nabídka</string>
+    <string name="settings_bar_layout_summary">Tlačítka lišty a položky nabídky ⋮ ve vašem pořadí</string>
+    <string name="bar_layout_reset">Obnovit</string>
+    <string name="bar_layout_reset_message">Vrátit výchozí tlačítka a nabídku?</string>
+    <string name="bar_layout_start">Lišta, před adresou</string>
+    <string name="bar_layout_end">Lišta, za adresou</string>
+    <string name="bar_layout_menu">Nabídka ⋮</string>
+    <string name="bar_layout_hidden">Nezobrazeno</string>
+    <string name="bar_layout_empty">Nic tu není</string>
+    <string name="bar_layout_close_button">Tlačítko zavření</string>
+    <string name="bar_layout_close_button_summary">Na začátku lišty. Bez něj je Zavřít aplikaci v nabídce ⋮</string>
+    <string name="bar_layout_move">Přesunout ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ přesouvá, OK dokončí</string>
+    <string name="bar_layout_unavailable">Teď nedostupné</string>
+    <string name="bar_layout_buttons">Tlačítka: %1$d/%2$d</string>
 </resources>

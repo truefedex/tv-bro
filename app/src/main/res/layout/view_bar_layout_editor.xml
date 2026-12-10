@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+The editor of the TV bar and its ⋮ menu, over the settings: the header (back, the title, Reset), the bar as it will
+show (it takes no focus and no clicks), then the card of the rows (the close button, the sections and their actions).
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    tools:parentTag="android.widget.LinearLayout"
+    tools:orientation="vertical"
+    xmlns:tools="http://schemas.android.com/tools">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal"
+      android:gravity="center_vertical"
+      android:paddingStart="@dimen/ds_space_screen_x"
+      android:paddingEnd="@dimen/ds_space_screen_x"
+      android:paddingTop="@dimen/ds_space_screen_top"
+      android:paddingBottom="@dimen/ds_downloads_screen_header_padding_bottom">
+
+    <ImageButton
+        style="@style/Widget.TVBro.ImageButton.Ds.Standalone"
+        android:id="@+id/ibBack"
+        android:src="@drawable/ic_back"
+        android:contentDescription="@string/back" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="@dimen/ds_space_gutter"
+        android:textSize="@dimen/ds_text_downloads_title"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="?attr/tbColorDsInk"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:accessibilityHeading="true"
+        android:text="@string/bar_layout" />
+
+    <TextView
+        style="@style/Widget.TVBro.SettingsButton"
+        android:id="@+id/btnReset"
+        android:layout_marginStart="@dimen/ds_space_gutter"
+        android:text="@string/bar_layout_reset" />
+  </LinearLayout>
+
+  <!-- the bar of the browser as wide as it is: what the address keeps between the groups -->
+  <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="@dimen/ds_size_chrome_control"
+      android:layout_marginStart="@dimen/ds_space_screen_x"
+      android:layout_marginEnd="@dimen/ds_space_screen_x"
+      android:layout_marginBottom="@dimen/ds_space_gutter"
+      android:importantForAccessibility="noHideDescendants">
+
+    <com.phlox.tvwebbrowser.activity.main.view.ActionBar
+        android:id="@+id/vPreview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:descendantFocusability="blocksDescendants" />
+
+    <!-- clicks of a mouse or a finger do not reach the bar -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="false" />
+  </FrameLayout>
+
+  <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:layout_marginStart="@dimen/ds_space_screen_x"
+      android:layout_marginEnd="@dimen/ds_space_screen_x"
+      android:layout_marginBottom="@dimen/ds_settings_body_padding_bottom"
+      android:background="@drawable/ds_settings_card_bg">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvRows"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingBottom="@dimen/ds_settings_card_padding_bottom"
+        android:clipToPadding="false"
+        android:scrollbars="none"
+        android:overScrollMode="never" />
+  </FrameLayout>
+</merge>

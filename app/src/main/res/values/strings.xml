@@ -46,6 +46,7 @@
     <!-- %s: the name of the folder that is open -->
     <string name="add_this_page_to">Add this page to %s</string>
     <string name="edit_bookmark_of_this_page">Edit bookmark for this page</string>
+    <string name="bookmark_this_page">Bookmark this page</string>
     <!-- %1$s: a page title, %2$s: its host -->
     <string name="page_title_and_host">%1$s · %2$s</string>
     <!-- %s: the host of the page -->
@@ -656,6 +657,11 @@
     <string name="settings_cursor_pointer_summary">Auto: a mouse for sites in the desktop or tablet view, a finger in the mobile view. A mouse hovers and scrolls with the wheel, a finger drags pages</string>
     <string name="settings_cursor_pointer_mouse">Mouse</string>
     <string name="settings_cursor_pointer_touch">Finger</string>
+    <string name="settings_bar_focus">Focus when the bar opens</string>
+    <string name="settings_bar_focus_summary">What is selected when the bar opens. Last: the button selected when it closed</string>
+    <string name="settings_bar_focus_address">Address</string>
+    <string name="settings_bar_focus_back">Back</string>
+    <string name="settings_bar_focus_last">Last</string>
     <string name="settings_group_keys">Keys of the remote</string>
     <string name="settings_press_key">Press a key on the remote to add it to this action. Hold it to add a long press</string>
     <string name="settings_key_back_long">The Back key can be added only as a long press</string>
@@ -822,4 +828,19 @@
     <string name="settings_kids_add_site_hint" translatable="false">example.com</string>
     <string name="settings_kids_add_site_invalid">This is not an address of a site</string>
     <string name="settings_kids_site_added">%s is allowed</string>
+    <string name="bar_layout">Bar and menu</string>
+    <string name="settings_bar_layout_summary">The buttons of the bar and the rows of the ⋮ menu, in your order</string>
+    <string name="bar_layout_reset">Reset</string>
+    <string name="bar_layout_reset_message">Put the default buttons and menu back?</string>
+    <string name="bar_layout_start">Bar, before the address</string>
+    <string name="bar_layout_end">Bar, after the address</string>
+    <string name="bar_layout_menu">⋮ menu</string>
+    <string name="bar_layout_hidden">Not shown</string>
+    <string name="bar_layout_empty">Nothing here</string>
+    <string name="bar_layout_close_button">Close button</string>
+    <string name="bar_layout_close_button_summary">At the start of the bar. Without it, Close app is in the ⋮ menu</string>
+    <string name="bar_layout_move">Move with ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ to move, OK when done</string>
+    <string name="bar_layout_unavailable">Not available now</string>
+    <string name="bar_layout_buttons">Buttons: %1$d/%2$d</string>
 </resources>

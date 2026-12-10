@@ -153,6 +153,7 @@
     <string name="add_this_page">Adicionar esta página</string>
     <string name="add_this_page_to">Adicionar esta página a \"%s\"</string>
     <string name="edit_bookmark_of_this_page">Editar o favorito desta página</string>
+    <string name="bookmark_this_page">Adicionar página aos favoritos</string>
     <string name="page_title_and_host">%1$s · %2$s</string>
     <string name="bookmarked_host">Nos favoritos · %s</string>
     <plurals name="bookmark_count">
@@ -596,6 +597,11 @@
     <string name="settings_cursor_pointer_summary">Automática: mouse para sites na visualização de computador ou tablet, dedo na de celular. O mouse passa sobre os elementos e rola com a roda, o dedo arrasta a página</string>
     <string name="settings_cursor_pointer_mouse">Mouse</string>
     <string name="settings_cursor_pointer_touch">Dedo</string>
+    <string name="settings_bar_focus">Foco ao abrir a barra</string>
+    <string name="settings_bar_focus_summary">O que fica selecionado ao abrir a barra. Último: o botão selecionado quando ela foi fechada</string>
+    <string name="settings_bar_focus_address">Endereço</string>
+    <string name="settings_bar_focus_back">Voltar</string>
+    <string name="settings_bar_focus_last">Último</string>
     <string name="settings_group_keys">Teclas do controle remoto</string>
     <string name="settings_press_key">Pressione uma tecla do controle remoto para adicioná-la a esta ação. Mantenha pressionada para adicionar um toque longo</string>
     <string name="settings_key_back_long">A tecla Voltar só pode ser adicionada como toque longo</string>
@@ -745,4 +751,19 @@
     <string name="settings_kids_add_site_summary">Os subdomínios também abrem</string>
     <string name="settings_kids_add_site_invalid">Isto não é o endereço de um site</string>
     <string name="settings_kids_site_added">%s está permitido</string>
+    <string name="bar_layout">Barra e menu</string>
+    <string name="settings_bar_layout_summary">Os botões da barra e os itens do menu ⋮, na sua ordem</string>
+    <string name="bar_layout_reset">Redefinir</string>
+    <string name="bar_layout_reset_message">Voltar aos botões e ao menu padrão?</string>
+    <string name="bar_layout_start">Barra, antes do endereço</string>
+    <string name="bar_layout_end">Barra, depois do endereço</string>
+    <string name="bar_layout_menu">Menu ⋮</string>
+    <string name="bar_layout_hidden">Não exibidos</string>
+    <string name="bar_layout_empty">Nada aqui</string>
+    <string name="bar_layout_close_button">Botão Fechar</string>
+    <string name="bar_layout_close_button_summary">No início da barra. Sem ele, Fechar app fica no menu ⋮</string>
+    <string name="bar_layout_move">Mover com ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ para mover, OK para concluir</string>
+    <string name="bar_layout_unavailable">Indisponível agora</string>
+    <string name="bar_layout_buttons">Botões: %1$d/%2$d</string>
 </resources>

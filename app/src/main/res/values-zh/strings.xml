@@ -150,6 +150,7 @@
   <string name="add_this_page">添加此页面</string>
   <string name="add_this_page_to">将此页面添加到“%s”</string>
   <string name="edit_bookmark_of_this_page">编辑此页面的书签</string>
+  <string name="bookmark_this_page">将此页加入书签</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">已加书签 · %s</string>
   <plurals name="bookmark_count">
@@ -567,6 +568,11 @@
   <string name="settings_cursor_pointer_summary">自动：桌面版或平板版网站用鼠标，移动版用手指。鼠标可悬停并用滚轮滚动，手指拖动页面</string>
   <string name="settings_cursor_pointer_mouse">鼠标</string>
   <string name="settings_cursor_pointer_touch">手指</string>
+  <string name="settings_bar_focus">打开工具栏时的焦点</string>
+  <string name="settings_bar_focus_summary">打开工具栏时选中的项目。上次：关闭时选中的按钮</string>
+  <string name="settings_bar_focus_address">地址</string>
+  <string name="settings_bar_focus_back">返回</string>
+  <string name="settings_bar_focus_last">上次</string>
   <string name="settings_group_keys">遥控器按键</string>
   <string name="settings_press_key">按下遥控器上的按键即可添加到此操作。按住可添加长按</string>
   <string name="settings_key_back_long">返回键只能添加为长按</string>
@@ -713,4 +719,19 @@
     <string name="settings_kids_add_site_summary">其子域名也能打开</string>
     <string name="settings_kids_add_site_invalid">这不是网站地址</string>
     <string name="settings_kids_site_added">已允许 %s</string>
+    <string name="bar_layout">工具栏和菜单</string>
+    <string name="settings_bar_layout_summary">工具栏按钮和 ⋮ 菜单项，按您的顺序排列</string>
+    <string name="bar_layout_reset">重置</string>
+    <string name="bar_layout_reset_message">恢复默认的按钮和菜单？</string>
+    <string name="bar_layout_start">工具栏，地址之前</string>
+    <string name="bar_layout_end">工具栏，地址之后</string>
+    <string name="bar_layout_menu">⋮ 菜单</string>
+    <string name="bar_layout_hidden">不显示</string>
+    <string name="bar_layout_empty">这里没有内容</string>
+    <string name="bar_layout_close_button">关闭按钮</string>
+    <string name="bar_layout_close_button_summary">位于工具栏开头。没有它时，“关闭应用”在 ⋮ 菜单中</string>
+    <string name="bar_layout_move">用 ↑ ↓ 移动</string>
+    <string name="bar_layout_moving">↑ ↓ 移动，OK 完成</string>
+    <string name="bar_layout_unavailable">当前不可用</string>
+    <string name="bar_layout_buttons">按钮：%1$d/%2$d</string>
 </resources>

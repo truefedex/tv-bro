@@ -32,12 +32,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.phlox.tvwebbrowser.AppContext
+import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BarLayout
+import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.HomePageUrl
 import com.phlox.tvwebbrowser.Config
 import com.phlox.tvwebbrowser.TVBro
 import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.activity.PictureInPictureActivity
 import com.phlox.tvwebbrowser.activity.main.view.ActionBar
+import com.phlox.tvwebbrowser.activity.main.view.BarLayoutEditorView
 import com.phlox.tvwebbrowser.activity.main.view.BookmarksPanelView
 import com.phlox.tvwebbrowser.activity.main.view.ClearDownloadsDialog
 import com.phlox.tvwebbrowser.activity.main.view.PopupMenuView
@@ -97,6 +101,37 @@ import kotlinx.coroutines.launch
 class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Callback {
     companion object {
         private val TAG = TvShell::class.java.simpleName
+
+        /**
+         * How the TV shell runs an [action] from the [origin]: the bar acts on what it shows (Back stays in the bar,
+         * Home closes it), the panels open under their buttons of the bar; [Route.ACTIVITY] leaves it to the activity
+         * (a key runs everything else as it always did)
+         */
+        fun routeOf(action: BrowserAction, origin: ActionOrigin): Route = when (action) {
+            BrowserAction.NAVIGATE_BACK -> if (origin == ActionOrigin.BAR) Route.BACK_IN_PLACE else Route.ACTIVITY
+            BrowserAction.NAVIGATE_HOME -> if (origin == ActionOrigin.BAR) Route.HOME_CLOSING_BAR else Route.ACTIVITY
+            BrowserAction.SITE_SETTINGS -> Route.SITE_PANEL
+            BrowserAction.PAGE_VIDEOS -> Route.VIDEOS_PANEL
+            BrowserAction.BOOKMARKS -> Route.BOOKMARKS_PANEL
+            BrowserAction.DOWNLOADS -> Route.DOWNLOADS_PANEL
+            BrowserAction.BOOKMARK_PAGE -> Route.BOOKMARK_PAGE
+            BrowserAction.HISTORY -> Route.HISTORY
+            BrowserAction.SEND_TO_TV -> Route.SEND_SCREEN
+            else -> Route.ACTIVITY
+        }
+    }
+
+    /** See [routeOf] */
+    enum class Route {
+        ACTIVITY,
+        /** Back in the history of the tab, nothing without one (no `onNoBackHistory`) */
+        BACK_IN_PLACE,
+        /** The home page in the current tab, the bar closes */
+        HOME_CLOSING_BAR,
+        SITE_PANEL, VIDEOS_PANEL, BOOKMARKS_PANEL, DOWNLOADS_PANEL,
+        /** Adds the page to the bookmarks, or opens the form of its bookmark */
+        BOOKMARK_PAGE,
+        HISTORY, SEND_SCREEN
     }
 
     private val activity = host.activity
@@ -195,7 +230,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         if (!barOpen) showPage()
         val tab = controller.openInNewTab(settingsModel.homePage, index, navigateImmediately = true) ?: return
         if (!barOpen) {
-            showMenuOverlay()
+            showMenuOverlay { vb.vActionBar.catchFocus() }
             return
         }
         //the strip previews the new tab (it follows the current one): its page is under the bar, covered
@@ -265,27 +300,83 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         hint.visibility = View.VISIBLE
     }
 
-    override fun closeWindow() = host.closeWindow()
+    /** A button of the bar: its action runs as one of the bar */
+    override fun onAction(action: BrowserAction) = host.commands.perform(action, ActionOrigin.BAR)
 
-    //the bar stays open: the page under it is updated when it finishes loading
-    override fun navigateBack() {
-        //a dimmed Back does nothing (Back of the remote opens and closes the bar)
-        controller.goBack()
+    override fun performAction(action: BrowserAction, origin: ActionOrigin): Boolean {
+        if (origin == ActionOrigin.KEY && closeForKey(action)) return true
+        when (routeOf(action, origin)) {
+            Route.ACTIVITY -> return false
+            //the bar stays open: the page under it is updated when it finishes loading; a dimmed Back does nothing
+            //(Back of the remote opens and closes the bar)
+            Route.BACK_IN_PLACE -> controller.goBack()
+            Route.HOME_CLOSING_BAR -> goHome()
+            Route.SITE_PANEL -> inBar { showSitePanel() }
+            Route.VIDEOS_PANEL -> inBar { showPageVideos() }
+            Route.BOOKMARKS_PANEL -> inBar { showFavorites() }
+            Route.DOWNLOADS_PANEL -> inBar { showDownloads() }
+            Route.BOOKMARK_PAGE -> BookmarksNavigator.PageInfo.of(controller.currentTab.value)?.let { bookmarkPage(it) }
+            Route.HISTORY -> showHistory()
+            Route.SEND_SCREEN -> showSendScreen()
+        }
+        return true
     }
 
-    override fun navigateForward() = controller.goForward()
-
-    override fun reloadOrStop() {
-        if (controller.currentTabState.value.loading) {
-            controller.stopLoading()
-        } else {
-            controller.reload()
+    /**
+     * A key of a panel or a screen: the panels and screens of other actions close first (a panel would open under a
+     * screen); its own one, when open, closes, so the key opens and closes it
+     * @return true when the key closed its own panel or screen, or the profile refuses it (nothing else to do)
+     */
+    private fun closeForKey(action: BrowserAction): Boolean {
+        val own: View? = when (action) {
+            BrowserAction.SITE_SETTINGS -> vb.vSitePanel
+            BrowserAction.PAGE_VIDEOS -> vb.vVideosPanel
+            BrowserAction.BOOKMARKS, BrowserAction.BOOKMARK_PAGE -> vb.vBookmarksPanel
+            BrowserAction.DOWNLOADS -> vb.vDownloadsPanel
+            BrowserAction.HISTORY -> vb.vHistoryScreen
+            BrowserAction.SEND_TO_TV -> vb.vSendScreen
+            BrowserAction.SETTINGS -> vb.vSettingsScreen
+            else -> return false
         }
+        //one the profile refuses (downloads of the kids profile) leaves what is open as it is
+        if (!host.commands.isAvailable(action)) return true
+        if (action != BrowserAction.BOOKMARK_PAGE && own?.isVisible == true) {
+            when (own) {
+                vb.vSitePanel -> vb.vSitePanel.hide()
+                vb.vVideosPanel -> vb.vVideosPanel.hide()
+                vb.vBookmarksPanel -> vb.vBookmarksPanel.hide()
+                vb.vDownloadsPanel -> vb.vDownloadsPanel.hide()
+                vb.vHistoryScreen -> vb.vHistoryScreen.hide()
+                vb.vSendScreen -> vb.vSendScreen.hide()
+                vb.vSettingsScreen -> vb.vSettingsScreen.hide()
+            }
+            return true
+        }
+        vb.vPopupMenu.hide()
+        vb.vTabMenu.hide()
+        if (own !== vb.vSitePanel) vb.vSitePanel.hide()
+        if (own !== vb.vVideosPanel) vb.vVideosPanel.hide()
+        if (own !== vb.vBookmarksPanel) vb.vBookmarksPanel.hide()
+        if (own !== vb.vDownloadsPanel) vb.vDownloadsPanel.hide()
+        vb.vDownloadsScreen.hide()
+        if (own !== vb.vHistoryScreen) vb.vHistoryScreen.hide()
+        if (own !== vb.vSendScreen) vb.vSendScreen.hide()
+        if (own !== vb.vSettingsScreen) vb.vSettingsScreen.hide()
+        return false
+    }
+
+    /**
+     * Runs [show] (a panel under a button of the bar) in the open bar, or once the bar opened: the panel takes the
+     * focus then
+     */
+    private fun inBar(show: () -> Unit) {
+        if (vb.rlActionBar.isVisible && !menuOverlayClosing && menuOverlayCapture == null) show() else showMenuOverlay(show)
     }
 
     /** The Videos button of the bar */
-    override fun showPageVideos() {
-        vb.vVideosPanel.show(vb.vActionBar.videosButton, vb.vActionBar.functionsGroup)
+    private fun showPageVideos() {
+        val anchor = vb.vActionBar.anchorOf(BrowserAction.PAGE_VIDEOS)
+        vb.vVideosPanel.show(anchor.view, anchor.endAlignTo)
     }
 
     private val videosCallback = object : VideosPanelView.Callback {
@@ -465,9 +556,10 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     override fun onMediaCommand(command: MediaCommand): Boolean = vb.vPlayerScreen.mediaCommand(command)
 
     /** The Downloads button of the bar */
-    override fun showDownloads() {
+    private fun showDownloads() {
         if (!policy.downloads) return
-        vb.vDownloadsPanel.show(vb.vActionBar.downloadsButton, vb.vActionBar.functionsGroup)
+        val anchor = vb.vActionBar.anchorOf(BrowserAction.DOWNLOADS)
+        vb.vDownloadsPanel.show(anchor.view, anchor.endAlignTo)
     }
 
     override fun showAllDownloads(focusId: Long?) {
@@ -496,7 +588,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     /** All downloads closed: the focus goes back to the bar, or to the page if the bar is closed */
     private fun onDownloadsScreenClosed() {
         if (vb.rlActionBar.isVisible) {
-            vb.vActionBar.downloadsButton.requestFocus()
+            vb.vActionBar.anchorOf(BrowserAction.DOWNLOADS).view.requestFocus()
         } else {
             controller.currentTab.value?.webEngine?.getView()?.requestFocus()
         }
@@ -543,42 +635,90 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         override fun startVoiceSearch(onResult: (String) -> Unit) = bookmarksVoiceSearch.recognize(onResult)
     }
 
-    /** The history closed: the focus goes back to the ⋮ button of the bar, or to the page if the bar is closed */
+    /** The history closed: the focus goes back to its button (or ⋮) of the bar, or to the page if the bar is closed */
     private fun onHistoryScreenClosed() {
         if (vb.rlActionBar.isVisible) {
-            vb.vActionBar.moreButton.requestFocus()
+            vb.vActionBar.anchorOf(BrowserAction.HISTORY).view.requestFocus()
         } else {
             controller.currentTab.value?.webEngine?.getView()?.requestFocus()
         }
     }
 
-    /** Under the ⋮ button, its end under the end of the group of the button, as the panels of the bar */
+    /**
+     * Under the ⋮ button, its end under the end of the group of the button, as the panels of the bar: the actions of
+     * the menu of the [barLayout] the profile and the device have. Rows that can not act on the current page are
+     * dimmed.
+     */
     override fun showMoreMenu() {
-        val items = arrayListOf(
-            PopupMenuView.Item(R.drawable.ic_search, activity.getString(R.string.find_in_page)) { showFindInPage() },
-            PopupMenuView.Item(R.drawable.ic_history, activity.getString(R.string.history)) { showHistory() }
-        )
-        if (policy.sendToTv) {
-            items += PopupMenuView.Item(R.drawable.ic_devices, activity.getString(R.string.send_title)) { showSendScreen() }
-        }
-        if (policy.settings) {
-            items += PopupMenuView.Item(R.drawable.ic_settings, activity.getString(R.string.settings)) { showSettings() }
-        }
-        //the other profile: the main one (behind the PIN) in the kids profile, the kids one in the main
-        if (host.kidsProfileEnabled) {
-            items += if (policy.kids) {
-                PopupMenuView.Item(R.drawable.ic_lock, activity.getString(R.string.profile_main)) { switchProfile() }
-            } else {
-                PopupMenuView.Item(R.drawable.ic_child, ProfileLock.get(activity).kidsTitle(activity)) { switchProfile() }
-            }
+        val items = barLayout().menu.filter { host.commands.isAvailable(it) }.map { action ->
+            PopupMenuView.Item(iconOf(action), titleOf(action), enabled = canAct(action)) { onAction(rowAction(action)) }
         }
         vb.vPopupMenu.show(vb.vActionBar.moreButton, items, alignEnd = true, endAlignTo = vb.vActionBar.functionsGroup,
             gap = activity.resources.getDimensionPixelSize(R.dimen.ds_site_panel_gap),
             width = R.dimen.ds_size_more_menu_width, activateAnchor = true)
     }
 
-    override fun showFavorites() {
-        vb.vBookmarksPanel.show(vb.vActionBar.favoritesButton, vb.vActionBar.functionsGroup)
+    /** The buttons of the bar and the rows of its ⋮ menu as the user placed them */
+    private fun barLayout() = BarLayout.decode(AppContext.provideConfig().barLayout)
+
+    /** The groups of the bar of the [barLayout], of the actions the profile and the device have */
+    private fun applyBarLayout() =
+        vb.vActionBar.setLayout(barLayout(), ::iconOf, ::titleOf, host.commands::isAvailable)
+
+    /** Its row in the ⋮ menu: Refresh is Stop while the page loads */
+    private fun rowAction(action: BrowserAction): BrowserAction =
+        if (action == BrowserAction.REFRESH_PAGE) ActionBar.refreshAction(controller.currentTabState.value.loading)
+        else action
+
+    /** The other profile is named after it: the main one (behind the PIN) in the kids profile, the kids one in the main */
+    private fun titleOf(action: BrowserAction): String =
+        if (action == BrowserAction.SWITCH_PROFILE && !policy.kids) ProfileLock.get(activity).kidsTitle(activity)
+        else activity.getString(rowAction(action).titleResId)
+
+    private fun iconOf(action: BrowserAction): Int =
+        if (action == BrowserAction.SWITCH_PROFILE && !policy.kids) R.drawable.ic_child else rowAction(action).icon
+
+    /** Whether the [action] can act on the current page (a row that can not is dimmed, as its button would be) */
+    private fun canAct(action: BrowserAction): Boolean {
+        val tab = controller.currentTab.value
+        val state = controller.currentTabState.value
+        return when (action) {
+            BrowserAction.BOOKMARK_PAGE -> BookmarksNavigator.PageInfo.of(tab) != null
+            BrowserAction.DIRECT_NAVIGATION -> tab?.takeIf { it.isWebEngineCreated }?.webEngine?.virtualCursor != null
+            BrowserAction.NAVIGATE_BACK -> state.canGoBack
+            BrowserAction.NAVIGATE_FORWARD -> state.canGoForward
+            BrowserAction.PAGE_VIDEOS -> pageVideoCount > 0
+            else -> true
+        }
+    }
+
+    private fun showFavorites() {
+        val anchor = vb.vActionBar.anchorOf(BrowserAction.BOOKMARKS)
+        vb.vBookmarksPanel.show(anchor.view, anchor.endAlignTo)
+    }
+
+    /** The home page in the current tab; the bar closes */
+    private fun goHome() {
+        hideMenuOverlay()
+        host.navigate(settingsModel.homePage)
+    }
+
+    /**
+     * Adds the [page] to the bookmarks (a toast tells it), or opens the form of its bookmark in the bookmarks panel
+     * when it has one
+     */
+    private fun bookmarkPage(page: BookmarksNavigator.PageInfo) {
+        lifecycleScope.launch {
+            val bookmark = TVBro.container.data.favorites.findByUrl(page.url)
+            if (bookmark != null) {
+                inBar {
+                    val anchor = vb.vActionBar.anchorOf(BrowserAction.BOOKMARKS)
+                    vb.vBookmarksPanel.showForm(anchor.view, anchor.endAlignTo, bookmark)
+                }
+            } else {
+                vb.vBookmarksPanel.addPage(page)
+            }
+        }
     }
 
     private val bookmarksCallback = object : BookmarksNavigator.ShellCallback {
@@ -615,11 +755,6 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         override val bookmarkFiles = DeviceBookmarkFiles(activity)
     }
 
-    private fun switchProfile() {
-        vb.vPopupMenu.hide()
-        host.switchProfile()
-    }
-
     override fun showSettings(category: SettingsNavigator.Category?) {
         if (!policy.settings) return
         vb.vPopupMenu.hide()
@@ -630,10 +765,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         SettingsShellCallback(host) { icon, message -> NotificationView.show(vb.rlRoot, icon, message) }
     }
 
-    /** The settings closed: the focus goes back to the ⋮ button of the bar, or to the page if the bar is closed */
+    /** The settings closed: the focus goes back to their button (or ⋮) of the bar, or to the page if the bar is closed */
     private fun onSettingsClosed() {
         if (vb.rlActionBar.isVisible) {
-            vb.vActionBar.moreButton.requestFocus()
+            //the layout may have changed there: Settings may be a button now
+            applyBarLayout()
+            vb.vActionBar.anchorOf(BrowserAction.SETTINGS).view.requestFocus()
         } else {
             controller.currentTab.value?.webEngine?.getView()?.requestFocus()
         }
@@ -772,7 +909,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         /** Back on the plate: the bar opens with the Videos panel, the focus on the video (Back, OK plays it) */
         override fun openVideos(video: PageVideo) {
             showMenuOverlay {
-                vb.vVideosPanel.show(vb.vActionBar.videosButton, vb.vActionBar.functionsGroup, focusUrl = video.url)
+                vb.vActionBar.anchorOf(BrowserAction.PAGE_VIDEOS).let { vb.vVideosPanel.show(it.view, it.endAlignTo, focusUrl = video.url) }
             }
         }
     })
@@ -956,21 +1093,21 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
                 .show()
         }
 
-        /** The focus goes back to the ⋮ button of the bar (its menu opened it), or to the page if the bar is closed */
+        /** The focus goes back to its button (or ⋮) of the bar, or to the page if the bar is closed */
         override fun onClosed() {
             sendSession.close()
             if (vb.rlActionBar.isVisible) {
-                vb.vActionBar.moreButton.requestFocus()
+                vb.vActionBar.anchorOf(BrowserAction.SEND_TO_TV).view.requestFocus()
             } else {
                 controller.currentTab.value?.webEngine?.getView()?.requestFocus()
             }
         }
     }
 
-    override fun showSitePanel() {
+    private fun showSitePanel() {
         //a page without a host has no site settings
         if (controller.currentTabState.value.host.isEmpty()) return
-        vb.vSitePanel.show(vb.vActionBar.siteButton)
+        vb.vSitePanel.show(vb.vActionBar.anchorOf(BrowserAction.SITE_SETTINGS).view)
     }
 
     private val sitePanelCallback = object : SiteSettingsView.Callback {
@@ -1004,8 +1141,6 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
             }
             .show()
     }
-
-    override fun initiateVoiceSearch() = host.commands.startVoiceSearch()
 
     override fun search(text: String) = host.search(text)
 
@@ -1043,8 +1178,6 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     private val addressSuggestionsBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = vb.vAddressSuggestions.clearHighlight()
     }
-
-    override fun toggleIncognitoMode() = host.toggleIncognitoMode()
 
     /** Find in page: the find bar over the top end of the page */
     private val findInPage: FindInPageController = FindInPageController(lifecycleScope, object : FindInPageController.Host {
@@ -1141,6 +1274,24 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         vb.vHistoryScreen.attach(lifecycleScope, vb.vPopupMenu, historyCallback, ::onHistoryScreenClosed)
         vb.vSendScreen.attach(lifecycleScope, sendScreenCallback)
         vb.vSettingsScreen.attach(lifecycleScope, vb.vPopupMenu, settingsCallback, ::onSettingsClosed)
+        vb.vBarLayoutEditor.attach(vb.vPopupMenu, object : BarLayoutEditor.Store {
+            override var layout: BarLayout
+                get() = barLayout()
+                set(value) {
+                    AppContext.provideConfig().barLayout = BarLayout.textOf(value)
+                }
+        }, object : BarLayoutEditorView.Callback {
+            //the actions themselves, not what their buttons show now (Refresh is Stop while the page loads)
+            override fun titleOf(action: BrowserAction) =
+                if (action == BrowserAction.SWITCH_PROFILE) this@TvShell.titleOf(action) else activity.getString(action.titleResId)
+            override fun iconOf(action: BrowserAction) =
+                if (action == BrowserAction.SWITCH_PROFILE) this@TvShell.iconOf(action) else action.icon
+            override fun isAvailable(action: BrowserAction) = host.commands.isAvailable(action)
+            override val address: String get() = controller.currentTabState.value.url
+            override fun confirm(title: String?, message: String, positive: String, onResult: (Boolean) -> Unit) =
+                settingsCallback.confirm(title, message, positive, onResult)
+        })
+        vb.vSettingsScreen.barLayoutEditor = vb.vBarLayoutEditor
         activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
             //the screen stayed open while the activity was stopped
             override fun onStart(owner: LifecycleOwner) {
@@ -1204,7 +1355,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         val currentTab = controller.currentTab.value
         //a restored tab has the url the alias loaded
         if (currentTab == null || HomePageUrl.isHomePage(currentTab.url, AppContext.provideConfig())) {
-            showMenuOverlay()
+            //a blank home page has nothing to do on it but the address, as a new tab
+            if (settingsModel.homePageMode == Config.HomePageMode.BLANK) {
+                showMenuOverlay { vb.vActionBar.catchFocus() }
+            } else {
+                showMenuOverlay()
+            }
         }
         val texts = pendingTexts.toList()
         pendingTexts.clear()
@@ -1323,8 +1479,12 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         }
     }
 
+    /** The number of the videos of the shown page other apps can play */
+    private var pageVideoCount = 0
+
     /** The videos of the shown page other apps can play: the badge of the bar and the panel */
     private fun onPageVideosChanged(videos: List<PageVideo>) {
+        pageVideoCount = videos.size
         vb.vActionBar.setPageVideoCount(videos.size)
         vb.vVideosPanel.render(videos)
     }
@@ -1432,6 +1592,7 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         add(vb.vHistoryScreen.backCallback)
         add(vb.vSendScreen.backCallback)
         add(vb.vSettingsScreen.backCallback)
+        add(vb.vBarLayoutEditor.backCallback)
         add(vb.vDownloadsPanel.backCallback)
         add(vb.vVideosPanel.backCallback)
         add(vb.vPopupMenu.backCallback)
@@ -1450,12 +1611,14 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
 
     /**
      * Opens the bar; [onShown] is called when it is in place (a panel opened under its button measures it there),
-     * instead of giving the focus to the address
+     * instead of giving the focus to the view [Config.barFocus] chooses
      */
     private fun showMenuOverlay(onShown: (() -> Unit)? = null) {
         //the bar covers the page: its search ends
         findInPage.close()
         vb.vActionBar.cancelEditing()
+        //what the profile has may have changed meanwhile (the kids profile turned on)
+        applyBarLayout()
         menuOverlayCapture?.cancel()
         menuOverlayCapture = null
         menuOverlayClosing = false
@@ -1468,6 +1631,10 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         vb.rlActionBar.visibility = View.VISIBLE
         vb.rlActionBar.translationY = -vb.rlActionBar.height.toFloat()
         vb.rlActionBar.alpha = 0f
+        //the focus is where it goes at once: the page losing it would give it to the first view of the window (the
+        //close button) until the bar showed. A panel takes it from there when it shows
+        vb.vActionBar.focusOnOpen()
+        vb.vActionBar.tracksFocus = true
         coverPage(true)
 
         val currentTab = controller.currentTab.value
@@ -1515,7 +1682,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
                 .setDuration(300)
                 .setInterpolator(DecelerateInterpolator())
                 .withEndAction {
-                    if (onShown != null) onShown() else vb.vActionBar.catchFocus()
+                    //the focus is in the bar since it opened (where the user may have moved it meanwhile)
+                    if (onShown != null) onShown() else if (!vb.vActionBar.hasFocus()) vb.vActionBar.focusOnOpen()
                 }
                 .start()
 
@@ -1576,6 +1744,8 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         if (vb.rlActionBar.visibility == View.INVISIBLE || menuOverlayClosing) {
             return
         }
+        //the bar keeps the view that had the focus before it moves (Config.BarFocus.LAST)
+        vb.vActionBar.tracksFocus = false
         //closed before it showed: it does not show
         menuOverlayCapture?.cancel()
         menuOverlayCapture = null

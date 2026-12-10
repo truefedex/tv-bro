@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The title of a section of the editor of the bar, with the buttons of the bar for its sections -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/ds_settings_group_padding_horizontal"
+    android:paddingEnd="@dimen/ds_settings_group_padding_horizontal"
+    android:paddingTop="@dimen/ds_settings_group_padding_top"
+    android:paddingBottom="@dimen/ds_settings_group_padding_bottom">
+
+  <TextView
+      style="@style/Widget.TVBro.Text.SettingsGroup"
+      android:id="@+id/tvTitle"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:accessibilityHeading="true"
+      tools:text="Bar, before the address" />
+
+  <TextView
+      style="@style/Widget.TVBro.Text.SettingsGroup"
+      android:id="@+id/tvCount"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="@dimen/ds_settings_row_gap"
+      tools:text="7/9" />
+</LinearLayout>

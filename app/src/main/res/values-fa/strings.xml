@@ -151,6 +151,7 @@
   <string name="add_this_page">افزودن این صفحه</string>
   <string name="add_this_page_to">افزودن این صفحه به «%s»</string>
   <string name="edit_bookmark_of_this_page">ویرایش نشانک این صفحه</string>
+  <string name="bookmark_this_page">نشانک‌گذاری این صفحه</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">نشانک‌شده · %s</string>
   <plurals name="bookmark_count">
@@ -581,6 +582,11 @@
   <string name="settings_cursor_pointer_summary">خودکار: ماوس برای سایت‌ها در نمای رایانه یا تبلت، انگشت در نمای موبایل. ماوس روی عناصر می‌رود و با چرخ پیمایش می‌کند، انگشت صفحه را می‌کشد</string>
   <string name="settings_cursor_pointer_mouse">ماوس</string>
   <string name="settings_cursor_pointer_touch">انگشت</string>
+  <string name="settings_bar_focus">فوکوس هنگام باز شدن نوار</string>
+  <string name="settings_bar_focus_summary">آنچه هنگام باز شدن نوار انتخاب می‌شود. آخرین: دکمه‌ای که هنگام بستن نوار انتخاب شده بود</string>
+  <string name="settings_bar_focus_address">نشانی</string>
+  <string name="settings_bar_focus_back">بازگشت</string>
+  <string name="settings_bar_focus_last">آخرین</string>
   <string name="settings_group_keys">کلیدهای ریموت</string>
   <string name="settings_press_key">یک کلید ریموت را فشار دهید تا به این عمل افزوده شود. برای افزودن فشار طولانی آن را نگه دارید</string>
   <string name="settings_key_back_long">کلید بازگشت را فقط به‌صورت فشار طولانی می‌توان افزود</string>
@@ -729,4 +735,19 @@
     <string name="settings_kids_add_site_summary">زیردامنه‌هایش هم باز می‌شوند</string>
     <string name="settings_kids_add_site_invalid">این نشانی یک سایت نیست</string>
     <string name="settings_kids_site_added">%s مجاز است</string>
+    <string name="bar_layout">نوار و منو</string>
+    <string name="settings_bar_layout_summary">دکمه‌های نوار و موارد منوی ⋮ به ترتیب دلخواه شما</string>
+    <string name="bar_layout_reset">بازنشانی</string>
+    <string name="bar_layout_reset_message">دکمه‌ها و منوی پیش‌فرض برگردانده شوند؟</string>
+    <string name="bar_layout_start">نوار، پیش از نشانی</string>
+    <string name="bar_layout_end">نوار، پس از نشانی</string>
+    <string name="bar_layout_menu">منوی ⋮</string>
+    <string name="bar_layout_hidden">نمایش داده نمی‌شوند</string>
+    <string name="bar_layout_empty">چیزی اینجا نیست</string>
+    <string name="bar_layout_close_button">دکمه بستن</string>
+    <string name="bar_layout_close_button_summary">در ابتدای نوار. بدون آن، بستن برنامه در منوی ⋮ است</string>
+    <string name="bar_layout_move">جابه‌جایی با ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ برای جابه‌جایی، OK برای پایان</string>
+    <string name="bar_layout_unavailable">اکنون در دسترس نیست</string>
+    <string name="bar_layout_buttons">دکمه‌ها: %1$d/%2$d</string>
 </resources>

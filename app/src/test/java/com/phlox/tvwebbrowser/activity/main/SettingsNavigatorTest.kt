@@ -109,6 +109,7 @@ class SettingsNavigatorTest {
         override var theme = Config.Theme.SYSTEM
         override var supportsDarkening = true
         override var darkening = false
+        override var barFocus = Config.BarFocus.ADDRESS
         override var keepScreenOn = false
         override var matchFrameRate = false
         override var joystickNavigation = true
@@ -473,6 +474,20 @@ class SettingsNavigatorTest {
         assertTrue(row<Row.Toggle>(Key.MATCH_FRAME_RATE).checked)
         navigator(tvUi = false).show(Category.APPEARANCE)
         assertFalse(Key.MATCH_FRAME_RATE in keys())
+    }
+
+    @Test
+    fun theFocusOfTheBarIsChosenOnTvOnly() {
+        val navigator = navigator(tvUi = true)
+        navigator.show(Category.APPEARANCE)
+        assertEquals(Config.BarFocus.ADDRESS.ordinal, row<Row.Choice>(Key.BAR_FOCUS).selected)
+        navigator.choose(Key.BAR_FOCUS, Config.BarFocus.LAST.ordinal)
+        assertEquals(Config.BarFocus.LAST, store.barFocus)
+        assertEquals(Config.BarFocus.LAST.ordinal, row<Row.Choice>(Key.BAR_FOCUS).selected)
+        navigator.choose(Key.BAR_FOCUS, Config.BarFocus.BACK.ordinal)
+        assertEquals(Config.BarFocus.BACK, store.barFocus)
+        navigator(tvUi = false).show(Category.APPEARANCE)
+        assertFalse(Key.BAR_FOCUS in keys())
     }
 
     @Test

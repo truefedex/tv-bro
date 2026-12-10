@@ -150,6 +150,7 @@
   <string name="add_this_page">Diese Seite hinzufügen</string>
   <string name="add_this_page_to">Diese Seite zu „%s“ hinzufügen</string>
   <string name="edit_bookmark_of_this_page">Lesezeichen dieser Seite bearbeiten</string>
+  <string name="bookmark_this_page">Seite als Lesezeichen speichern</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">Gespeichert · %s</string>
   <plurals name="bookmark_count">
@@ -580,6 +581,11 @@
   <string name="settings_cursor_pointer_summary">Auto: Maus für Websites in der Desktop- oder Tablet-Ansicht, Finger in der mobilen Ansicht. Die Maus zeigt auf Elemente und scrollt mit dem Mausrad, der Finger zieht die Seite</string>
   <string name="settings_cursor_pointer_mouse">Maus</string>
   <string name="settings_cursor_pointer_touch">Finger</string>
+  <string name="settings_bar_focus">Fokus beim Öffnen der Leiste</string>
+  <string name="settings_bar_focus_summary">Was beim Öffnen der Leiste ausgewählt ist. Zuletzt: die Schaltfläche, die beim Schließen ausgewählt war</string>
+  <string name="settings_bar_focus_address">Adresse</string>
+  <string name="settings_bar_focus_back">Zurück</string>
+  <string name="settings_bar_focus_last">Zuletzt</string>
   <string name="settings_group_keys">Tasten der Fernbedienung</string>
   <string name="settings_press_key">Drücken Sie eine Taste auf der Fernbedienung, um sie dieser Aktion hinzuzufügen. Halten Sie sie gedrückt, um ein langes Drücken hinzuzufügen</string>
   <string name="settings_key_back_long">Die Zurück-Taste kann nur als langes Drücken hinzugefügt werden</string>
@@ -728,4 +734,19 @@
     <string name="settings_kids_add_site_summary">Ihre Subdomains öffnen sich auch</string>
     <string name="settings_kids_add_site_invalid">Das ist keine Adresse einer Website</string>
     <string name="settings_kids_site_added">%s ist erlaubt</string>
+    <string name="bar_layout">Leiste und Menü</string>
+    <string name="settings_bar_layout_summary">Die Schaltflächen der Leiste und die Einträge des ⋮-Menüs in Ihrer Reihenfolge</string>
+    <string name="bar_layout_reset">Zurücksetzen</string>
+    <string name="bar_layout_reset_message">Standard-Schaltflächen und -Menü wiederherstellen?</string>
+    <string name="bar_layout_start">Leiste, vor der Adresse</string>
+    <string name="bar_layout_end">Leiste, nach der Adresse</string>
+    <string name="bar_layout_menu">⋮-Menü</string>
+    <string name="bar_layout_hidden">Nicht angezeigt</string>
+    <string name="bar_layout_empty">Hier ist nichts</string>
+    <string name="bar_layout_close_button">Schließen-Schaltfläche</string>
+    <string name="bar_layout_close_button_summary">Am Anfang der Leiste. Ohne sie ist „App schließen“ im ⋮-Menü</string>
+    <string name="bar_layout_move">Mit ↑ ↓ verschieben</string>
+    <string name="bar_layout_moving">↑ ↓ verschieben, OK zum Abschließen</string>
+    <string name="bar_layout_unavailable">Gerade nicht verfügbar</string>
+    <string name="bar_layout_buttons">Schaltflächen: %1$d/%2$d</string>
 </resources>

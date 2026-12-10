@@ -4,46 +4,72 @@ import android.content.Context
 import android.view.KeyEvent
 
 import com.phlox.tvwebbrowser.R
+import com.phlox.tvwebbrowser.browser.BrowserAction
 
 /**
  * Created by PDT on 06.08.2017.
  *
- * An action the user can give keys. [defaultBindings] are the keys of the remote and of a keyboard it has
- * until the user sets its keys.
+ * An action the user can give keys: the keys run its [action] ([titleResId] names it in the settings of the keys).
+ * [defaultBindings] are the keys of the remote and of a keyboard it has until the user sets its keys. [prefsKey]
+ * keeps the keys the user set, so it never changes.
  */
-enum class Shortcut(val titleResId: Int, val prefsKey: String, vararg val defaultBindings: KeyBinding) {
+enum class Shortcut(
+    val action: BrowserAction, val titleResId: Int, val prefsKey: String, vararg val defaultBindings: KeyBinding
+) {
     //no Alt+arrows: the D-pad keys are reserved for the navigation (NavigationReservedShortcutKeyCodes)
     //a short BACK opens and closes the bar
-    NAVIGATE_BACK(R.string.navigate_back, "shortcut_nav_back", KeyBinding.LONG_BACK),
-    NAVIGATE_FORWARD(R.string.navigate_forward, "shortcut_nav_forward", KeyBinding(KeyEvent.KEYCODE_FORWARD)),
-    NAVIGATE_HOME(R.string.navigate_home, "shortcut_nav_home",
+    NAVIGATE_BACK(BrowserAction.NAVIGATE_BACK, R.string.navigate_back, "shortcut_nav_back", KeyBinding.LONG_BACK),
+    NAVIGATE_FORWARD(BrowserAction.NAVIGATE_FORWARD,
+        R.string.navigate_forward, "shortcut_nav_forward", KeyBinding(KeyEvent.KEYCODE_FORWARD)),
+    NAVIGATE_HOME(BrowserAction.NAVIGATE_HOME, R.string.navigate_home, "shortcut_nav_home",
         KeyBinding(KeyEvent.KEYCODE_MOVE_HOME, KeyEvent.META_ALT_ON)),
-    REFRESH_PAGE(R.string.refresh_page, "shortcut_refresh_page",
+    REFRESH_PAGE(BrowserAction.REFRESH_PAGE, R.string.refresh_page, "shortcut_refresh_page",
         KeyBinding(KeyEvent.KEYCODE_REFRESH), KeyBinding(KeyEvent.KEYCODE_F5),
         KeyBinding(KeyEvent.KEYCODE_R, KeyEvent.META_CTRL_ON)),
-    VOICE_SEARCH(R.string.voice_search, "shortcut_voice_search", KeyBinding(KeyEvent.KEYCODE_SEARCH)),
-    FIND_IN_PAGE(R.string.find_in_page, "shortcut_find_in_page", KeyBinding(KeyEvent.KEYCODE_F, KeyEvent.META_CTRL_ON)),
+    VOICE_SEARCH(BrowserAction.VOICE_SEARCH,
+        R.string.voice_search, "shortcut_voice_search", KeyBinding(KeyEvent.KEYCODE_SEARCH)),
+    FIND_IN_PAGE(BrowserAction.FIND_IN_PAGE,
+        R.string.find_in_page, "shortcut_find_in_page", KeyBinding(KeyEvent.KEYCODE_F, KeyEvent.META_CTRL_ON)),
     //the channel keys page in WebView by themselves (Chromium takes them for Page Up and Down), GeckoView ignores them
-    PAGE_UP(R.string.page_up, "shortcut_page_up", KeyBinding(KeyEvent.KEYCODE_CHANNEL_UP)),
-    PAGE_DOWN(R.string.page_down, "shortcut_page_down", KeyBinding(KeyEvent.KEYCODE_CHANNEL_DOWN)),
+    PAGE_UP(BrowserAction.PAGE_UP, R.string.page_up, "shortcut_page_up", KeyBinding(KeyEvent.KEYCODE_CHANNEL_UP)),
+    PAGE_DOWN(BrowserAction.PAGE_DOWN,
+        R.string.page_down, "shortcut_page_down", KeyBinding(KeyEvent.KEYCODE_CHANNEL_DOWN)),
     //for remotes that give no long press of OK, which opens the cursor menu with the mode in it
-    DIRECT_NAVIGATION(R.string.toggle_direct_navigation, "shortcut_direct_navigation"),
-    NEW_TAB(R.string.new_tab, "shortcut_new_tab", KeyBinding(KeyEvent.KEYCODE_T, KeyEvent.META_CTRL_ON)),
-    CLOSE_TAB(R.string.close_tab, "shortcut_close_tab", KeyBinding(KeyEvent.KEYCODE_W, KeyEvent.META_CTRL_ON)),
-    NEXT_TAB(R.string.next_tab, "shortcut_next_tab", KeyBinding(KeyEvent.KEYCODE_TAB, KeyEvent.META_CTRL_ON)),
-    PREVIOUS_TAB(R.string.previous_tab, "shortcut_previous_tab",
+    DIRECT_NAVIGATION(BrowserAction.DIRECT_NAVIGATION, R.string.toggle_direct_navigation, "shortcut_direct_navigation"),
+    NEW_TAB(BrowserAction.NEW_TAB,
+        R.string.new_tab, "shortcut_new_tab", KeyBinding(KeyEvent.KEYCODE_T, KeyEvent.META_CTRL_ON)),
+    CLOSE_TAB(BrowserAction.CLOSE_TAB,
+        R.string.close_tab, "shortcut_close_tab", KeyBinding(KeyEvent.KEYCODE_W, KeyEvent.META_CTRL_ON)),
+    NEXT_TAB(BrowserAction.NEXT_TAB,
+        R.string.next_tab, "shortcut_next_tab", KeyBinding(KeyEvent.KEYCODE_TAB, KeyEvent.META_CTRL_ON)),
+    PREVIOUS_TAB(BrowserAction.PREVIOUS_TAB, R.string.previous_tab, "shortcut_previous_tab",
         KeyBinding(KeyEvent.KEYCODE_TAB, KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON)),
-    PLAY_PAUSE(R.string.play_pause, "shortcut_play_pause", KeyBinding(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)),
-    MEDIA_STOP(R.string.media_stop, "shortcut_media_stop", KeyBinding(KeyEvent.KEYCODE_MEDIA_STOP)),
-    MEDIA_REWIND(R.string.media_rewind, "shortcut_media_rewind", KeyBinding(KeyEvent.KEYCODE_MEDIA_REWIND)),
-    MEDIA_FAST_FORWARD(R.string.media_fast_forward, "shortcut_media_fast_forward",
+    PLAY_PAUSE(BrowserAction.PLAY_PAUSE,
+        R.string.play_pause, "shortcut_play_pause", KeyBinding(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)),
+    MEDIA_STOP(BrowserAction.MEDIA_STOP,
+        R.string.media_stop, "shortcut_media_stop", KeyBinding(KeyEvent.KEYCODE_MEDIA_STOP)),
+    MEDIA_REWIND(BrowserAction.MEDIA_REWIND,
+        R.string.media_rewind, "shortcut_media_rewind", KeyBinding(KeyEvent.KEYCODE_MEDIA_REWIND)),
+    MEDIA_FAST_FORWARD(BrowserAction.MEDIA_FAST_FORWARD, R.string.media_fast_forward, "shortcut_media_fast_forward",
         KeyBinding(KeyEvent.KEYCODE_MEDIA_FAST_FORWARD)),
-    CLEAR_BROWSING_DATA(R.string.clear_browsing_data, "shortcut_clear_browsing_data");
+    CLEAR_BROWSING_DATA(BrowserAction.CLEAR_BROWSING_DATA,
+        R.string.clear_browsing_data, "shortcut_clear_browsing_data"),
+    //the panels and screens of the bar, also where the bar has no button of them; no keys by default
+    BOOKMARK_PAGE(BrowserAction.BOOKMARK_PAGE, R.string.bookmark_this_page, "shortcut_bookmark_page"),
+    BOOKMARKS(BrowserAction.BOOKMARKS, R.string.bookmarks, "shortcut_bookmarks"),
+    HISTORY(BrowserAction.HISTORY, R.string.history, "shortcut_history"),
+    DOWNLOADS(BrowserAction.DOWNLOADS, R.string.downloads, "shortcut_downloads"),
+    INCOGNITO(BrowserAction.INCOGNITO, R.string.incognito_mode, "shortcut_incognito"),
+    SETTINGS(BrowserAction.SETTINGS, R.string.settings, "shortcut_settings"),
+    CLOSE_APP(BrowserAction.CLOSE_APP, R.string.close_application, "shortcut_close_app");
 
     /**
-     * The action shows what the release of a Back key still held would close: a dialog, the keyboard, the voice input
+     * The action shows what the release of a Back key still held would close: a dialog, the keyboard, the voice input,
+     * a panel or a screen (another space: the new activity would get the release)
      */
-    val closedByBack: Boolean get() = this == VOICE_SEARCH || this == FIND_IN_PAGE || this == CLEAR_BROWSING_DATA
+    val closedByBack: Boolean get() = this == VOICE_SEARCH || this == FIND_IN_PAGE || this == CLEAR_BROWSING_DATA ||
+            this == BOOKMARK_PAGE || this == BOOKMARKS || this == HISTORY || this == DOWNLOADS || this == INCOGNITO ||
+            this == SETTINGS
 
     companion object {
         /** The most keys an action keeps: a new one drops the oldest */

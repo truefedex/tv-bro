@@ -36,6 +36,8 @@ class SettingsScreenView @JvmOverloads constructor(
     private lateinit var onClosed: () -> Unit
     private val categoryViews = LinkedHashMap<Category, View>()
     private var shownPage: Category? = null
+    /** The editor of the bar and its menu, which opens over the screen (TV bar only) */
+    var barLayoutEditor: BarLayoutEditorView? = null
 
     val backCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = hide()
@@ -97,6 +99,7 @@ class SettingsScreenView @JvmOverloads constructor(
         if (!isOpen) return
         vb.vRows.commitFields()
         popupMenu.hide()
+        barLayoutEditor?.hide(giveFocusBack = false)
         navigator.onHidden()
         visibility = GONE
         backCallback.isEnabled = false
@@ -205,6 +208,10 @@ class SettingsScreenView @JvmOverloads constructor(
         override fun openKidsProfile() {
             hide()
             callback.openKidsProfile()
+        }
+
+        override fun editBarLayout() {
+            barLayoutEditor?.show { vb.vRows.focusRow(Key.BAR_LAYOUT.name) }
         }
     }
 }

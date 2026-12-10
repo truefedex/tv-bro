@@ -103,28 +103,7 @@ class ShortcutMgr @VisibleForTesting internal constructor(private val prefs: Sha
         remove(shortcut.prefsKey).remove(shortcut.prefsKey + "_mod").remove(shortcut.prefsKey + "_lp")
 
     @UiThread
-    fun process(shortcut: Shortcut, commands: BrowserCommands) {
-        when (shortcut) {
-            Shortcut.NAVIGATE_BACK -> commands.goBack()
-            Shortcut.NAVIGATE_FORWARD -> commands.goForward()
-            Shortcut.NAVIGATE_HOME -> commands.goHome()
-            Shortcut.REFRESH_PAGE -> commands.reload()
-            Shortcut.VOICE_SEARCH -> commands.startVoiceSearch()
-            Shortcut.FIND_IN_PAGE -> commands.findInPage()
-            Shortcut.PAGE_UP -> commands.scrollPage(up = true)
-            Shortcut.PAGE_DOWN -> commands.scrollPage(up = false)
-            Shortcut.DIRECT_NAVIGATION -> commands.toggleDirectNavigation()
-            Shortcut.NEW_TAB -> commands.newTab()
-            Shortcut.CLOSE_TAB -> commands.closeTab()
-            Shortcut.NEXT_TAB -> commands.switchTab(1)
-            Shortcut.PREVIOUS_TAB -> commands.switchTab(-1)
-            Shortcut.PLAY_PAUSE -> commands.togglePlayback()
-            Shortcut.MEDIA_STOP -> commands.stopPlayback()
-            Shortcut.MEDIA_REWIND -> commands.rewind()
-            Shortcut.MEDIA_FAST_FORWARD -> commands.fastForward()
-            Shortcut.CLEAR_BROWSING_DATA -> commands.clearBrowsingData()
-        }
-    }
+    fun process(shortcut: Shortcut, commands: BrowserCommands) = commands.perform(shortcut.action)
 
     /**
      * The action of a short ([longPress] false) or a long press of the key. While the user types ([typing]),

@@ -46,6 +46,8 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         const val CURSOR_PHYSICS_PERCENT_MIN = 25
         const val CURSOR_PHYSICS_PERCENT_MAX = 200
         const val CURSOR_POINTER_KEY = "cursor_pointer"
+        const val BAR_FOCUS_KEY = "bar_focus"
+        const val BAR_LAYOUT_KEY = "bar_layout"
         const val INCOGNITO_MODE_KEY = "incognito_mode"
         const val INCOGNITO_MODE_HINT_SUPPRESS_KEY = "incognito_mode_hint_suppress"
         /** "Don't show again" of the dialog that told about the built-in player before its toast ([builtInPlayerIntroShown]) */
@@ -213,6 +215,16 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         }
     }
 
+    /** What has the focus when the bar of the TV interface opens */
+    enum class BarFocus {
+        /** The address field (as in older versions) */
+        ADDRESS,
+        /** The Back button */
+        BACK,
+        /** The button that had the focus when the bar closed (the address when there is none yet) */
+        LAST
+    }
+
     /** The bookmarks the channel of the TV home screen shows */
     enum class ChannelBookmarksSource {
         /** The bookmarks of the built-in home page */
@@ -327,6 +339,24 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
             ?.let { name -> CursorPointer.entries.find { it.name == name } } ?: CursorPointer.AUTO
         set(value) {
             prefs.edit().putString(CURSOR_POINTER_KEY, value.name).apply()
+        }
+
+    /** What has the focus when the bar of the TV interface opens ([BarFocus.ADDRESS] by default) */
+    var barFocus: BarFocus
+        get() = prefs.getString(BAR_FOCUS_KEY, null)
+            ?.let { name -> BarFocus.entries.find { it.name == name } } ?: BarFocus.ADDRESS
+        set(value) {
+            prefs.edit().putString(BAR_FOCUS_KEY, value.name).apply()
+        }
+
+    /**
+     * The buttons of the TV bar and the rows of its ⋮ menu as the user placed them (the text of `BarLayout` of the
+     * app); null while the user did not change them, so the default of each version applies
+     */
+    var barLayout: String?
+        get() = prefs.getString(BAR_LAYOUT_KEY, null)
+        set(value) {
+            prefs.edit().apply { if (value == null) remove(BAR_LAYOUT_KEY) else putString(BAR_LAYOUT_KEY, value) }.apply()
         }
 
     var theme = object : ObservableValue<Theme>(Theme.SYSTEM) {

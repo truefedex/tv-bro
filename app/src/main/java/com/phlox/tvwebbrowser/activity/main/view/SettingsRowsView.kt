@@ -165,6 +165,11 @@ class SettingsRowsView @JvmOverloads constructor(
     }
 
     /** The view the focus goes to when it comes into the rows: the first row that takes it */
+    /** Gives the focus to the row of the [id] (see [Row.id]) */
+    fun focusRow(id: String) {
+        holders[id]?.focusTarget()?.requestFocus()
+    }
+
     fun firstFocusable(): View? = holders.values.firstNotNullOfOrNull { it.focusTarget() }
 
     private fun dimen(id: Int) = resources.getDimensionPixelSize(id)

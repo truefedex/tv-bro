@@ -20,6 +20,8 @@ import com.phlox.tvwebbrowser.activity.main.view.PhoneTabSwitcher
 import com.phlox.tvwebbrowser.activity.main.view.ScrollAwayBar
 import com.phlox.tvwebbrowser.activity.main.view.SiteSettingsView
 import com.phlox.tvwebbrowser.Config
+import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.BrowserUiEvent
 import com.phlox.tvwebbrowser.browser.CurrentTabState
 import com.phlox.tvwebbrowser.browser.search.SearchEngineSuggestions
@@ -124,6 +126,32 @@ class PhoneShell(private val host: BrowserShell.Host) : BrowserShell {
         override fun handleOnBackPressed() = vb.vPhoneBar.stopEditing()
     }
 
+    /** The phone has no panel of the videos of the page, no virtual cursor and does not receive what is sent */
+    override fun supportsAction(action: BrowserAction): Boolean = action != BrowserAction.PAGE_VIDEOS &&
+            action != BrowserAction.DIRECT_NAVIGATION && action != BrowserAction.SEND_TO_TV
+
+    /** Its pages and sheets over the window; the activity runs the rest */
+    override fun performAction(action: BrowserAction, origin: ActionOrigin): Boolean {
+        when (action) {
+            BrowserAction.SITE_SETTINGS -> showSiteSheet()
+            BrowserAction.BOOKMARKS -> vb.vBookmarks.show()
+            BrowserAction.DOWNLOADS -> vb.vDownloads.show()
+            BrowserAction.HISTORY -> vb.vHistory.show()
+            BrowserAction.BOOKMARK_PAGE -> bookmarkPage()
+            else -> return false
+        }
+        return true
+    }
+
+    /** Adds the page to the bookmarks, or opens the form of its bookmark */
+    private fun bookmarkPage() {
+        activity.lifecycleScope.launch {
+            val page = BookmarksNavigator.PageInfo.of(controller.currentTab.value) ?: return@launch
+            val bookmark = TVBro.container.data.favorites.findByUrl(page.url)
+            if (bookmark != null) vb.vBookmarks.showForm(bookmark) else vb.vBookmarks.addPage(page)
+        }
+    }
+
     private val menuCallback = object : PhoneMenuSheet.Callback {
         override fun goForward() = controller.goForward()
 
@@ -133,13 +161,7 @@ class PhoneShell(private val host: BrowserShell.Host) : BrowserShell {
 
         override fun findInPage() = showFindInPage()
 
-        override fun bookmarkPage() {
-            activity.lifecycleScope.launch {
-                val page = BookmarksNavigator.PageInfo.of(controller.currentTab.value) ?: return@launch
-                val bookmark = TVBro.container.data.favorites.findByUrl(page.url)
-                if (bookmark != null) vb.vBookmarks.showForm(bookmark) else vb.vBookmarks.addPage(page)
-            }
-        }
+        override fun bookmarkPage() = this@PhoneShell.bookmarkPage()
 
         override fun showHistory() = vb.vHistory.show()
 

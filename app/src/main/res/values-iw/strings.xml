@@ -153,6 +153,7 @@
   <string name="add_this_page">הוסף את הדף הזה</string>
   <string name="add_this_page_to">הוסף את הדף הזה אל \"%s\"</string>
   <string name="edit_bookmark_of_this_page">ערוך את הסימנייה של הדף הזה</string>
+  <string name="bookmark_this_page">הוספת הדף לסימניות</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">בסימניות · %s</string>
   <plurals name="bookmark_count">
@@ -609,6 +610,11 @@
   <string name="settings_cursor_pointer_summary">אוטומטי: עכבר לאתרים בתצוגת מחשב או טאבלט, אצבע בתצוגת נייד. העכבר מרחף מעל רכיבים וגולל בגלגלת, האצבע גוררת את הדף</string>
   <string name="settings_cursor_pointer_mouse">עכבר</string>
   <string name="settings_cursor_pointer_touch">אצבע</string>
+  <string name="settings_bar_focus">מיקוד בפתיחת הסרגל</string>
+  <string name="settings_bar_focus_summary">מה נבחר כשהסרגל נפתח. אחרון: הכפתור שנבחר כשהסרגל נסגר</string>
+  <string name="settings_bar_focus_address">כתובת</string>
+  <string name="settings_bar_focus_back">חזרה</string>
+  <string name="settings_bar_focus_last">אחרון</string>
   <string name="settings_group_keys">מקשי השלט</string>
   <string name="settings_press_key">לחץ על מקש בשלט כדי להוסיף אותו לפעולה זו. החזק אותו כדי להוסיף לחיצה ארוכה</string>
   <string name="settings_key_back_long">אפשר להוסיף את מקש החזרה רק כלחיצה ארוכה</string>
@@ -759,4 +765,19 @@
     <string name="settings_kids_add_site_summary">גם תת־הדומיינים שלו ייפתחו</string>
     <string name="settings_kids_add_site_invalid">זו לא כתובת של אתר</string>
     <string name="settings_kids_site_added">%s מורשה</string>
+    <string name="bar_layout">סרגל ותפריט</string>
+    <string name="settings_bar_layout_summary">הכפתורים של הסרגל והשורות של תפריט ⋮, בסדר שלך</string>
+    <string name="bar_layout_reset">איפוס</string>
+    <string name="bar_layout_reset_message">להחזיר את כפתורי ברירת המחדל והתפריט?</string>
+    <string name="bar_layout_start">סרגל, לפני הכתובת</string>
+    <string name="bar_layout_end">סרגל, אחרי הכתובת</string>
+    <string name="bar_layout_menu">תפריט ⋮</string>
+    <string name="bar_layout_hidden">לא מוצגים</string>
+    <string name="bar_layout_empty">אין כאן כלום</string>
+    <string name="bar_layout_close_button">כפתור סגירה</string>
+    <string name="bar_layout_close_button_summary">בתחילת הסרגל. בלעדיו, סגירת האפליקציה נמצאת בתפריט ⋮</string>
+    <string name="bar_layout_move">הזזה עם ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ להזזה, OK לסיום</string>
+    <string name="bar_layout_unavailable">לא זמין כעת</string>
+    <string name="bar_layout_buttons">כפתורים: %1$d/%2$d</string>
 </resources>

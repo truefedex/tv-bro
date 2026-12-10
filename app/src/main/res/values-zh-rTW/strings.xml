@@ -150,6 +150,7 @@
     <string name="add_this_page">新增此頁面</string>
     <string name="add_this_page_to">將此頁面新增至「%s」</string>
     <string name="edit_bookmark_of_this_page">編輯此頁面的書籤</string>
+    <string name="bookmark_this_page">將此頁加入書籤</string>
     <string name="page_title_and_host">%1$s · %2$s</string>
     <string name="bookmarked_host">已加入書籤 · %s</string>
     <plurals name="bookmark_count">
@@ -567,6 +568,11 @@
     <string name="settings_cursor_pointer_summary">自動：電腦版或平板版網站用滑鼠，行動版用手指。滑鼠可懸停並以滾輪捲動，手指拖曳頁面</string>
     <string name="settings_cursor_pointer_mouse">滑鼠</string>
     <string name="settings_cursor_pointer_touch">手指</string>
+    <string name="settings_bar_focus">開啟工具列時的焦點</string>
+    <string name="settings_bar_focus_summary">開啟工具列時選取的項目。上次：關閉時選取的按鈕</string>
+    <string name="settings_bar_focus_address">網址</string>
+    <string name="settings_bar_focus_back">返回</string>
+    <string name="settings_bar_focus_last">上次</string>
     <string name="settings_group_keys">遙控器按鍵</string>
     <string name="settings_press_key">按下遙控器上的按鍵即可加入此動作。按住即可加入長按</string>
     <string name="settings_key_back_long">返回鍵只能加入為長按</string>
@@ -713,4 +719,19 @@
     <string name="settings_kids_add_site_summary">其子網域也能開啟</string>
     <string name="settings_kids_add_site_invalid">這不是網站位址</string>
     <string name="settings_kids_site_added">已允許 %s</string>
+    <string name="bar_layout">工具列和選單</string>
+    <string name="settings_bar_layout_summary">工具列按鈕和 ⋮ 選單項目，依您的順序排列</string>
+    <string name="bar_layout_reset">重設</string>
+    <string name="bar_layout_reset_message">恢復預設的按鈕和選單？</string>
+    <string name="bar_layout_start">工具列，網址之前</string>
+    <string name="bar_layout_end">工具列，網址之後</string>
+    <string name="bar_layout_menu">⋮ 選單</string>
+    <string name="bar_layout_hidden">不顯示</string>
+    <string name="bar_layout_empty">這裡沒有內容</string>
+    <string name="bar_layout_close_button">關閉按鈕</string>
+    <string name="bar_layout_close_button_summary">位於工具列開頭。沒有它時，「關閉應用程式」在 ⋮ 選單中</string>
+    <string name="bar_layout_move">用 ↑ ↓ 移動</string>
+    <string name="bar_layout_moving">↑ ↓ 移動，OK 完成</string>
+    <string name="bar_layout_unavailable">目前無法使用</string>
+    <string name="bar_layout_buttons">按鈕：%1$d/%2$d</string>
 </resources>

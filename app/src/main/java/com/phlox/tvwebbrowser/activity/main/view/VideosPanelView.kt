@@ -93,10 +93,10 @@ class VideosPanelView @JvmOverloads constructor(
     }
 
     /**
-     * Opens the panel under the [anchor] (the Videos button), its end under the end of [endAlignTo], with the
+     * Opens the panel under the [anchor] (the Videos button), its end under the end of [endAlignTo] (null: its start under the start of the anchor), with the
      * focus on the row of the video at [focusUrl] if it is listed, else on the first row
      */
-    fun show(anchor: View, endAlignTo: View, focusUrl: String? = null) {
+    fun show(anchor: View, endAlignTo: View?, focusUrl: String? = null) {
         if (isOpen) return
         anchor.isActivated = true
         showUnder(anchor, resources.getDimensionPixelSize(R.dimen.ds_site_panel_gap),

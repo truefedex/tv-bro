@@ -153,6 +153,7 @@
   <string name="add_this_page">Dodaj tę stronę</string>
   <string name="add_this_page_to">Dodaj tę stronę do „%s”</string>
   <string name="edit_bookmark_of_this_page">Edytuj zakładkę tej strony</string>
+  <string name="bookmark_this_page">Dodaj stronę do zakładek</string>
   <string name="page_title_and_host">%1$s · %2$s</string>
   <string name="bookmarked_host">W zakładkach · %s</string>
   <plurals name="bookmark_count">
@@ -609,6 +610,11 @@
   <string name="settings_cursor_pointer_summary">Auto: mysz dla stron w widoku komputerowym lub tabletowym, palec w widoku mobilnym. Mysz najeżdża na elementy i przewija kółkiem, palec przeciąga stronę</string>
   <string name="settings_cursor_pointer_mouse">Mysz</string>
   <string name="settings_cursor_pointer_touch">Palec</string>
+  <string name="settings_bar_focus">Fokus po otwarciu paska</string>
+  <string name="settings_bar_focus_summary">Co jest zaznaczone po otwarciu paska. Ostatni: przycisk zaznaczony przy jego zamknięciu</string>
+  <string name="settings_bar_focus_address">Adres</string>
+  <string name="settings_bar_focus_back">Wstecz</string>
+  <string name="settings_bar_focus_last">Ostatni</string>
   <string name="settings_group_keys">Przyciski pilota</string>
   <string name="settings_press_key">Naciśnij przycisk na pilocie, aby dodać go do tej akcji. Przytrzymaj go, aby dodać długie naciśnięcie</string>
   <string name="settings_key_back_long">Przycisk Wstecz można dodać tylko jako długie naciśnięcie</string>
@@ -761,4 +767,19 @@
     <string name="settings_kids_add_site_summary">Jej subdomeny też się otworzą</string>
     <string name="settings_kids_add_site_invalid">To nie jest adres witryny</string>
     <string name="settings_kids_site_added">%s jest dozwolona</string>
+    <string name="bar_layout">Pasek i menu</string>
+    <string name="settings_bar_layout_summary">Przyciski paska i pozycje menu ⋮ w Twojej kolejności</string>
+    <string name="bar_layout_reset">Resetuj</string>
+    <string name="bar_layout_reset_message">Przywrócić domyślne przyciski i menu?</string>
+    <string name="bar_layout_start">Pasek, przed adresem</string>
+    <string name="bar_layout_end">Pasek, za adresem</string>
+    <string name="bar_layout_menu">Menu ⋮</string>
+    <string name="bar_layout_hidden">Niewyświetlane</string>
+    <string name="bar_layout_empty">Nic tu nie ma</string>
+    <string name="bar_layout_close_button">Przycisk zamykania</string>
+    <string name="bar_layout_close_button_summary">Na początku paska. Bez niego Zamknij aplikację jest w menu ⋮</string>
+    <string name="bar_layout_move">Przenieś ↑ ↓</string>
+    <string name="bar_layout_moving">↑ ↓ przenosi, OK kończy</string>
+    <string name="bar_layout_unavailable">Teraz niedostępne</string>
+    <string name="bar_layout_buttons">Przyciski: %1$d/%2$d</string>
 </resources>

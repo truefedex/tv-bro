@@ -51,6 +51,8 @@ import com.phlox.tvwebbrowser.profile.ProfileLock
 import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.utils.ActivityResults
 import com.phlox.tvwebbrowser.browser.sitefilter.AppSiteFilter
+import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.BrowserCommands
 import com.phlox.tvwebbrowser.browser.BrowserController
 import com.phlox.tvwebbrowser.browser.BrowserUiEvent
@@ -94,6 +96,10 @@ import java.util.Calendar
 class MainActivity : AppCompatActivity(), BrowserShell.Host {
     companion object {
         private val TAG = MainActivity::class.java.simpleName
+        /** The actions of keys that open a panel, a screen or another space: none over a video (see [perform]) */
+        private val KEY_LOCKED_BY_VIDEO = setOf(BrowserAction.SITE_SETTINGS, BrowserAction.PAGE_VIDEOS,
+            BrowserAction.BOOKMARKS, BrowserAction.DOWNLOADS, BrowserAction.BOOKMARK_PAGE, BrowserAction.HISTORY,
+            BrowserAction.SEND_TO_TV, BrowserAction.SETTINGS, BrowserAction.INCOGNITO, BrowserAction.SWITCH_PROFILE)
         /**
          * When the app itself started the activity (it restarts), by [SystemClock.elapsedRealtime]: the user was
          * just there, so a fresh process does not lock the main profile
@@ -581,42 +587,68 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
     override fun copyToClipboard(url: String) = TabUiHost.copyToClipboard(this, url)
 
     override val commands: BrowserCommands = object : BrowserCommands {
-        override fun goBack() {
+        override fun perform(action: BrowserAction, origin: ActionOrigin) {
+            //the panels, screens and other spaces keys open: not over a video in fullscreen or in the player, where
+            //keys are pressed by habit (as the tab actions)
+            if (origin == ActionOrigin.KEY && action in KEY_LOCKED_BY_VIDEO && tabsLocked()) return
+            if (shell.performAction(action, origin)) return
+            when (action) {
+                BrowserAction.NAVIGATE_BACK -> goBack()
+                BrowserAction.NAVIGATE_FORWARD -> controller.goForward()
+                BrowserAction.NAVIGATE_HOME -> navigate(settingsModel.homePage)
+                BrowserAction.REFRESH_PAGE -> controller.reload()
+                BrowserAction.STOP_LOADING -> controller.stopLoading()
+                BrowserAction.VOICE_SEARCH -> initiateVoiceSearch()
+                BrowserAction.FIND_IN_PAGE -> shell.showFindInPage()
+                BrowserAction.PAGE_UP -> scrollPage(up = true)
+                BrowserAction.PAGE_DOWN -> scrollPage(up = false)
+                BrowserAction.DIRECT_NAVIGATION -> if (!tabsLocked()) shell.toggleDirectNavigation()
+                BrowserAction.NEW_TAB -> if (!tabsLocked()) shell.openNewTab()
+                BrowserAction.CLOSE_TAB -> closeTab()
+                BrowserAction.NEXT_TAB -> switchTab(1)
+                BrowserAction.PREVIOUS_TAB -> switchTab(-1)
+                BrowserAction.PLAY_PAUSE -> if (!mediaCommand(MediaCommand.TOGGLE)) controller.togglePlayback()
+                BrowserAction.MEDIA_STOP -> if (!mediaCommand(MediaCommand.STOP)) controller.stopPlayback()
+                BrowserAction.MEDIA_REWIND -> if (!mediaCommand(MediaCommand.REWIND)) controller.rewind()
+                BrowserAction.MEDIA_FAST_FORWARD ->
+                    if (!mediaCommand(MediaCommand.FAST_FORWARD)) controller.fastForward()
+                BrowserAction.CLEAR_BROWSING_DATA -> clearBrowsingData()
+                BrowserAction.CLOSE_APP -> closeWindow()
+                BrowserAction.INCOGNITO -> toggleIncognitoMode()
+                BrowserAction.SETTINGS -> shell.showSettings()
+                BrowserAction.SWITCH_PROFILE -> switchProfile()
+                //the panels and screens of a shell: one that has none leaves them
+                BrowserAction.SITE_SETTINGS, BrowserAction.PAGE_VIDEOS, BrowserAction.BOOKMARKS,
+                BrowserAction.DOWNLOADS, BrowserAction.BOOKMARK_PAGE, BrowserAction.HISTORY,
+                BrowserAction.SEND_TO_TV -> {}
+            }
+        }
+
+        //the shell may ask while it is created, before it is the shell of the activity
+        override fun isAvailable(action: BrowserAction): Boolean =
+            (!::shell.isInitialized || shell.supportsAction(action)) && when (action) {
+                BrowserAction.DOWNLOADS -> policy.downloads
+                BrowserAction.INCOGNITO -> policy.incognito
+                BrowserAction.SEND_TO_TV -> policy.sendToTv
+                BrowserAction.SETTINGS -> policy.settings
+                BrowserAction.CLEAR_BROWSING_DATA -> policy.deleteHistory
+                BrowserAction.SWITCH_PROFILE -> kidsProfileEnabled
+                //Fire TV has no voice input for apps
+                BrowserAction.VOICE_SEARCH -> !Utils.isFireTV(this@MainActivity)
+                else -> true
+            }
+
+        /** No history left: the shell decides (the TV bar opens or closes) */
+        private fun goBack() {
             if (controller.goBack()) {
                 return
             }
             shell.onNoBackHistory()
         }
 
-        override fun goForward() = controller.goForward()
-
-        override fun goHome() = navigate(settingsModel.homePage)
-
-        override fun reload() = controller.reload()
-
-        override fun startVoiceSearch() = initiateVoiceSearch()
-
-        override fun togglePlayback() {
-            if (!mediaCommand(MediaCommand.TOGGLE)) controller.togglePlayback()
-        }
-
-        override fun stopPlayback() {
-            if (!mediaCommand(MediaCommand.STOP)) controller.stopPlayback()
-        }
-
-        override fun rewind() {
-            if (!mediaCommand(MediaCommand.REWIND)) controller.rewind()
-        }
-
-        override fun fastForward() {
-            if (!mediaCommand(MediaCommand.FAST_FORWARD)) controller.fastForward()
-        }
-
         /** The built-in player, then its picture-in-picture window over the browser, before the page */
         private fun mediaCommand(command: MediaCommand): Boolean =
             shell.onMediaCommand(command) || PictureInPicturePlayback.mediaCommand(command)
-
-        override fun findInPage() = shell.showFindInPage()
 
         /**
          * The tabs and the page stay while a video is in fullscreen or in the player: the channel keys of a
@@ -628,7 +660,7 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
          * Both engines page on the Page Up and Down keys, so the key goes to the focused view as one of a
          * keyboard does (past the shortcuts, so a binding of the key itself does not loop)
          */
-        override fun scrollPage(up: Boolean) {
+        private fun scrollPage(up: Boolean) {
             if (tabsLocked()) return
             val keyCode = if (up) KeyEvent.KEYCODE_PAGE_UP else KeyEvent.KEYCODE_PAGE_DOWN
             val now = SystemClock.uptimeMillis()
@@ -638,32 +670,22 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
             }
         }
 
-        override fun toggleDirectNavigation() {
-            if (tabsLocked()) return
-            shell.toggleDirectNavigation()
-        }
-
         //no dialog over the video
-        override fun clearBrowsingData() {
+        private fun clearBrowsingData() {
             if (tabsLocked()) return
             this@MainActivity.clearBrowsingData {
                 shell.showMessage(R.drawable.ic_check, getString(R.string.clear_browsing_data_done))
             }
         }
 
-        override fun newTab() {
-            if (tabsLocked()) return
-            shell.openNewTab()
-        }
-
-        override fun closeTab() {
+        private fun closeTab() {
             if (tabsLocked()) return
             val tab = controller.currentTab.value ?: return
             shell.showPage()
             controller.closeTab(tab)
         }
 
-        override fun switchTab(offset: Int) {
+        private fun switchTab(offset: Int) {
             if (tabsLocked()) return
             val tabs = controller.tabsStates
             val index = tabs.indexOf(controller.currentTab.value)
@@ -797,7 +819,7 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
         override val tabsContainer: ViewGroup
             get() = shell.tabsContainer
 
-        override fun startVoiceSearch() = commands.startVoiceSearch()
+        override fun startVoiceSearch() = commands.perform(BrowserAction.VOICE_SEARCH)
 
         override fun openInNewTabAfterCurrent(url: String) = this@MainActivity.openInNewTabAfterCurrent(url)
 

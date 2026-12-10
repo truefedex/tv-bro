@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line between two buttons of a group of the TV bar -->
+<View xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.TVBro.ToolbarSeparator" />

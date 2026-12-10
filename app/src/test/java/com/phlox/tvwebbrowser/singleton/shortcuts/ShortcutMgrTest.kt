@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Looper
 import android.view.KeyEvent
 import com.phlox.tvwebbrowser.AppContext
+import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.BrowserCommands
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -301,23 +303,35 @@ class ShortcutMgrTest {
         assertEquals(emptyList<String>(), commands.log)
     }
 
+    /** Logs the actions by the names of the calls of the commands before the registry of actions */
     private class RecordingCommands : BrowserCommands {
         val log = ArrayList<String>()
-        override fun goBack() { log += "goBack" }
-        override fun goForward() { log += "goForward" }
-        override fun goHome() { log += "goHome" }
-        override fun reload() { log += "reload" }
-        override fun startVoiceSearch() { log += "startVoiceSearch" }
-        override fun togglePlayback() { log += "togglePlayback" }
-        override fun stopPlayback() { log += "stopPlayback" }
-        override fun rewind() { log += "rewind" }
-        override fun fastForward() { log += "fastForward" }
-        override fun findInPage() { log += "findInPage" }
-        override fun scrollPage(up: Boolean) { log += if (up) "scrollPage(up)" else "scrollPage(down)" }
-        override fun toggleDirectNavigation() { log += "toggleDirectNavigation" }
-        override fun newTab() { log += "newTab" }
-        override fun closeTab() { log += "closeTab" }
-        override fun switchTab(offset: Int) { log += "switchTab($offset)" }
-        override fun clearBrowsingData() { log += "clearBrowsingData" }
+
+        override fun perform(action: BrowserAction, origin: ActionOrigin) {
+            assertEquals(ActionOrigin.KEY, origin)
+            log += when (action) {
+                BrowserAction.NAVIGATE_BACK -> "goBack"
+                BrowserAction.NAVIGATE_FORWARD -> "goForward"
+                BrowserAction.NAVIGATE_HOME -> "goHome"
+                BrowserAction.REFRESH_PAGE -> "reload"
+                BrowserAction.VOICE_SEARCH -> "startVoiceSearch"
+                BrowserAction.PLAY_PAUSE -> "togglePlayback"
+                BrowserAction.MEDIA_STOP -> "stopPlayback"
+                BrowserAction.MEDIA_REWIND -> "rewind"
+                BrowserAction.MEDIA_FAST_FORWARD -> "fastForward"
+                BrowserAction.FIND_IN_PAGE -> "findInPage"
+                BrowserAction.PAGE_UP -> "scrollPage(up)"
+                BrowserAction.PAGE_DOWN -> "scrollPage(down)"
+                BrowserAction.DIRECT_NAVIGATION -> "toggleDirectNavigation"
+                BrowserAction.NEW_TAB -> "newTab"
+                BrowserAction.CLOSE_TAB -> "closeTab"
+                BrowserAction.NEXT_TAB -> "switchTab(1)"
+                BrowserAction.PREVIOUS_TAB -> "switchTab(-1)"
+                BrowserAction.CLEAR_BROWSING_DATA -> "clearBrowsingData"
+                else -> action.id
+            }
+        }
+
+        override fun isAvailable(action: BrowserAction) = true
     }
 }

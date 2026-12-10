@@ -74,8 +74,8 @@ class DownloadsPanelView @JvmOverloads constructor(
             }, DownloadsNavigator.Look.PANEL, ProfilePolicy.current.deviceFiles)
     }
 
-    /** Opens the panel under the [anchor] (the Downloads button), its end under the end of [endAlignTo] */
-    fun show(anchor: View, endAlignTo: View) {
+    /** Opens the panel under the [anchor] (the Downloads button), its end under the end of [endAlignTo] (null: its start under the start of the anchor) */
+    fun show(anchor: View, endAlignTo: View?) {
         if (isOpen) return
         pendingShow = {
             anchor.isActivated = true
