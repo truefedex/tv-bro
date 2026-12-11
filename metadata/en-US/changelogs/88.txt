@@ -1,0 +1,9 @@
+* Customizable TV bar and ⋮ menu (Settings)
+* Keys for Click at the cursor, Bookmarks, History, Downloads, Settings and more
+* Asks before downloading a file a page starts
+* Less memory used: background tabs are unloaded on devices with little RAM
+* Links opened in other apps are shown as visited
+* The right mouse button goes back again (optional)
+* Fixed: crash on Fire TV (WebView version)
+* Fixed: videos in player frames of other sites
+* Bugfixes and minor UI improvements

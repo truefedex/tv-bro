@@ -2,34 +2,34 @@
   "channels": [
     {
       "name": "release",
-      "latestVersionName": "v3.1.1",
-      "latestVersionCode": 87,
+      "latestVersionName": "v3.2.0",
+      "latestVersionCode": 88,
       "minAPI": 24,
-      "url": "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoExcluded.apk",
+      "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoExcluded.apk",
       "variants": {
         "geckoIncluded": {
           "minAPI": 26,
-          "url": "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoIncluded-armeabi-v7a.apk",
+          "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-armeabi-v7a.apk",
           "urls": [
-            "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoIncluded-arm64-v8a.apk",
-            "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoIncluded-x86_64.apk"
+            "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-arm64-v8a.apk",
+            "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-x86_64.apk"
           ]
         }
       }
     },
     {
       "name": "beta",
-      "latestVersionName": "v3.1.1",
-      "latestVersionCode": 87,
+      "latestVersionName": "v3.2.0",
+      "latestVersionCode": 88,
       "minAPI": 24,
-      "url": "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoExcluded.apk",
+      "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoExcluded.apk",
       "variants": {
         "geckoIncluded": {
           "minAPI": 26,
-          "url": "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoIncluded-armeabi-v7a.apk",
+          "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-armeabi-v7a.apk",
           "urls": [
-            "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoIncluded-arm64-v8a.apk",
-            "https://github.com/truefedex/tv-bro/releases/download/v3.1.1/tvbro-3.1.1-generic-geckoIncluded-x86_64.apk"
+            "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-arm64-v8a.apk",
+            "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-x86_64.apk"
           ]
         }
       }
@@ -37,6 +37,11 @@
   ],
 
   "changelog": [
+    {
+      "versionCode": 88,
+      "versionName": "v3.2.0",
+      "changes": "* Customizable TV bar: choose its buttons, their order and the rows of the ⋮ menu in Settings\n* The TV bar can open with the focus on Back or on the button used last\n* More actions can get keys: Click at the cursor, Bookmarks, History, Downloads, Settings and others\n* Asks before downloading a file a page starts (can be turned off in Settings)\n* Lower memory use: on devices with little RAM, tabs in the background are unloaded\n* Links opened in other apps are kept in the history and shown as visited\n* The right mouse button goes back again (can be turned off in Settings)\n* WebView version: http images and videos of https pages load as in Chrome\n* GeckoView version: third-party cookies are kept apart for each site\n* Voice search waits until offline recognizers are ready\n* Kids profile: \"Who is watching?\" is asked each time the lock delay has passed\n* Fixed: the WebView version crashed on Fire TV devices\n* Fixed: videos in player frames of other sites did not open in TV Bro player or failed to load\n* Bugfixes and minor UI improvements"
+    },
     {
       "versionCode": 87,
       "versionName": "v3.1.1",
