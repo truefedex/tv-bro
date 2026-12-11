@@ -394,10 +394,17 @@ class WebViewWebEngine(val tab: BrowserTab) : WebEngine, VirtualCursorSupport, S
         }
     }
 
-    /** Forgets the view and its cursor surface (taking them out of the window); a new one is created when needed */
+    /**
+     * Destroys the view and forgets it and its cursor surface (taking them out of the window); a new one is created
+     * when needed. Not destroyed, it stayed alive: the objects WebView gives its pages (the bridges, the message
+     * listeners) refer to it from native code until it is destroyed
+     */
     private fun dropView() {
         cursorLayout?.let { (it.parent as? ViewGroup)?.removeView(it) }
-        webView?.releaseMediaControls()
+        webView?.let {
+            it.releaseMediaControls()
+            it.destroy()
+        }
         webView = null
         cursorLayout = null
         _mediaState.value = null
@@ -484,7 +491,6 @@ class WebViewWebEngine(val tab: BrowserTab) : WebEngine, VirtualCursorSupport, S
                 callback?.onExitFullscreen()
             }
             dropView()
-            webView.destroy()
             //a background tab gets a new view, restored from its saved state, when it is shown;
             //the current one shows the page of the crash in a new view now
             val callback = callback ?: return

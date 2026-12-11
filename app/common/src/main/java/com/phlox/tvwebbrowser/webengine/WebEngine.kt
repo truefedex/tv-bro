@@ -61,6 +61,10 @@ interface WebEngine {
      */
     fun onAttachToWindow(callback: WebEngineCallbacks, parent: ViewGroup)
     fun onDetachFromWindow(completely: Boolean, destroyTab: Boolean)
+    /**
+     * The tab is in the background: drop the page (its view, its session), keeping what restores it when the tab
+     * is attached again. Nothing while the page is shown; called again for a tab whose page is dropped already.
+     */
     fun trimMemory()
     fun isSameSession(internalRepresentation: Any): Boolean
     fun stopPlayback()

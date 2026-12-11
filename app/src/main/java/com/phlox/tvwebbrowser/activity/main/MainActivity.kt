@@ -52,6 +52,7 @@ import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.utils.ActivityResults
 import com.phlox.tvwebbrowser.browser.sitefilter.AppSiteFilter
 import com.phlox.tvwebbrowser.browser.ActionOrigin
+import com.phlox.tvwebbrowser.browser.BackgroundTabs
 import com.phlox.tvwebbrowser.browser.BrowserAction
 import com.phlox.tvwebbrowser.browser.BrowserCommands
 import com.phlox.tvwebbrowser.browser.BrowserController
@@ -928,7 +929,7 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
     }
 
     override fun onTrimMemory(level: Int) {
-        controller.trimMemory()
+        if (BackgroundTabs.unloadAllAt(level)) controller.trimMemory()
         super.onTrimMemory(level)
     }
 

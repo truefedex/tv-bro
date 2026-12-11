@@ -53,6 +53,8 @@ class BrowserTab(var id: Long = 0,
     var certificateErrorHost: String? = null
     /** A page is loading; known only while the tab is the current one (other tabs' engines report nothing) */
     var loading = false
+    /** When the tab was shown last: an order the browser core counts (not kept), higher is later */
+    var lastShown = 0L
 
     fun trimMemory() {
         if (isWebEngineCreated) {

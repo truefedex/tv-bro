@@ -318,8 +318,8 @@ class GeckoWebEngine(val tab: BrowserTab): WebEngine, VirtualCursorSupport, Site
      */
     var popupOpener: String? = null
     /**
-     * The content process of the session died while its tab was in the background: attaching opens it again. Only
-     * then: the session of a window the page opened is not open yet when its tab is attached, and GeckoView opens it
+     * The content process of the session died while its tab was in the background, or the session was closed to
+     * free memory ([trimMemory]): attaching opens it again. Only then: the session of a window the page opened is not open yet when its tab is attached, and GeckoView opens it
      * itself once [MyNavigationDelegate.onNewSession] gives it back (with the window of the page, so `window.opener`
      * works; an opened one fails an assertion)
      */
@@ -1002,7 +1002,23 @@ class GeckoWebEngine(val tab: BrowserTab): WebEngine, VirtualCursorSupport, Site
         }
     }
 
+    /**
+     * Closes the session of a background tab (its page and its content process memory); attaching the tab opens it
+     * again with its saved state, as after a lost content process. Not the session shown, nor one GeckoView has not
+     * opened yet (a window of a page, opened with its opener), nor one whose media plays.
+     */
     override fun trimMemory() {
+        if (!session.isOpen || webView?.session == session) return
+        if (mediaSessionDelegate.mediaSession != null && !mediaSessionDelegate.paused) return
+        Log.d(TAG, "Unloading session")
+        session.close()
+        sessionLost = true
+        //what the closed page reported
+        sessionState = null
+        onPageStartedForFrames()
+        findQuery = null
+        findGeneration++
+        _findResult.value = null
     }
 
     override fun isSameSession(internalRepresentation: Any): Boolean {

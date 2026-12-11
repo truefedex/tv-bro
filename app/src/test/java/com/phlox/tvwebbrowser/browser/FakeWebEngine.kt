@@ -16,11 +16,14 @@ import com.phlox.tvwebbrowser.webengine.SiteViewSupport
 import com.phlox.tvwebbrowser.webengine.SiteDataKind
 import com.phlox.tvwebbrowser.webengine.DataClearing
 import com.phlox.tvwebbrowser.webengine.DataProfile
+import com.phlox.tvwebbrowser.webengine.MediaPlaybackSupport
+import com.phlox.tvwebbrowser.webengine.MediaState
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Web engine that only records what is done with it.
  */
-class FakeWebEngine(val tab: BrowserTab) : WebEngine, SiteViewSupport, PageZoomSupport {
+class FakeWebEngine(val tab: BrowserTab) : WebEngine, SiteViewSupport, PageZoomSupport, MediaPlaybackSupport {
     companion object {
         val provider = WebEngineProvider("Fake", object : WebEngineProviderCallback {
             override suspend fun initialize(context: Context, webViewContainer: ViewGroup) {}
@@ -112,6 +115,13 @@ class FakeWebEngine(val tab: BrowserTab) : WebEngine, SiteViewSupport, PageZoomS
     }
 
     override fun trimMemory() { log += "trimMemory" }
+    /** How many times [trimMemory] was called */
+    val trims get() = log.count { it == "trimMemory" }
+    override val mediaState = MutableStateFlow<MediaState?>(null)
+    override fun seekTo(position: Double) {}
+    override fun seekBy(delta: Double) {}
+    override fun pausePlayback() {}
+    override fun resumePlayback() {}
     override fun isSameSession(internalRepresentation: Any): Boolean = internalRepresentation === this
     override fun stopPlayback() {}
     override fun rewind() {}

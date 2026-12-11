@@ -40,6 +40,7 @@ import com.phlox.tvwebbrowser.webengine.WebEngineCallbacks
 import com.phlox.tvwebbrowser.webengine.WebEngineFactory
 import com.phlox.tvwebbrowser.webengine.PageZoom
 import com.phlox.tvwebbrowser.webengine.PageZoomSupport
+import com.phlox.tvwebbrowser.webengine.mediaPlayback
 import com.phlox.tvwebbrowser.webengine.pageZoom
 import com.phlox.tvwebbrowser.webengine.siteView
 import com.phlox.tvwebbrowser.webengine.virtualCursor
@@ -115,6 +116,11 @@ class BrowserController : ActiveModel() {
     private var historyLoaded = false
     /** When the old visits were deleted last ([SystemClock.elapsedRealtime]) */
     private var historyTrimmedAt = 0L
+    /** How many background tabs keep their pages loaded ([unloadIdleTabs]) */
+    var loadedBackgroundTabs = BackgroundTabs.limitOf(AppContext.get())
+    /** Counts the tabs shown ([BrowserTab.lastShown]) */
+    private var shownCount = 0L
+    private val unloadIdleTabsTask = Runnable { unloadIdleTabs() }
 
     init {
         currentTab.subscribe({ publishState() }, false)
@@ -302,6 +308,7 @@ class BrowserController : ActiveModel() {
      * are destroyed (GeckoView closes their sessions), the tabs stay saved
      */
     override fun onClear() {
+        mainHandler.removeCallbacks(unloadIdleTabsTask)
         currentTab.value = null
         for (tab in tabsStates) {
             if (tab.isWebEngineCreated) {
@@ -357,13 +364,36 @@ class BrowserController : ActiveModel() {
         return tab.thumbnail
     }
 
+    /** The system is short of memory: all background tabs drop their pages, as far as they may ([mayUnload]) */
     fun trimMemory() {
+        val openers = openerTabs()
         for (tab in tabsStates) {
-            if (!tab.selected) {
+            if (mayUnload(tab, openers)) {
                 tab.trimMemory()
             }
         }
     }
+
+    /**
+     * The background tabs shown least recently past [loadedBackgroundTabs] drop their pages: the engine keeps what
+     * restores them (the state saved when the tab was left stays in memory, as its file may not be written yet).
+     * Run after each switch of the tab, once the switch is done (a tab being closed counts no more).
+     */
+    fun unloadIdleTabs() {
+        val openers = openerTabs()
+        tabsStates.filter { mayUnload(it, openers) }
+            .sortedByDescending { it.lastShown }
+            .drop(loadedBackgroundTabs)
+            .forEach { it.webEngine.trimMemory() }
+    }
+
+    /** The tabs whose pages opened the window of another tab: that page needs its `window.opener` */
+    private fun openerTabs(): Set<BrowserTab> = tabsStates.mapNotNullTo(HashSet()) { it.openerTab }
+
+    /** A background tab with a page, whose page is not a needed opener and plays no media (music on in the background) */
+    private fun mayUnload(tab: BrowserTab, openers: Set<BrowserTab>): Boolean =
+        !tab.selected && tab != currentTab.value && tab.isWebEngineCreated && tab !in openers &&
+            tab.webEngine.mediaPlayback?.mediaState?.value?.playing != true
 
     /**
      * Opens the tab that was selected last time, or a new tab with the home page if there are no tabs.
@@ -846,7 +876,10 @@ class BrowserController : ActiveModel() {
             }
 
             newTab.selected = true
+            newTab.lastShown = ++shownCount
             currentTab.value = newTab
+            mainHandler.removeCallbacks(unloadIdleTabsTask)
+            mainHandler.post(unloadIdleTabsTask)
         }
         var wv = newTab.webEngine.getView()
         var needReloadUrl = false

@@ -1,5 +1,6 @@
 package com.phlox.tvwebbrowser.browser
 
+import android.content.ComponentCallbacks2
 import android.os.Looper
 import androidx.room.Room
 import com.phlox.tvwebbrowser.AppContext
@@ -7,6 +8,7 @@ import com.phlox.tvwebbrowser.Config
 import com.phlox.tvwebbrowser.TVBro
 import com.phlox.tvwebbrowser.model.BrowserTab
 import com.phlox.tvwebbrowser.singleton.AppDatabase
+import com.phlox.tvwebbrowser.webengine.MediaState
 import com.phlox.tvwebbrowser.webengine.WebEngineFactory
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -416,6 +418,91 @@ class BrowserControllerTabsTest {
         controller.trimMemory()
         assertTrue(a.fakeEngine.log.contains("trimMemory"))
         assertFalse(b.fakeEngine.log.contains("trimMemory"))
+    }
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    @Test
+    fun backgroundTabsShownLeastRecentlyPastTheLimitDropTheirPages() {
+        controller.loadedBackgroundTabs = 2
+        val (a, b, c, d) = open("https://a.com/", "https://b.com/", "https://c.com/", "https://d.com/")
+        idle()
+        //d is shown; c and b were shown after a
+        assertEquals(listOf(1, 0, 0, 0), listOf(a, b, c, d).map { it.fakeEngine.trims })
+        controller.changeTab(a)
+        idle()
+        //a is shown again: b is now the one shown least recently
+        assertEquals(1, b.fakeEngine.trims)
+        assertEquals(0, c.fakeEngine.trims)
+        assertEquals(0, d.fakeEngine.trims)
+        assertEquals(1, a.fakeEngine.trims)
+    }
+
+    @Test
+    fun aTabBeingClosedDoesNotTakeThePlaceOfALoadedOne() {
+        controller.loadedBackgroundTabs = 1
+        val (z, y, x) = open("https://z.com/", "https://y.com/", "https://x.com/")
+        controller.changeTab(z)
+        controller.changeTab(x)
+        idle()
+        //z is the loaded background tab
+        val trimsOfZ = z.fakeEngine.trims
+        //closing x shows y; x is gone before the pages are dropped, so z stays loaded
+        controller.closeTab(x)
+        assertSame(y, current)
+        idle()
+        assertEquals(trimsOfZ, z.fakeEngine.trims)
+    }
+
+    @Test
+    fun theOpenerOfAWindowKeepsItsPage() {
+        controller.loadedBackgroundTabs = 0
+        val (a) = open("https://a.com/")
+        controller.openWindowTab()!!
+        val popup = current!!
+        idle()
+        assertSame(a, popup.openerTab)
+        assertEquals(0, a.fakeEngine.trims)
+        controller.trimMemory()
+        assertEquals(0, a.fakeEngine.trims)
+        //the window is closed: the opener is like any other tab
+        controller.closeTab(popup)
+        open("https://b.com/")
+        idle()
+        assertEquals(1, a.fakeEngine.trims)
+    }
+
+    @Test
+    fun aTabWhoseMediaPlaysKeepsItsPage() {
+        controller.loadedBackgroundTabs = 0
+        val (a) = open("https://a.com/")
+        a.fakeEngine.mediaState.value = MediaState(playing = true, position = 0.0, duration = 10.0, fullscreen = false, at = 0)
+        open("https://b.com/")
+        idle()
+        controller.trimMemory()
+        assertEquals(0, a.fakeEngine.trims)
+        a.fakeEngine.mediaState.value = a.fakeEngine.mediaState.value!!.copy(playing = false)
+        controller.trimMemory()
+        assertEquals(1, a.fakeEngine.trims)
+    }
+
+    @Test
+    fun onlyRealShortageOfMemoryDropsAllBackgroundPages() {
+        @Suppress("DEPRECATION")
+        run {
+            assertFalse(BackgroundTabs.unloadAllAt(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE))
+            assertTrue(BackgroundTabs.unloadAllAt(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW))
+            assertTrue(BackgroundTabs.unloadAllAt(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL))
+            assertFalse(BackgroundTabs.unloadAllAt(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN))
+            assertTrue(BackgroundTabs.unloadAllAt(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND))
+            assertTrue(BackgroundTabs.unloadAllAt(ComponentCallbacks2.TRIM_MEMORY_COMPLETE))
+        }
+        val gib = 1024L * 1024 * 1024
+        assertEquals(1, BackgroundTabs.limitOf(false, gib * 9 / 10))
+        assertEquals(1, BackgroundTabs.limitOf(true, gib * 4))
+        assertEquals(1, BackgroundTabs.limitOf(false, 0))
+        assertEquals(2, BackgroundTabs.limitOf(false, gib * 19 / 10))
+        assertEquals(4, BackgroundTabs.limitOf(false, gib * 28 / 10))
     }
 
     @Test
