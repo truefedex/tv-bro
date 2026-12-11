@@ -295,6 +295,10 @@
 
     <!-- downloads and videos -->
     <string name="downloading_named_file">A transferir %s</string>
+    <string name="download_confirm_title">Transferir este ficheiro?</string>
+    <string name="download_confirm_app_warning">Esta é uma aplicação Android. Instale aplicações apenas de sites em que confia.</string>
+    <string name="download_confirm_dont_ask">Não perguntar novamente</string>
+    <string name="download_confirm_dont_ask_hint">Pode voltar a ativar a pergunta em Definições › Avançadas</string>
     <string name="downloaded_of">%1$s de %2$s</string>
     <string name="today">Hoje</string>
     <string name="yesterday">Ontem</string>
@@ -637,6 +641,8 @@
     <string name="settings_group_downloads">Transferências</string>
     <string name="settings_download_folder">Pasta de transferências</string>
     <string name="settings_download_folder_summary">Onde são guardadas as novas transferências</string>
+    <string name="settings_ask_before_download">Perguntar antes de transferir</string>
+    <string name="settings_ask_before_download_summary">Os ficheiros que um site começa a transferir aguardam a sua confirmação. As transferências que escolhe começam de imediato</string>
     <string name="settings_download_folder_default">Transferências (predefinida)</string>
     <string name="settings_download_folder_choose">Escolher uma pasta…</string>
     <string name="settings_download_folder_failed">Não é possível guardar transferências nesta pasta</string>

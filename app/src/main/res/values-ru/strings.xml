@@ -302,6 +302,10 @@
 
   <!-- downloads and videos -->
   <string name="downloading_named_file">Загрузка %s</string>
+  <string name="download_confirm_title">Загрузить этот файл?</string>
+  <string name="download_confirm_app_warning">Это приложение для Android. Устанавливайте приложения только с сайтов, которым доверяете.</string>
+  <string name="download_confirm_dont_ask">Больше не спрашивать</string>
+  <string name="download_confirm_dont_ask_hint">Вопрос можно снова включить в Настройки › Дополнительно</string>
   <string name="downloaded_of">%1$s из %2$s</string>
   <string name="today">Сегодня</string>
   <string name="yesterday">Вчера</string>
@@ -650,6 +654,8 @@
   <string name="settings_group_downloads">Загрузки</string>
   <string name="settings_download_folder">Папка загрузок</string>
   <string name="settings_download_folder_summary">Куда сохраняются новые загрузки</string>
+  <string name="settings_ask_before_download">Спрашивать перед загрузкой</string>
+  <string name="settings_ask_before_download_summary">Файлы, загрузку которых начинает сайт, ждут вашего подтверждения. Загрузки, выбранные вами, начинаются сразу</string>
   <string name="settings_download_folder_default">Загрузки (по умолчанию)</string>
   <string name="settings_download_folder_choose">Выбрать папку…</string>
   <string name="settings_download_folder_failed">Не удаётся сохранять загрузки в эту папку</string>

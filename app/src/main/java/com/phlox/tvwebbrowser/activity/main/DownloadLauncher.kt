@@ -10,13 +10,21 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Message
 import android.os.ParcelFileDescriptor
+import android.text.format.Formatter
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.phlox.tvwebbrowser.AppContext
+import com.phlox.tvwebbrowser.Config
+import com.phlox.tvwebbrowser.R
 import com.phlox.tvwebbrowser.TVBro
+import com.phlox.tvwebbrowser.browser.DownloadConfirmation
 import com.phlox.tvwebbrowser.browser.DownloadItem
 import com.phlox.tvwebbrowser.browser.toDownload
+import com.phlox.tvwebbrowser.activity.main.view.DownloadConfirmDialog
 import com.phlox.tvwebbrowser.model.Download
 import com.phlox.tvwebbrowser.model.StreamSpec
 import com.phlox.tvwebbrowser.service.downloads.DownloadCommands
@@ -69,12 +77,79 @@ class DownloadLauncher(
         need.onScreenShown(shown)
     }
 
-    fun download(request: DownloadRequest) {
-        //not of a site the site filter blocks (the kids profile; the page may be one a parent allowed)
+    /**
+     * A download the engine of a page asks for: while [Config.askBeforeDownload] is on, the user confirms it first
+     * ([DownloadConfirmation]), one at a time: the requests that come while the question is shown are dropped
+     * (pages that start downloads in a row). A request that does not start has its [DownloadRequest.stream]
+     * closed: GeckoView keeps the response open for it.
+     */
+    fun downloadFromPage(request: DownloadRequest) {
+        if (!DownloadConfirmation.isNeeded(request, AppContext.provideConfig().askBeforeDownload)) {
+            download(request)
+            return
+        }
+        if (blockedBySiteFilter(request) || confirmDialog != null) {
+            discard(request)
+            return
+        }
+        val download = request.toDownload()
+        val details = listOfNotNull(
+            download.size.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(activity, it) },
+            DownloadConfirmation.siteOf(request)
+        ).joinToString(" · ")
+        val message = buildString {
+            append(download.filename)
+            if (details.isNotEmpty()) append("\n").append(details)
+            if (DownloadConfirmation.isApp(download)) append("\n\n").append(activity.getString(R.string.download_confirm_app_warning))
+        }
+        var confirmed = false
+        confirmDialog = DownloadConfirmDialog.show(activity, message, onDownload = { dontAskAgain ->
+            confirmed = true
+            //back in Settings, Advanced, Downloads, as the dialog tells
+            if (dontAskAgain) AppContext.provideConfig().askBeforeDownload = false
+            download(request)
+        }) {
+            confirmDialog = null
+            if (!confirmed) discard(request)
+        }
+    }
+
+    /** The dialog of a download a page started, while it is shown */
+    private var confirmDialog: AlertDialog? = null
+
+    init {
+        //a dialog left open would leak its window and the stream of its request
+        activity.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_DESTROY) confirmDialog?.dismiss()
+        })
+    }
+
+    /** Closes the content the engine opened for a download that does not start */
+    private fun discard(request: DownloadRequest) {
+        val stream = request.stream ?: return
+        TVBro.container.appScope.launch(Dispatchers.IO) {
+            try {
+                stream.close()
+            } catch (e: IOException) {
+                Log.w(TAG, "Can not close the stream of a download", e)
+            }
+        }
+    }
+
+    /** Not of a site the site filter blocks (the kids profile; the page may be one a parent allowed); tells it */
+    private fun blockedBySiteFilter(request: DownloadRequest): Boolean {
         val filter = WebEngineFactory.siteFilter
         if (filter != null && filter.active && filter.check(Uri.parse(request.url), false,
                 request.referer.takeIf { it.isNotEmpty() }?.let(Uri::parse)) != null) {
             Utils.showToast(activity, activity.getString(com.phlox.tvwebbrowser.common.R.string.site_blocked_title))
+            return true
+        }
+        return false
+    }
+
+    fun download(request: DownloadRequest) {
+        if (blockedBySiteFilter(request)) {
+            discard(request)
             return
         }
         val download = request.toDownload()

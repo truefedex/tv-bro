@@ -230,6 +230,10 @@
     <string name="later">Later</string>
     <string name="downloads">Downloads</string>
     <string name="downloading_named_file">Downloading %s</string>
+    <string name="download_confirm_title">Download this file?</string>
+    <string name="download_confirm_app_warning">This is an Android app. Install apps only from sites you trust.</string>
+    <string name="download_confirm_dont_ask">Don\'t ask again</string>
+    <string name="download_confirm_dont_ask_hint">You can turn the question back on in Settings › Advanced</string>
     <string name="downloaded_of">%1$s of %2$s</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
@@ -702,6 +706,8 @@
     <string name="settings_group_downloads">Downloads</string>
     <string name="settings_download_folder">Download folder</string>
     <string name="settings_download_folder_summary">Where new downloads are saved</string>
+    <string name="settings_ask_before_download">Ask before downloading</string>
+    <string name="settings_ask_before_download_summary">Files that a site starts to download wait for your confirmation. Downloads you choose yourself start at once</string>
     <!-- the public Downloads folder of the device, the default -->
     <string name="settings_download_folder_default">Downloads (default)</string>
     <string name="settings_download_folder_choose">Choose a folder…</string>

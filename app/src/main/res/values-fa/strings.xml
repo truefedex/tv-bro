@@ -286,6 +286,10 @@
 
   <!-- downloads and videos -->
   <string name="downloading_named_file">در حال بارگیری %s</string>
+  <string name="download_confirm_title">این فایل دانلود شود؟</string>
+  <string name="download_confirm_app_warning">این یک برنامه اندروید است. برنامه‌ها را فقط از سایت‌هایی که به آن‌ها اعتماد دارید نصب کنید.</string>
+  <string name="download_confirm_dont_ask">دیگر نپرس</string>
+  <string name="download_confirm_dont_ask_hint">می‌توانید این پرسش را دوباره در تنظیمات › پیشرفته روشن کنید</string>
   <string name="downloaded_of">%1$s از %2$s</string>
   <string name="today">امروز</string>
   <string name="yesterday">دیروز</string>
@@ -622,6 +626,8 @@
   <string name="settings_group_downloads">بارگیری‌ها</string>
   <string name="settings_download_folder">پوشه بارگیری</string>
   <string name="settings_download_folder_summary">محل ذخیره بارگیری‌های جدید</string>
+  <string name="settings_ask_before_download">پیش از دانلود بپرس</string>
+  <string name="settings_ask_before_download_summary">فایل‌هایی که یک سایت دانلودشان را آغاز می‌کند منتظر تأیید شما می‌مانند. دانلودهایی که خودتان انتخاب می‌کنید فوراً آغاز می‌شوند</string>
   <string name="settings_download_folder_default">بارگیری‌ها (پیش‌فرض)</string>
   <string name="settings_download_folder_choose">انتخاب پوشه…</string>
   <string name="settings_download_folder_failed">ذخیره بارگیری‌ها در این پوشه ممکن نیست</string>

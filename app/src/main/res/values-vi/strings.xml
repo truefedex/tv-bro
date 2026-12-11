@@ -278,6 +278,10 @@
 
   <!-- downloads and videos -->
   <string name="downloading_named_file">Đang tải xuống %s</string>
+  <string name="download_confirm_title">Tải tệp này xuống?</string>
+  <string name="download_confirm_app_warning">Đây là ứng dụng Android. Chỉ cài đặt ứng dụng từ các trang web bạn tin cậy.</string>
+  <string name="download_confirm_dont_ask">Không hỏi lại</string>
+  <string name="download_confirm_dont_ask_hint">Bạn có thể bật lại câu hỏi trong Cài đặt › Nâng cao</string>
   <string name="downloaded_of">%1$s / %2$s</string>
   <string name="today">Hôm nay</string>
   <string name="yesterday">Hôm qua</string>
@@ -608,6 +612,8 @@
   <string name="settings_group_downloads">Tải xuống</string>
   <string name="settings_download_folder">Thư mục tải xuống</string>
   <string name="settings_download_folder_summary">Nơi lưu tệp tải xuống mới</string>
+  <string name="settings_ask_before_download">Hỏi trước khi tải xuống</string>
+  <string name="settings_ask_before_download_summary">Các tệp do trang web tự bắt đầu tải xuống sẽ chờ bạn xác nhận. Các lượt tải xuống do bạn chọn sẽ bắt đầu ngay</string>
   <string name="settings_download_folder_default">Tải xuống (mặc định)</string>
   <string name="settings_download_folder_choose">Chọn thư mục…</string>
   <string name="settings_download_folder_failed">Không thể lưu tệp tải xuống vào thư mục này</string>

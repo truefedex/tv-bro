@@ -38,6 +38,7 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         const val KEEP_SCREEN_ON_KEY = "keep_screen_on"
         const val MATCH_FRAME_RATE_KEY = "match_frame_rate"
         const val PAGE_VIDEO_HINT_KEY = "page_video_hint"
+        const val ASK_BEFORE_DOWNLOAD_KEY = "ask_before_download"
         /** When true, analog stick / hat axes from generic motion events are not translated to DPAD keys. */
         const val DISABLE_MOTION_AXES_DPAD_NAVIGATION_KEY = "disable_motion_axes_dpad_navigation"
         const val MOUSE_RIGHT_BUTTON_BACK_KEY = "mouse_right_button_back"
@@ -304,6 +305,13 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         get() = prefs.getBoolean(PAGE_VIDEO_HINT_KEY, false)
         set(value) {
             prefs.edit().putBoolean(PAGE_VIDEO_HINT_KEY, value).apply()
+        }
+
+    /** A download a page starts waits for the user to confirm it (not one the user chose, a link's Download) */
+    var askBeforeDownload: Boolean
+        get() = prefs.getBoolean(ASK_BEFORE_DOWNLOAD_KEY, true)
+        set(value) {
+            prefs.edit().putBoolean(ASK_BEFORE_DOWNLOAD_KEY, value).apply()
         }
 
     var disableMotionAxesDpadNavigation: Boolean

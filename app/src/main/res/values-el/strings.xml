@@ -287,6 +287,10 @@
 
     <!-- downloads and videos -->
     <string name="downloading_named_file">Λήψη του %s</string>
+    <string name="download_confirm_title">Λήψη αυτού του αρχείου;</string>
+    <string name="download_confirm_app_warning">Αυτή είναι μια εφαρμογή Android. Εγκαθιστάτε εφαρμογές μόνο από ιστότοπους που εμπιστεύεστε.</string>
+    <string name="download_confirm_dont_ask">Να μην ερωτηθώ ξανά</string>
+    <string name="download_confirm_dont_ask_hint">Μπορείτε να ενεργοποιήσετε ξανά την ερώτηση στις Ρυθμίσεις › Για προχωρημένους</string>
     <string name="downloaded_of">%1$s από %2$s</string>
     <string name="today">Σήμερα</string>
     <string name="yesterday">Χθες</string>
@@ -623,6 +627,8 @@
     <string name="settings_group_downloads">Λήψεις</string>
     <string name="settings_download_folder">Φάκελος λήψεων</string>
     <string name="settings_download_folder_summary">Πού αποθηκεύονται οι νέες λήψεις</string>
+    <string name="settings_ask_before_download">Ερώτηση πριν από τη λήψη</string>
+    <string name="settings_ask_before_download_summary">Τα αρχεία που ξεκινά να κατεβάζει ένας ιστότοπος περιμένουν την επιβεβαίωσή σας. Οι λήψεις που επιλέγετε εσείς ξεκινούν αμέσως</string>
     <string name="settings_download_folder_default">Λήψεις (προεπιλογή)</string>
     <string name="settings_download_folder_choose">Επιλογή φακέλου…</string>
     <string name="settings_download_folder_failed">Δεν είναι δυνατή η αποθήκευση λήψεων σε αυτόν τον φάκελο</string>

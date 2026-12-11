@@ -295,6 +295,10 @@
 
     <!-- downloads and videos -->
     <string name="downloading_named_file">Téléchargement de %s</string>
+    <string name="download_confirm_title">Télécharger ce fichier ?</string>
+    <string name="download_confirm_app_warning">Il s\'agit d\'une application Android. N\'installez des applications que depuis des sites de confiance.</string>
+    <string name="download_confirm_dont_ask">Ne plus demander</string>
+    <string name="download_confirm_dont_ask_hint">Vous pouvez réactiver la question dans Paramètres › Avancé</string>
     <string name="downloaded_of">%1$s sur %2$s</string>
     <string name="today">Aujourd’hui</string>
     <string name="yesterday">Hier</string>
@@ -637,6 +641,8 @@
     <string name="settings_group_downloads">Téléchargements</string>
     <string name="settings_download_folder">Dossier de téléchargement</string>
     <string name="settings_download_folder_summary">Où sont enregistrés les nouveaux téléchargements</string>
+    <string name="settings_ask_before_download">Demander avant de télécharger</string>
+    <string name="settings_ask_before_download_summary">Les fichiers qu\'un site commence à télécharger attendent votre confirmation. Les téléchargements que vous choisissez vous-même démarrent aussitôt</string>
     <string name="settings_download_folder_default">Téléchargements (par défaut)</string>
     <string name="settings_download_folder_choose">Choisir un dossier…</string>
     <string name="settings_download_folder_failed">Impossible d’enregistrer les téléchargements dans ce dossier</string>

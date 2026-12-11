@@ -29,6 +29,11 @@ data class DownloadRequest(
     val operationAfterDownload: Download.OperationAfterDownload = Download.OperationAfterDownload.NOP,
     /** A video stream to save as one file ([url] is its master playlist), null for a file */
     val streamSpec: StreamSpec? = null,
+    /**
+     * The user chose to download it (Download of a link), so it starts without the question that a download
+     * a page starts may wait for (`Config.askBeforeDownload`)
+     */
+    val chosenByUser: Boolean = false,
 ) {
     companion object {
         /**
@@ -39,7 +44,8 @@ data class DownloadRequest(
             referer = referer,
             userAgent = userAgent,
             cookies = cookies,
-            mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(MimeTypeMap.getFileExtensionFromUrl(url))
+            mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(MimeTypeMap.getFileExtensionFromUrl(url)),
+            chosenByUser = true
         )
     }
 }

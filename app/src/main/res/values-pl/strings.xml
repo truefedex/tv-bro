@@ -302,6 +302,10 @@
 
   <!-- downloads and videos -->
   <string name="downloading_named_file">Pobieranie %s</string>
+  <string name="download_confirm_title">Pobrać ten plik?</string>
+  <string name="download_confirm_app_warning">To jest aplikacja na Androida. Instaluj aplikacje tylko ze stron, którym ufasz.</string>
+  <string name="download_confirm_dont_ask">Nie pytaj ponownie</string>
+  <string name="download_confirm_dont_ask_hint">Pytanie można ponownie włączyć w Ustawienia › Zaawansowane</string>
   <string name="downloaded_of">%1$s z %2$s</string>
   <string name="today">Dzisiaj</string>
   <string name="yesterday">Wczoraj</string>
@@ -650,6 +654,8 @@
   <string name="settings_group_downloads">Pobrane</string>
   <string name="settings_download_folder">Folder pobranych</string>
   <string name="settings_download_folder_summary">Gdzie zapisywane są nowe pliki</string>
+  <string name="settings_ask_before_download">Pytaj przed pobraniem</string>
+  <string name="settings_ask_before_download_summary">Pliki, których pobieranie rozpoczyna strona, czekają na Twoje potwierdzenie. Pobieranie wybrane przez Ciebie zaczyna się od razu</string>
   <string name="settings_download_folder_default">Pobrane (domyślnie)</string>
   <string name="settings_download_folder_choose">Wybierz folder…</string>
   <string name="settings_download_folder_failed">Nie można zapisywać plików w tym folderze</string>

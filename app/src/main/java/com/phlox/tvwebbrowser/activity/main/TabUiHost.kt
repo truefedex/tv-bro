@@ -137,7 +137,8 @@ class TabUiHost(
     override fun onDownloadRequested(request: DownloadRequest) {
         Log.i(TAG, "onDownloadRequested url: ${request.url}")
         if (refusedByProfile(ProfilePolicy.current.downloads)) return
-        downloadLauncher.download(request)
+        //one the page started may wait for the user to confirm it
+        downloadLauncher.downloadFromPage(request)
     }
 
     override fun requestPermissions(permissions: Array<String>, onResult: (Map<String, Boolean>) -> Unit) {

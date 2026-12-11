@@ -104,6 +104,7 @@ class SettingsNavigatorTest {
             return true
         }
         override var pageVideoHint = false
+        override var askBeforeDownload = true
         override var defaultPlayer = FullscreenPlayer.BUILT_IN
         override var interfaceMode = Config.InterfaceMode.AUTO
         override var theme = Config.Theme.SYSTEM
@@ -840,6 +841,17 @@ class SettingsNavigatorTest {
         navigator.choose(Key.DOWNLOAD_FOLDER, 0)
         assertNull(store.downloadFolderName)
         assertEquals(listOf(default, choose), row<Row.Choice>(Key.DOWNLOAD_FOLDER).options)
+    }
+
+    @Test
+    fun askBeforeDownloadIsOnByDefaultAndShownWithoutAPicker() {
+        store.downloadFolderPickerAvailable = false
+        val navigator = navigator(tvUi = false)
+        navigator.show(Category.ADVANCED)
+        assertTrue(row<Row.Toggle>(Key.ASK_BEFORE_DOWNLOAD).checked)
+        navigator.toggle(Key.ASK_BEFORE_DOWNLOAD)
+        assertFalse(store.askBeforeDownload)
+        assertFalse(row<Row.Toggle>(Key.ASK_BEFORE_DOWNLOAD).checked)
     }
 
     @Test

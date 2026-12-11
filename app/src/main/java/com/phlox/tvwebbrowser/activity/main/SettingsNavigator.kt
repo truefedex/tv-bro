@@ -59,7 +59,7 @@ class SettingsNavigator(
         SITE_VIEW, USER_AGENT, USER_AGENT_STRING, AUTOPLAY, AD_BLOCK, TRACKING_PROTECTION, FILTER_LIST, REGIONAL_LIST, CUSTOM_LIST, UPDATE_LISTS, VIDEO_PLAYER, VIDEO_HINT,
         INTERFACE, THEME, DARKENING, BAR_FOCUS, BAR_LAYOUT, KEEP_SCREEN_ON, MATCH_FRAME_RATE,
         CURSOR_POINTER, CURSOR_SPEED, CURSOR_ACCELERATION, JOYSTICK, MOUSE_RIGHT_BUTTON, SHORTCUT,
-        CLEAR_DATA, ENGINE_DEBUG, HISTORY_RETENTION, DOWNLOAD_FOLDER, PROXY, PROXY_TYPE, PROXY_HOST, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD, DNS, DNS_URL,
+        CLEAR_DATA, ENGINE_DEBUG, HISTORY_RETENTION, ASK_BEFORE_DOWNLOAD, DOWNLOAD_FOLDER, PROXY, PROXY_TYPE, PROXY_HOST, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD, DNS, DNS_URL,
         INFO, UPDATE, AUTO_UPDATE, UPDATE_CHANNEL,
         LINK_SOURCE, LINK_SUPPORT, LINK_ICON, LINK_LICENSE, LINK_PRIVACY, NOTICE,
         KIDS_ABOUT, KIDS_ENABLE, KIDS_OPEN, KIDS_LOCK_DELAY, KIDS_DOWNLOADS, KIDS_PIN, KIDS_DISABLE, KIDS_DELETE_DATA,
@@ -224,6 +224,8 @@ class SettingsNavigator(
         val downloadFolderName: String?
         /** Downloads go to the Downloads directory again */
         fun resetDownloadFolder()
+        /** A download a page starts waits for the user to confirm it */
+        var askBeforeDownload: Boolean
         /** The engine can go through a proxy */
         val supportsProxy: Boolean
         /** The setters apply the proxy once its address is complete */
@@ -676,6 +678,7 @@ class SettingsNavigator(
             Key.AD_BLOCK -> store.adBlockEnabled = !store.adBlockEnabled
             Key.TRACKING_PROTECTION -> store.trackingProtection = !store.trackingProtection
             Key.VIDEO_HINT -> store.pageVideoHint = !store.pageVideoHint
+            Key.ASK_BEFORE_DOWNLOAD -> store.askBeforeDownload = !store.askBeforeDownload
             Key.DARKENING -> store.darkening = !store.darkening
             Key.KEEP_SCREEN_ON -> store.keepScreenOn = !store.keepScreenOn
             Key.MATCH_FRAME_RATE -> store.matchFrameRate = !store.matchFrameRate
@@ -1377,14 +1380,17 @@ class SettingsNavigator(
             string(R.string.settings_history_retention), string(R.string.settings_history_retention_summary),
             context.resources.getStringArray(R.array.history_retention).toList(), store.historyRetention.ordinal,
             segmented = false)))
+        val downloads = arrayListOf<Row>(Row.Toggle(Key.ASK_BEFORE_DOWNLOAD, string(R.string.settings_ask_before_download),
+            string(R.string.settings_ask_before_download_summary), store.askBeforeDownload))
         //the row stays while a folder is chosen, so that it can be reset
         if (store.downloadFolderPickerAvailable || store.downloadFolderName != null) {
-            val options = downloadFolderOptions()
-            sections += Section(string(R.string.settings_group_downloads), listOf(Row.Choice(Key.DOWNLOAD_FOLDER,
-                string(R.string.settings_download_folder), string(R.string.settings_download_folder_summary), options,
+            downloads += Row.Choice(Key.DOWNLOAD_FOLDER,
+                string(R.string.settings_download_folder), string(R.string.settings_download_folder_summary),
+                downloadFolderOptions(),
                 if (store.downloadFolderName != null) DOWNLOAD_FOLDER_DEFAULT + 1 else DOWNLOAD_FOLDER_DEFAULT,
-                segmented = false)))
+                segmented = false)
         }
+        sections += Section(string(R.string.settings_group_downloads), downloads)
         if (store.supportsDns) sections += Section(string(R.string.settings_group_dns), dnsRows())
         if (store.supportsProxy) sections += Section(string(R.string.settings_group_proxy), proxyRows())
         return sections

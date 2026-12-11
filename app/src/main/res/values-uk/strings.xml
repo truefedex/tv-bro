@@ -302,6 +302,10 @@
 
   <!-- downloads and videos -->
   <string name="downloading_named_file">Завантаження %s</string>
+  <string name="download_confirm_title">Завантажити цей файл?</string>
+  <string name="download_confirm_app_warning">Це застосунок для Android. Встановлюйте застосунки лише з сайтів, яким довіряєте.</string>
+  <string name="download_confirm_dont_ask">Більше не питати</string>
+  <string name="download_confirm_dont_ask_hint">Запитання можна знову ввімкнути в Налаштування › Додатково</string>
   <string name="downloaded_of">%1$s з %2$s</string>
   <string name="today">Сьогодні</string>
   <string name="yesterday">Учора</string>
@@ -650,6 +654,8 @@
   <string name="settings_group_downloads">Завантаження</string>
   <string name="settings_download_folder">Папка завантажень</string>
   <string name="settings_download_folder_summary">Куди зберігаються нові завантаження</string>
+  <string name="settings_ask_before_download">Питати перед завантаженням</string>
+  <string name="settings_ask_before_download_summary">Файли, завантаження яких починає сайт, чекають на ваше підтвердження. Завантаження, обрані вами, починаються одразу</string>
   <string name="settings_download_folder_default">Завантаження (типово)</string>
   <string name="settings_download_folder_choose">Вибрати папку…</string>
   <string name="settings_download_folder_failed">Не вдається зберігати завантаження в цю папку</string>

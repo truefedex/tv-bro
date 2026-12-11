@@ -278,6 +278,10 @@
 
     <!-- downloads and videos -->
     <string name="downloading_named_file">正在下載 %s</string>
+    <string name="download_confirm_title">要下載這個檔案嗎？</string>
+    <string name="download_confirm_app_warning">這是 Android 應用程式。請只安裝來自您信任網站的應用程式。</string>
+    <string name="download_confirm_dont_ask">不要再詢問</string>
+    <string name="download_confirm_dont_ask_hint">可在 設定 › 進階 中重新開啟此詢問</string>
     <string name="downloaded_of">%1$s / %2$s</string>
     <string name="today">今天</string>
     <string name="yesterday">昨天</string>
@@ -608,6 +612,8 @@
     <string name="settings_group_downloads">下載</string>
     <string name="settings_download_folder">下載資料夾</string>
     <string name="settings_download_folder_summary">新下載內容的儲存位置</string>
+    <string name="settings_ask_before_download">下載前詢問</string>
+    <string name="settings_ask_before_download_summary">網站自行開始下載的檔案會等待您確認。您自己選擇的下載會立即開始</string>
     <string name="settings_download_folder_default">下載（預設）</string>
     <string name="settings_download_folder_choose">選擇資料夾…</string>
     <string name="settings_download_folder_failed">無法將下載內容儲存至此資料夾</string>

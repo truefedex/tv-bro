@@ -302,6 +302,10 @@
 
   <!-- downloads and videos -->
   <string name="downloading_named_file">מוריד את %s</string>
+  <string name="download_confirm_title">להוריד את הקובץ הזה?</string>
+  <string name="download_confirm_app_warning">זו אפליקציית Android. יש להתקין אפליקציות רק מאתרים שסומכים עליהם.</string>
+  <string name="download_confirm_dont_ask">לא לשאול שוב</string>
+  <string name="download_confirm_dont_ask_hint">אפשר להפעיל את השאלה מחדש בהגדרות › מתקדם</string>
   <string name="downloaded_of">%1$s מתוך %2$s</string>
   <string name="today">היום</string>
   <string name="yesterday">אתמול</string>
@@ -650,6 +654,8 @@
   <string name="settings_group_downloads">הורדות</string>
   <string name="settings_download_folder">תיקיית ההורדות</string>
   <string name="settings_download_folder_summary">איפה נשמרות הורדות חדשות</string>
+  <string name="settings_ask_before_download">לשאול לפני הורדה</string>
+  <string name="settings_ask_before_download_summary">קבצים שאתר מתחיל להוריד ממתינים לאישור שלך. הורדות שבחרת בעצמך מתחילות מיד</string>
   <string name="settings_download_folder_default">הורדות (ברירת מחדל)</string>
   <string name="settings_download_folder_choose">בחר תיקייה…</string>
   <string name="settings_download_folder_failed">לא ניתן לשמור הורדות בתיקייה הזו</string>

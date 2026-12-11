@@ -294,6 +294,10 @@
 
   <!-- downloads and videos -->
   <string name="downloading_named_file">Download di %s</string>
+  <string name="download_confirm_title">Scaricare questo file?</string>
+  <string name="download_confirm_app_warning">Questa è un\'app Android. Installa app solo da siti di cui ti fidi.</string>
+  <string name="download_confirm_dont_ask">Non chiedere più</string>
+  <string name="download_confirm_dont_ask_hint">Puoi riattivare la domanda in Impostazioni › Avanzate</string>
   <string name="downloaded_of">%1$s di %2$s</string>
   <string name="today">Oggi</string>
   <string name="yesterday">Ieri</string>
@@ -636,6 +640,8 @@
   <string name="settings_group_downloads">Download</string>
   <string name="settings_download_folder">Cartella dei download</string>
   <string name="settings_download_folder_summary">Dove vengono salvati i nuovi download</string>
+  <string name="settings_ask_before_download">Chiedi prima di scaricare</string>
+  <string name="settings_ask_before_download_summary">I file che un sito inizia a scaricare attendono la tua conferma. I download che scegli tu iniziano subito</string>
   <string name="settings_download_folder_default">Download (predefinita)</string>
   <string name="settings_download_folder_choose">Scegli una cartella…</string>
   <string name="settings_download_folder_failed">Impossibile salvare i download in questa cartella</string>
