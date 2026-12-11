@@ -36,6 +36,8 @@ enum class Shortcut(
         R.string.page_down, "shortcut_page_down", KeyBinding(KeyEvent.KEYCODE_CHANNEL_DOWN)),
     //for remotes that give no long press of OK, which opens the cursor menu with the mode in it
     DIRECT_NAVIGATION(BrowserAction.DIRECT_NAVIGATION, R.string.toggle_direct_navigation, "shortcut_direct_navigation"),
+    //a key of its own for pages whose controls take only a pointer while the D-pad goes to the page
+    CLICK(BrowserAction.CLICK, R.string.click_at_cursor, "shortcut_click"),
     NEW_TAB(BrowserAction.NEW_TAB,
         R.string.new_tab, "shortcut_new_tab", KeyBinding(KeyEvent.KEYCODE_T, KeyEvent.META_CTRL_ON)),
     CLOSE_TAB(BrowserAction.CLOSE_TAB,

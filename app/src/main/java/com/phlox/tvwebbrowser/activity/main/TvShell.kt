@@ -915,8 +915,11 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     })
 
     /** Something covers the page (the hint waits): the bar, a panel, menu or screen, the player, fullscreen */
-    private fun isPageCovered(): Boolean = fullscreen || vb.rlActionBar.isVisible ||
-            !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
+    private fun isPageCovered(): Boolean = fullscreen ||
+            !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || isPageUnderOverlay()
+
+    /** The bar, a panel, menu or screen, the player covers the page (a page in fullscreen is not covered by them) */
+    private fun isPageUnderOverlay(): Boolean = vb.rlActionBar.isVisible ||
             listOf(vb.vFindBar, vb.vSitePanel, vb.vTabMenu, vb.vPopupMenu, vb.vBookmarksPanel, vb.vDownloadsPanel, vb.vVideosPanel,
                 vb.vDownloadsScreen, vb.vHistoryScreen, vb.vSendScreen, vb.vSettingsScreen, vb.vPlayerScreen, vb.vVideoChoice,
                 vb.vCursorMenu, vb.progressBarGeneric).any { it.isVisible }
@@ -1231,8 +1234,9 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
     }
 
     override fun toggleDirectNavigation() {
-        //not over the screens, the player or a fullscreen video
-        if (fullscreen || listOf(vb.vDownloadsScreen, vb.vHistoryScreen, vb.vSendScreen, vb.vSettingsScreen,
+        //not over the screens, the player or a video whose keys the video mode takes; a page in fullscreen that keeps
+        //its keys (a site without the controls of the app, a page of its own in fullscreen) switches as Back does
+        if (takesDpad() || listOf(vb.vDownloadsScreen, vb.vHistoryScreen, vb.vSendScreen, vb.vSettingsScreen,
                 vb.vPlayerScreen).any { it.isVisible }) return
         val cursor = controller.currentTab.value?.webEngine?.virtualCursor ?: return
         val direct = cursor.isVirtualCursorMode()
@@ -1241,6 +1245,15 @@ class TvShell(private val host: BrowserShell.Host) : BrowserShell, ActionBar.Cal
         cursor.setVirtualCursorMode(!direct)
         showMessage(R.drawable.ic_dpad_mode,
             activity.getString(if (direct) R.string.direct_navigation_on else R.string.direct_navigation_off))
+    }
+
+    override fun clickAtCursor() {
+        //only on the page the user sees: also in fullscreen and over its video (the key is pressed for it), not under
+        //the bar, a panel, a screen or the player
+        if (isPageUnderOverlay()) return
+        val cursor = currentEngine?.virtualCursor ?: return
+        //the video mode keeps the cursor hidden while it has the keys
+        cursor.clickAtCursor(showCursor = cursor.isVirtualCursorMode() && !takesDpad())
     }
 
     //after the listeners: properties are initialized in their order

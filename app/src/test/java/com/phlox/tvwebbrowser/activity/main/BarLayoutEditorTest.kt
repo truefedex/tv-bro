@@ -47,7 +47,8 @@ class BarLayoutEditorTest {
         //not shown: what can be placed and is nowhere, in the order of the actions
         val hidden = items(Section.HIDDEN)
         assertTrue(PAGE_UP in hidden && CLOSE_TAB in hidden && PLAY_PAUSE in hidden)
-        assertFalse(STOP_LOADING in hidden || SITE_SETTINGS in hidden || VOICE_SEARCH in hidden || CLOSE_APP in hidden)
+        assertFalse(STOP_LOADING in hidden || SITE_SETTINGS in hidden || VOICE_SEARCH in hidden || CLOSE_APP in hidden ||
+            CLICK in hidden)
         assertEquals(hidden.sortedBy { it.ordinal }, hidden)
         assertEquals(rows.size, rows.map { it.id }.toSet().size)
     }

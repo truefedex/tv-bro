@@ -17,7 +17,7 @@ class BrowserActionTest {
     @Test
     fun idsAreStable() {
         assertEquals(listOf("back", "forward", "home", "reload", "stop", "voice_search", "find_in_page", "page_up",
-            "page_down", "direct_navigation", "new_tab", "close_tab", "next_tab", "previous_tab", "play_pause",
+            "page_down", "direct_navigation", "click", "new_tab", "close_tab", "next_tab", "previous_tab", "play_pause",
             "media_stop", "media_rewind", "media_fast_forward", "clear_browsing_data", "close_app", "site_settings",
             "page_videos", "bookmarks", "downloads", "incognito", "bookmark_page", "history", "send_to_tv",
             "settings", "switch_profile"), BrowserAction.entries.map { it.id })
@@ -30,7 +30,7 @@ class BrowserActionTest {
     fun shortcutsKeepTheirKeysAndOrder() {
         assertEquals(listOf("shortcut_nav_back", "shortcut_nav_forward", "shortcut_nav_home", "shortcut_refresh_page",
             "shortcut_voice_search", "shortcut_find_in_page", "shortcut_page_up", "shortcut_page_down",
-            "shortcut_direct_navigation", "shortcut_new_tab", "shortcut_close_tab", "shortcut_next_tab",
+            "shortcut_direct_navigation", "shortcut_click", "shortcut_new_tab", "shortcut_close_tab", "shortcut_next_tab",
             "shortcut_previous_tab", "shortcut_play_pause", "shortcut_media_stop", "shortcut_media_rewind",
             "shortcut_media_fast_forward", "shortcut_clear_browsing_data", "shortcut_bookmark_page", "shortcut_bookmarks",
             "shortcut_history", "shortcut_downloads", "shortcut_incognito", "shortcut_settings", "shortcut_close_app"),

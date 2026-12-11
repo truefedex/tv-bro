@@ -23,6 +23,8 @@ enum class BrowserAction(val id: String, @StringRes val titleResId: Int, @Drawab
     PAGE_UP("page_up", R.string.page_up),
     PAGE_DOWN("page_down", R.string.page_down),
     DIRECT_NAVIGATION("direct_navigation", R.string.direct_navigation_mode_title, R.drawable.ic_dpad_mode),
+    /** Clicks the page where the virtual cursor stands, also in the direct navigation mode; keys only (not in the bar) */
+    CLICK("click", R.string.click_at_cursor),
     NEW_TAB("new_tab", R.string.new_tab, R.drawable.ic_new_tab),
     CLOSE_TAB("close_tab", R.string.close_tab, R.drawable.ic_close),
     NEXT_TAB("next_tab", R.string.next_tab),

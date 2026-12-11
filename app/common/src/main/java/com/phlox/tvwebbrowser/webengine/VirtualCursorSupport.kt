@@ -24,6 +24,13 @@ interface VirtualCursorSupport {
     fun setCursorHidden(hidden: Boolean) {
         getCursorDrawerDelegate()?.hidden = hidden
     }
+    /**
+     * Clicks where the cursor stands, also in the direct navigation mode, see [CursorDrawerDelegate.click]
+     * ([showCursor]: false where the UI keeps the cursor hidden);
+     * @return false if it did not
+     */
+    fun clickAtCursor(showCursor: Boolean = isVirtualCursorMode()): Boolean =
+        getCursorDrawerDelegate()?.click(showCursor) ?: false
     /** Shows the cursor at [x], [y] (pixels of the engine view) */
     fun moveCursorTo(x: Float, y: Float) {
         getCursorDrawerDelegate()?.moveTo(x, y)

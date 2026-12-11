@@ -8,6 +8,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -453,6 +454,60 @@ class CursorPointerEmulationTest {
         val stopX = delegate.cursorPosition.x
         runFrames(10)
         assertEquals(stopX, delegate.cursorPosition.x, 0f)
+    }
+
+    /**
+     * The Click action clicks where the cursor stands also while it is not drawn (it disappeared, or the direct
+     * navigation mode), where the click key would only show it
+     */
+    @Test
+    fun theClickActionClicksAHiddenCursorAsAFinger() {
+        val delegate = attachedDelegate()
+        delegate.moveTo(100f, 200f)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        target.sent.clear()
+
+        assertTrue(delegate.click(showCursor = false))
+        assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP), target.actions())
+        assertTrue(target.sent.all { it.toolType == MotionEvent.TOOL_TYPE_FINGER })
+    }
+
+    /** Without the cursor shown a mouse leaves the page after the click: a hover would keep the controls of players */
+    @Test
+    fun theClickActionOfAHiddenMouseHoversClicksAndLeaves() {
+        val delegate = attachedDelegate(PointerMode.MOUSE)
+        delegate.moveTo(100f, 200f)
+        target.sent.clear()
+
+        assertTrue(delegate.click(showCursor = false))
+        assertEquals(
+            listOf(
+                MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_DOWN, MotionEvent.ACTION_BUTTON_PRESS,
+                MotionEvent.ACTION_BUTTON_RELEASE, MotionEvent.ACTION_UP, MotionEvent.ACTION_HOVER_EXIT,
+            ),
+            target.actions()
+        )
+        target.sent.clear()
+
+        // in the cursor mode it stays where it is, shown
+        assertTrue(delegate.click(showCursor = true))
+        assertEquals(MotionEvent.ACTION_UP, target.actions().last())
+        assertTrue(delegate.drawsCursor)
+    }
+
+    @Test
+    fun theClickActionWaitsForAPressAndTheGrabMode() {
+        val delegate = attachedDelegate()
+        delegate.moveTo(100f, 200f)
+        delegate.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER))
+        target.sent.clear()
+        assertFalse(delegate.click(showCursor = true))
+        delegate.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_CENTER))
+
+        delegate.goToGrabMode()
+        target.sent.clear()
+        assertFalse(delegate.click(showCursor = true))
+        assertEquals(emptyList<Int>(), target.actions())
     }
 
     /** Runs the tasks of the main looper until the cursor moves; gives the step */

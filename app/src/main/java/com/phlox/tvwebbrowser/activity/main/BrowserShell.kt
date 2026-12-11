@@ -139,6 +139,13 @@ interface BrowserShell {
     fun toggleDirectNavigation() {}
 
     /**
+     * Clicks the page where the virtual cursor stands, also in the direct navigation mode (the Click hotkey: controls
+     * that take only a pointer, such as a player in a frame of another site); a shell without the virtual cursor does
+     * nothing
+     */
+    fun clickAtCursor() {}
+
+    /**
      * Runs the [action] if the shell does it itself: its panels and screens, or a way of its own from the [origin]
      * (the activity runs the rest, see [BrowserCommands.perform])
      * @return false to leave the action to the activity

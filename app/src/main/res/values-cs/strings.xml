@@ -628,6 +628,7 @@
     <string name="toggle_direct_navigation">Zapnout/vypnout přímou navigaci</string>
     <string name="direct_navigation_on">Přímá navigace zapnuta</string>
     <string name="direct_navigation_off">Přímá navigace vypnuta</string>
+    <string name="click_at_cursor">Kliknout na místě kurzoru</string>
     <string name="settings_keys_default">Výchozí</string>
     <string name="settings_keys_max_d">Akce může mít nejvýše %d klávesy: nová nahradí nejstarší</string>
     <string name="settings_key_taken_s_s">%1$s je nastavena pro „%2$s“. Stiskněte ji znovu a nastaví se zde</string>

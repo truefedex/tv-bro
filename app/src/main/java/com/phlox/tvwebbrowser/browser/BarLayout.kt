@@ -87,10 +87,10 @@ data class BarLayout(
 
         /**
          * Whether the [action] can be placed at all: Stop is Refresh while a page loads; the site button and the
-         * mic are parts of the address
+         * mic are parts of the address; Click acts on the page the bar covers (a key only)
          */
         fun canBePlaced(action: BrowserAction): Boolean =
-            action != STOP_LOADING && action != SITE_SETTINGS && action != VOICE_SEARCH
+            action != STOP_LOADING && action != SITE_SETTINGS && action != VOICE_SEARCH && action != CLICK
 
         /** A button needs an icon; actions without one are rows of ⋮ (or keys) only */
         fun canBeButton(action: BrowserAction): Boolean = action.icon != 0 && canBePlaced(action)

@@ -306,6 +306,26 @@ class CursorDrawerDelegate(val context: Context, val surface: View, private val 
         return false
     }
 
+    /**
+     * Clicks where the cursor stands, as a short press of the click key does, but at once and also while the cursor
+     * is not drawn: in the direct navigation mode it keeps its place, so a page whose controls take only a pointer
+     * (a player in a frame of another site, which keys of the page do not reach) is clicked without leaving the mode.
+     * [showCursor] (the cursor mode) shows the cursor where it clicked; without it a mouse leaves the page after the
+     * click, so the controls a hover keeps shown (those of players) hide as they do for a mouse that went away.
+     * @return false while the cursor is pressed or in the grab mode (the click key ends that)
+     */
+    fun click(showCursor: Boolean): Boolean {
+        if (dpadCenterPressed || grabMode) return false
+        val x = cursorPosition.x
+        val y = cursorPosition.y
+        // a mouse hovers where it clicks, as a page expects of one
+        if (pointerMode == PointerMode.MOUSE) pointer.move(x, y, false)
+        pointer.press(x, y)
+        pointer.release(x, y)
+        if (showCursor) animateAppearing() else pointer.detach()
+        return true
+    }
+
     private fun bound(value: Float, max: Float): Float {
         return if (value > max) {
             max

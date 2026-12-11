@@ -128,7 +128,7 @@ class PhoneShell(private val host: BrowserShell.Host) : BrowserShell {
 
     /** The phone has no panel of the videos of the page, no virtual cursor and does not receive what is sent */
     override fun supportsAction(action: BrowserAction): Boolean = action != BrowserAction.PAGE_VIDEOS &&
-            action != BrowserAction.DIRECT_NAVIGATION && action != BrowserAction.SEND_TO_TV
+            action != BrowserAction.DIRECT_NAVIGATION && action != BrowserAction.CLICK && action != BrowserAction.SEND_TO_TV
 
     /** Its pages and sheets over the window; the activity runs the rest */
     override fun performAction(action: BrowserAction, origin: ActionOrigin): Boolean {
