@@ -29,8 +29,8 @@ class ProfileLockTest {
         assertFalse(lock.kidsActive)
         lock.enterKids()
         assertFalse(lock.kidsActive)
-        lock.onMainLeftScreen()
-        lock.onMainColdStart()
+        lock.onLeftScreen()
+        lock.onColdStart()
         assertFalse(lock.kidsActive)
     }
 
@@ -121,7 +121,7 @@ class ProfileLockTest {
     @Test
     fun leavingTheScreenLocksTheMainProfile() {
         lock.enable("2580")
-        lock.onMainLeftScreen()
+        lock.onLeftScreen()
         assertTrue(lock.kidsActive)
         lock.enterMain()
         assertFalse(lock.kidsActive)
@@ -131,15 +131,15 @@ class ProfileLockTest {
     fun aDelayKeepsTheMainProfileForAWhile() {
         lock.enable("2580")
         lock.lockDelay = LockDelay.MINUTES_5
-        lock.onMainLeftScreen()
+        lock.onLeftScreen()
         assertFalse(lock.kidsActive)
         clock += 4 * 60_000
-        lock.onMainBackOnScreen()
+        lock.onBackOnScreen()
         assertFalse(lock.kidsActive)
 
-        lock.onMainLeftScreen()
+        lock.onLeftScreen()
         clock += 5 * 60_000
-        lock.onMainBackOnScreen()
+        lock.onBackOnScreen()
         assertTrue(lock.kidsActive)
     }
 
@@ -147,9 +147,9 @@ class ProfileLockTest {
     fun aClockTurnedBackLocks() {
         lock.enable("2580")
         lock.lockDelay = LockDelay.MINUTES_30
-        lock.onMainLeftScreen()
+        lock.onLeftScreen()
         clock -= 60_000
-        lock.onMainBackOnScreen()
+        lock.onBackOnScreen()
         assertTrue(lock.kidsActive)
     }
 
@@ -157,10 +157,10 @@ class ProfileLockTest {
     fun onlyTheUserLocksWhenAskedSo() {
         lock.enable("2580")
         lock.lockDelay = LockDelay.MANUAL
-        lock.onMainLeftScreen()
+        lock.onLeftScreen()
         clock += 24 * 3_600_000L
-        lock.onMainBackOnScreen()
-        lock.onMainColdStart()
+        lock.onBackOnScreen()
+        lock.onColdStart()
         assertFalse(lock.kidsActive)
         lock.enterKids()
         assertTrue(lock.kidsActive)
@@ -170,7 +170,7 @@ class ProfileLockTest {
     @Test
     fun aNewProcessLocksTheMainProfile() {
         lock.enable("2580")
-        lock.onMainColdStart()
+        lock.onColdStart()
         assertTrue(lock.kidsActive)
     }
 
@@ -179,15 +179,108 @@ class ProfileLockTest {
     fun aNewProcessKeepsTheDelay() {
         lock.enable("2580")
         lock.lockDelay = LockDelay.MINUTES_30
-        lock.onMainLeftScreen()
+        lock.onLeftScreen()
         clock += 10 * 60_000
-        ProfileLock(store) { clock }.onMainColdStart()
+        ProfileLock(store) { clock }.onColdStart()
         assertFalse(lock.kidsActive)
 
-        lock.onMainLeftScreen()
+        lock.onLeftScreen()
         clock += 31 * 60_000
-        ProfileLock(store) { clock }.onMainColdStart()
+        ProfileLock(store) { clock }.onColdStart()
         assertTrue(lock.kidsActive)
+    }
+
+    // who is watching
+
+    @Test
+    fun aLockAsksWhoIsWatchingOnce() {
+        lock.enable("2580")
+        assertFalse(lock.takeWhoIsWatching())
+        lock.onLeftScreen()
+        assertTrue(lock.takeWhoIsWatching())
+        assertFalse(lock.takeWhoIsWatching())
+    }
+
+    /** Every return of the browser after the delay, not only a start of the process */
+    @Test
+    fun whoIsWatchingIsAskedAfterTheDelayOnly() {
+        lock.enable("2580")
+        lock.lockDelay = LockDelay.MINUTES_5
+        lock.onLeftScreen()
+        clock += 4 * 60_000
+        lock.onBackOnScreen()
+        assertFalse(lock.takeWhoIsWatching())
+
+        lock.onLeftScreen()
+        clock += 5 * 60_000
+        lock.onBackOnScreen()
+        assertTrue(lock.takeWhoIsWatching())
+    }
+
+    /** Whoever comes back after the delay may be someone else than the child who left */
+    @Test
+    fun theDelayCountsInTheKidsProfileToo() {
+        lock.enable("2580")
+        lock.lockDelay = LockDelay.MINUTES_30
+        lock.enterKids()
+        lock.onLeftScreen()
+        clock += 10 * 60_000
+        lock.onBackOnScreen()
+        assertFalse(lock.takeWhoIsWatching())
+
+        lock.onLeftScreen()
+        clock += 30 * 60_000
+        lock.onBackOnScreen()
+        assertTrue(lock.kidsActive)
+        assertTrue(lock.takeWhoIsWatching())
+    }
+
+    @Test
+    fun aNewProcessAsksWhoIsWatching() {
+        lock.enable("2580")
+        lock.onColdStart()
+        assertTrue(lock.takeWhoIsWatching())
+        lock.enterKids()
+        ProfileLock(store) { clock }.onColdStart()
+        assertTrue(lock.takeWhoIsWatching())
+    }
+
+    /** Only from the menu: the main profile may be open behind the question, so nothing is asked */
+    @Test
+    fun nothingIsAskedWhileOnlyTheUserLocks() {
+        lock.enable("2580")
+        lock.lockDelay = LockDelay.MANUAL
+        lock.onLeftScreen()
+        clock += 24 * 3_600_000L
+        lock.onBackOnScreen()
+        lock.onColdStart()
+        assertFalse(lock.takeWhoIsWatching())
+        lock.enterKids()
+        lock.onColdStart()
+        assertFalse(lock.takeWhoIsWatching())
+    }
+
+    @Test
+    fun choosingAProfileOrTurningTheQuestionOffAsksNothing() {
+        lock.enable("2580")
+        lock.onLeftScreen()
+        lock.enterMain()
+        assertFalse(lock.takeWhoIsWatching())
+
+        lock.onLeftScreen()
+        lock.enterKids()
+        assertFalse(lock.takeWhoIsWatching())
+
+        lock.askWhoIsWatching = false
+        lock.onLeftScreen()
+        assertFalse(lock.takeWhoIsWatching())
+        //and the flag went with it
+        lock.askWhoIsWatching = true
+        assertFalse(lock.takeWhoIsWatching())
+
+        lock.onLeftScreen()
+        lock.disable()
+        assertFalse(lock.takeWhoIsWatching())
     }
 
     @Test

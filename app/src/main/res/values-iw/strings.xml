@@ -737,7 +737,7 @@
     <string name="settings_kids_downloads">הורדות</string>
     <string name="settings_kids_downloads_summary">קבצים מאתרים והאפליקציות שמותקנות מהם. פרופיל הילדים רואה רק את ההורדות שלו, והפרופיל הראשי רואה גם אותן</string>
     <string name="settings_kids_ask_who">לשאול מי צופה</string>
-    <string name="settings_kids_ask_who_summary">בהפעלת האפליקציה, לבחור פרופיל. הפרופיל הראשי מבקש קוד PIN כל עוד הוא נעול.</string>
+    <string name="settings_kids_ask_who_summary">כש-TV Bro נפתח אחרי שהפרופיל הראשי ננעל, לבחור פרופיל. הפרופיל הראשי מבקש קוד PIN.</string>
     <string name="settings_kids_name">שם הפרופיל</string>
     <string name="settings_kids_name_summary">מה שהילד רואה במקום „פרופיל ילדים”, למשל השם שלו</string>
     <string name="download_of_kids">פרופיל ילדים</string>

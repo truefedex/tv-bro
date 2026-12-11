@@ -737,7 +737,7 @@
     <string name="settings_kids_downloads">Pobrane</string>
     <string name="settings_kids_downloads_summary">Pliki ze stron i aplikacje, które się z nich instaluje. Profil dziecka widzi tylko swoje pobrane pliki, profil główny widzi je również</string>
     <string name="settings_kids_ask_who">Pytaj, kto ogląda</string>
-    <string name="settings_kids_ask_who_summary">Przy uruchomieniu aplikacji wybierz profil. Główny prosi o PIN, dopóki jest zablokowany.</string>
+    <string name="settings_kids_ask_who_summary">Gdy TV Bro otwiera się po zablokowaniu profilu głównego, wybierz profil. Główny prosi o PIN.</string>
     <string name="settings_kids_name">Nazwa profilu</string>
     <string name="settings_kids_name_summary">Co dziecko widzi zamiast „Profil dziecka”, na przykład swoje imię</string>
     <string name="download_of_kids">Profil dziecka</string>

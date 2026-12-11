@@ -692,7 +692,7 @@
     <string name="settings_kids_downloads">下载</string>
     <string name="settings_kids_downloads_summary">网站上的文件以及由此安装的应用。儿童资料只能看到自己的下载，主资料也能看到它们</string>
     <string name="settings_kids_ask_who">询问谁在观看</string>
-    <string name="settings_kids_ask_who_summary">应用启动时选择资料。主资料被锁定时需要输入 PIN。</string>
+    <string name="settings_kids_ask_who_summary">主资料锁定后打开 TV Bro 时选择资料。主资料需要输入 PIN。</string>
     <string name="settings_kids_name">资料名称</string>
     <string name="settings_kids_name_summary">孩子看到的名称，代替“儿童资料”，例如孩子的名字</string>
     <string name="download_of_kids">儿童资料</string>

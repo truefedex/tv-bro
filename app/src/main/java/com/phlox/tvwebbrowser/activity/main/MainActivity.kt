@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
          */
         private const val KEY_SESSION_TIME = "session_time"
         private const val SESSION_TIME_VALID_MS = 60_000L
-        /** The start of this process was looked at ([ProfileLock.onMainColdStart]) */
+        /** The start of this process was looked at ([ProfileLock.onColdStart]) */
         private var coldStartHandled = false
         /** The space the models of the browser activity were made for */
         private var modelsSpace: BrowserSpace? = null
@@ -193,14 +193,10 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
 
         //the kids profile is of the TV interface only
         uiMode = UiModeSelector.select(this, config.interfaceMode)
-        var askWhoIsWatching = false
         if (!coldStartHandled) {
             coldStartHandled = true
-            //the device was switched off while the main profile was shown, or the system ended the process
-            if (!isSameSession(intent)) {
-                profileLock.onMainColdStart()
-                askWhoIsWatching = kidsProfileEnabled && profileLock.askWhoIsWatching
-            }
+            //the device was switched off, or the system ended the process (asking who is watching is in onResume)
+            if (!isSameSession(intent)) profileLock.onColdStart()
         }
         val wanted = wantedSpace()
         //an incognito session that the kids profile ended, or one the engine can not keep apart any more
@@ -276,16 +272,26 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
         screenBackDispatcher.addCallback(this, voiceSearchHelper.backCallback)
 
         loadState()
-        if (askWhoIsWatching) askWhoIsWatching()
     }
 
+    /** The choice of the profile shown ([askWhoIsWatching]) */
+    private var whoIsWatchingDialog: AlertDialog? = null
+
     /**
-     * The app starts with the choice of the profile: the one shown stays (the main one asks for the PIN while it is
-     * locked, [switchProfile]); the tabs of the profile shown load meanwhile. A link that came with the start opens
-     * in the profile shown before the choice.
+     * The browser comes to the screen after the lock delay locked the main profile (also when the process starts,
+     * [ProfileLock.onColdStart]; never while only the user locks it): the choice of the profile, if
+     * [ProfileLock.askWhoIsWatching]. The one shown stays (the main one asks for the PIN, [switchProfile]); the tabs
+     * of the profile shown load meanwhile. A link that came with the start opens in the profile shown before the
+     * choice. Called in [onResume] of the activity that shows the space the browser is to be in, as the lock makes
+     * another activity take the screen.
      */
     private fun askWhoIsWatching() {
-        ProfileChooserDialog.show(this, profileLock.kidsTitle(this)) { main ->
+        //taken in any case, so a flag of a shell without the kids profile does not wait for another one
+        if (!profileLock.takeWhoIsWatching() || !kidsProfileEnabled) return
+        //it was left open and the browser came back later
+        if (whoIsWatchingDialog?.isShowing == true) return
+        whoIsWatchingDialog = ProfileChooserDialog.show(this, profileLock.kidsTitle(this)) { main ->
+            whoIsWatchingDialog = null
             if (isFinishing || switchingSpace) return@show
             if (main != (space != BrowserSpace.KIDS)) switchProfile()
         }
@@ -712,8 +718,9 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        //the main profile was away from the screen for too long: it is locked, and the link opens in the kids profile
-        if (space != BrowserSpace.KIDS) profileLock.onMainBackOnScreen()
+        //the browser was away from the screen for too long: the main profile is locked, and the link opens in the
+        //kids profile
+        profileLock.onBackOnScreen()
         if (routeToWantedSpace(intent)) return
         if (intent.getBooleanExtra(KEY_SHOW_DOWNLOADS, false) && policy.downloads) {
             shell.showAllDownloads(intent.getLongExtra(KEY_DOWNLOAD_ID, 0L).takeIf { it > 0L })
@@ -927,19 +934,18 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
 
     override fun onStart() {
         super.onStart()
-        //the main profile was away from the screen for too long: it is locked
+        //the browser was away from the screen for too long: the main profile is locked
         //(another space takes the screen in onResume, after a link that came is given to onNewIntent)
-        if (space != BrowserSpace.KIDS) profileLock.onMainBackOnScreen()
+        profileLock.onBackOnScreen()
         downloadLauncher.onActivityStarted()
     }
 
     override fun onStop() {
         super.onStop()
         downloadLauncher.onActivityStopped()
-        //the browser left the screen (not for a picker it waits for, not to come back in another space)
-        if (space != BrowserSpace.KIDS && !switchingSpace && !isChangingConfigurations &&
-            !ActivityResults.awaited && !TVBro.restartsMainActivity) {
-            profileLock.onMainLeftScreen()
+        //the browser left the screen, in any space (not for a picker it waits for, not to come back in another space)
+        if (!switchingSpace && !isChangingConfigurations && !ActivityResults.awaited && !TVBro.restartsMainActivity) {
+            profileLock.onLeftScreen()
         }
         if (!policy.homeChannels) return
         //the home screen shows now: its channels get what changed (the tabs once their files are written)
@@ -958,6 +964,7 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
         //the main profile was locked while away (onStart); a link that came meanwhile went with onNewIntent
         if (routeToWantedSpace()) return
         controller.onActivityResume()
+        askWhoIsWatching()
     }
 
     override fun onPause() {

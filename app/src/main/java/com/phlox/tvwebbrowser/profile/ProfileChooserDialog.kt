@@ -9,7 +9,8 @@ import androidx.core.content.ContextCompat
 import com.phlox.tvwebbrowser.R
 
 /**
- * Who is watching: the browser starts with the choice of the profile ([ProfileLock.askWhoIsWatching]), the kids
+ * Who is watching: the browser that comes to the screen after the lock delay starts with the choice of the profile
+ * ([ProfileLock.askWhoIsWatching]), the kids
  * one ([ProfileLock.kidsName]) or the main one. [onChosen] gets true for the main profile (which still asks for the
  * PIN while it is locked), false for the kids one. Back, or a dialog closed otherwise, is the kids profile: a child
  * gets nothing by skipping the choice. A dialog with a window of its own, so its keys do not reach the shortcuts.
@@ -20,9 +21,8 @@ class ProfileChooserDialog private constructor(
     private val onChosen: (main: Boolean) -> Unit
 ) {
     companion object {
-        fun show(activity: AppCompatActivity, kidsName: String, onChosen: (main: Boolean) -> Unit) {
-            ProfileChooserDialog(activity, kidsName, onChosen).dialog.show()
-        }
+        fun show(activity: AppCompatActivity, kidsName: String, onChosen: (main: Boolean) -> Unit): AlertDialog =
+            ProfileChooserDialog(activity, kidsName, onChosen).dialog.also { it.show() }
     }
 
     private var main = false

@@ -59,8 +59,8 @@ class ProfileLock(private val store: ProfilePin.Store, private val now: () -> Lo
         set(value) = store.put(mapOf(KEY_KIDS_DOWNLOADS to if (value) null else "0"))
 
     /**
-     * When the app starts, the browser asks who is watching (the kids profile or the main one, which needs the PIN
-     * while it is locked); on by default
+     * The browser asks who is watching (the kids profile or the main one, which needs the PIN) when it comes back to
+     * the screen after the lock delay ([takeWhoIsWatching]); on by default
      */
     var askWhoIsWatching: Boolean
         get() = store.get(KEY_ASK_WHO_IS_WATCHING) != "0"
@@ -78,54 +78,75 @@ class ProfileLock(private val store: ProfilePin.Store, private val now: () -> Lo
     fun enable(newPin: String) {
         val wasEnabled = enabled
         pin.set(newPin)
-        if (!wasEnabled) store.put(mapOf(KEY_KIDS_ACTIVE to "0", KEY_MAIN_LEFT_AT to null))
+        if (!wasEnabled) store.put(mapOf(KEY_KIDS_ACTIVE to "0", KEY_LEFT_AT to null, KEY_ASK_PENDING to null))
     }
 
     /** Turns the kids profile off: nothing is locked any more (its data stay) */
     fun disable() {
         pin.remove()
-        store.put(mapOf(KEY_KIDS_ACTIVE to null, KEY_MAIN_LEFT_AT to null))
+        store.put(mapOf(KEY_KIDS_ACTIVE to null, KEY_LEFT_AT to null, KEY_ASK_PENDING to null))
     }
 
     /** The PIN was entered: the main profile is unlocked */
-    fun enterMain() = store.put(mapOf(KEY_KIDS_ACTIVE to "0", KEY_MAIN_LEFT_AT to null))
+    fun enterMain() = store.put(mapOf(KEY_KIDS_ACTIVE to "0", KEY_LEFT_AT to null, KEY_ASK_PENDING to null))
 
-    /** The user goes to the kids profile, or the main one is locked */
+    /** The user goes to the kids profile */
     fun enterKids() {
-        if (enabled) store.put(mapOf(KEY_KIDS_ACTIVE to "1", KEY_MAIN_LEFT_AT to null))
+        if (enabled) store.put(mapOf(KEY_KIDS_ACTIVE to "1", KEY_LEFT_AT to null, KEY_ASK_PENDING to null))
     }
 
-    /** The browser left the screen while it showed the main profile */
-    fun onMainLeftScreen() {
-        if (!enabled || kidsActive) return
+    /**
+     * The lock delay passed: the main profile is locked (the kids profile stays as it is) and whoever comes to the
+     * screen next is asked who is watching ([takeWhoIsWatching])
+     */
+    private fun lock() {
+        if (enabled) store.put(mapOf(KEY_KIDS_ACTIVE to "1", KEY_LEFT_AT to null, KEY_ASK_PENDING to "1"))
+    }
+
+    /**
+     * The browser left the screen, in either profile. The delay counts for the kids profile too: whoever comes back
+     * after it may be someone else, so the browser asks who is watching.
+     */
+    fun onLeftScreen() {
+        if (!enabled) return
         when (lockDelay) {
-            LockDelay.IMMEDIATELY -> enterKids()
+            LockDelay.IMMEDIATELY -> lock()
             LockDelay.MANUAL -> {}
-            else -> store.put(mapOf(KEY_MAIN_LEFT_AT to now().toString()))
+            else -> store.put(mapOf(KEY_LEFT_AT to now().toString()))
         }
     }
 
-    /** The browser is back on the screen with the main profile: locks it if it was away for too long */
-    fun onMainBackOnScreen() {
-        val leftAt = store.get(KEY_MAIN_LEFT_AT)?.toLongOrNull() ?: return
+    /** The browser is back on the screen: locks the main profile if it was away for too long */
+    fun onBackOnScreen() {
+        val leftAt = store.get(KEY_LEFT_AT)?.toLongOrNull() ?: return
         val delay = lockDelay
         val time = now()
         //a clock turned back locks too
         if (delay != LockDelay.MANUAL && (time < leftAt || time - leftAt >= delay.millis)) {
-            enterKids()
+            lock()
         } else {
-            store.put(mapOf(KEY_MAIN_LEFT_AT to null))
+            store.put(mapOf(KEY_LEFT_AT to null))
         }
     }
 
     /**
-     * The process of the app starts and nothing tells that the user was just there (the
-     * device was switched off, the process died): the main profile is locked, unless only the user locks it
+     * The process of the app starts and nothing tells that the user was just there (the device was switched off,
+     * the process died): the main profile is locked, unless only the user locks it
      */
-    fun onMainColdStart() {
-        if (!enabled || kidsActive || lockDelay == LockDelay.MANUAL) return
+    fun onColdStart() {
+        if (!enabled || lockDelay == LockDelay.MANUAL) return
         //the system killed the process after the browser left the screen: the delay counts from then
-        if (store.get(KEY_MAIN_LEFT_AT) != null) onMainBackOnScreen() else enterKids()
+        if (store.get(KEY_LEFT_AT) != null) onBackOnScreen() else lock()
+    }
+
+    /**
+     * Whether the browser that comes to the screen now is to ask who is watching: the main profile was locked by
+     * the delay ([lock]) since it was last asked and [askWhoIsWatching] is on. Asked once: it is cleared.
+     */
+    fun takeWhoIsWatching(): Boolean {
+        if (store.get(KEY_ASK_PENDING) == null) return false
+        store.put(mapOf(KEY_ASK_PENDING to null))
+        return enabled && askWhoIsWatching
     }
 
     companion object {
@@ -136,7 +157,10 @@ class ProfileLock(private val store: ProfilePin.Store, private val now: () -> Lo
         private const val KEY_KIDS_SITE_CATEGORIES = "kids_site_categories"
         private const val KEY_KIDS_SITE_LIST_URL = "kids_site_list_url"
         private const val KEY_KIDS_ALLOWED_ONLY = "kids_allowed_only"
-        private const val KEY_MAIN_LEFT_AT = "main_left_at"
+        /** When the browser left the screen (the main profile only in older versions, hence the name) */
+        private const val KEY_LEFT_AT = "main_left_at"
+        /** The main profile was locked by the delay and nobody was asked who is watching since */
+        private const val KEY_ASK_PENDING = "ask_who_pending"
         private const val KEY_ASK_WHO_IS_WATCHING = "ask_who_is_watching"
         private const val KEY_KIDS_NAME = "kids_name"
         const val MAX_NAME_LENGTH = 30

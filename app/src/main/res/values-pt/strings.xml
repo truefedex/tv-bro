@@ -723,7 +723,7 @@
     <string name="settings_kids_downloads">Downloads</string>
     <string name="settings_kids_downloads_summary">Arquivos de sites e os apps instalados a partir deles. O perfil infantil vê só os próprios downloads; o perfil principal também os vê</string>
     <string name="settings_kids_ask_who">Perguntar quem está assistindo</string>
-    <string name="settings_kids_ask_who_summary">Ao iniciar o app, escolher o perfil. O principal pede o PIN enquanto estiver bloqueado.</string>
+    <string name="settings_kids_ask_who_summary">Quando o TV Bro abre depois que o perfil principal foi bloqueado, escolher o perfil. O principal pede o PIN.</string>
     <string name="settings_kids_name">Nome do perfil</string>
     <string name="settings_kids_name_summary">O que a criança vê no lugar de “Perfil infantil”, por exemplo o nome dela</string>
     <string name="download_of_kids">Perfil infantil</string>

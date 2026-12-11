@@ -692,7 +692,7 @@
     <string name="settings_kids_downloads">Tải xuống</string>
     <string name="settings_kids_downloads_summary">Tệp từ các trang web và ứng dụng được cài từ chúng. Hồ sơ trẻ em chỉ thấy các tệp tải xuống của mình; hồ sơ chính cũng thấy chúng</string>
     <string name="settings_kids_ask_who">Hỏi ai đang xem</string>
-    <string name="settings_kids_ask_who_summary">Khi ứng dụng khởi động, chọn hồ sơ. Hồ sơ chính hỏi mã PIN khi đang bị khóa.</string>
+    <string name="settings_kids_ask_who_summary">Khi TV Bro mở sau khi hồ sơ chính bị khóa, chọn hồ sơ. Hồ sơ chính hỏi mã PIN.</string>
     <string name="settings_kids_name">Tên hồ sơ</string>
     <string name="settings_kids_name_summary">Điều trẻ thấy thay cho “Hồ sơ trẻ em”, ví dụ tên của trẻ</string>
     <string name="download_of_kids">Hồ sơ trẻ em</string>

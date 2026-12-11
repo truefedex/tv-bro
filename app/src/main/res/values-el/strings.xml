@@ -708,7 +708,7 @@
     <string name="settings_kids_downloads">Λήψεις</string>
     <string name="settings_kids_downloads_summary">Αρχεία από ιστότοπους και οι εφαρμογές που εγκαθίστανται από αυτά. Το παιδικό προφίλ βλέπει μόνο τις δικές του λήψεις, το κύριο τις βλέπει κι αυτές</string>
     <string name="settings_kids_ask_who">Ερώτηση για το ποιος βλέπει</string>
-    <string name="settings_kids_ask_who_summary">Όταν ξεκινά η εφαρμογή, επιλέξτε προφίλ. Το κύριο ζητά το PIN όσο είναι κλειδωμένο.</string>
+    <string name="settings_kids_ask_who_summary">Όταν το TV Bro ανοίγει αφού κλειδώθηκε το κύριο προφίλ, επιλέξτε προφίλ. Το κύριο ζητά το PIN.</string>
     <string name="settings_kids_name">Όνομα προφίλ</string>
     <string name="settings_kids_name_summary">Τι βλέπει το παιδί αντί για «Παιδικό προφίλ», για παράδειγμα το όνομά του</string>
     <string name="download_of_kids">Παιδικό προφίλ</string>

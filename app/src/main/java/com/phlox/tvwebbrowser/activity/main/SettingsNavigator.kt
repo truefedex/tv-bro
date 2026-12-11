@@ -76,7 +76,7 @@ class SettingsNavigator(
         var downloads: Boolean
         /** The name a parent gave the profile ([ProfileLock.kidsName]); "" for the default */
         var name: String
-        /** The app starts with the choice of the profile ([ProfileLock.askWhoIsWatching]) */
+        /** The browser asks who is watching when it comes back after the lock delay ([ProfileLock.askWhoIsWatching]) */
         var askWhoIsWatching: Boolean
         /** The categories of sites the profile does not open ([ProfileLock.kidsSiteCategories]) */
         var siteCategories: Set<SiteCategory>

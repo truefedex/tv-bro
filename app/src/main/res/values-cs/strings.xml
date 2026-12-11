@@ -738,7 +738,7 @@
     <string name="settings_kids_downloads">Stahování</string>
     <string name="settings_kids_downloads_summary">Soubory z webů a aplikace, které se z nich instalují. Dětský profil vidí jen svá stahování, hlavní profil je vidí také</string>
     <string name="settings_kids_ask_who">Ptát se, kdo se dívá</string>
-    <string name="settings_kids_ask_who_summary">Při spuštění aplikace vybrat profil. Hlavní profil si vyžádá PIN, pokud je zamčený.</string>
+    <string name="settings_kids_ask_who_summary">Když se TV Bro otevře po zamčení hlavního profilu, vybrat profil. Hlavní si vyžádá PIN.</string>
     <string name="settings_kids_name">Název profilu</string>
     <string name="settings_kids_name_summary">Co dítě vidí místo „Dětský profil“, například své jméno</string>
     <string name="download_of_kids">Dětský profil</string>

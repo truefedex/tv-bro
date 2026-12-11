@@ -737,7 +737,7 @@
     <string name="settings_kids_downloads">Загрузки</string>
     <string name="settings_kids_downloads_summary">Файлы с сайтов и приложения, которые из них устанавливаются. Детский профиль видит только свои загрузки, основной видит и их</string>
     <string name="settings_kids_ask_who">Спрашивать, кто смотрит</string>
-    <string name="settings_kids_ask_who_summary">При запуске приложения выбрать профиль. Основной профиль запросит PIN-код, если он заблокирован.</string>
+    <string name="settings_kids_ask_who_summary">Когда TV Bro открывается после блокировки основного профиля, выбрать профиль. Основной запросит PIN-код.</string>
     <string name="settings_kids_name">Имя профиля</string>
     <string name="settings_kids_name_summary">Что видит ребёнок вместо «Детский профиль», например его имя</string>
     <string name="download_of_kids">Детский профиль</string>
