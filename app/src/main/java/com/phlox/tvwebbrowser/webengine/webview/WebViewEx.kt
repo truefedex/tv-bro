@@ -222,6 +222,9 @@ open class WebViewEx(context: Context, val callback: Callback, val jsInterface: 
             javaScriptCanOpenWindowsAutomatically = false
             setSupportMultipleWindows(true)
             setNeedInitialFocus(false)
+            //as Chrome: images and media of http on https pages are upgraded to https (or shown), scripts and frames
+            //stay blocked; the default of apps that target Android 5+ (MIXED_CONTENT_NEVER_ALLOW) blocks them all
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
 
             domStorageEnabled = true
             if (config.webEngineDebug) {
