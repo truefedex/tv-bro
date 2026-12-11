@@ -903,6 +903,41 @@ class BrowserControllerEventsTest {
     }
 
     @Test
+    fun aWindowWhoseLinkWentToAnAppClosesAndShowsTheOpener() {
+        val a = open("https://a.com/")
+        val b = open("https://b.com/")
+        controller.changeTab(a)
+        a.callback.onCreateWindow(dialog = false, userGesture = true)
+        val windowTab = controller.tabsStates[1]
+        events.clear()
+        assertTrue(windowTab.callback.shouldOverrideUrlLoading(appLink))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(a, b), controller.tabsStates.toList())
+        assertSame(a, controller.currentTab.value)
+        assertEquals(listOf<BrowserUiEvent>(BrowserUiEvent.OpenInExternalApp(appLink)),
+            events.filterIsInstance<BrowserUiEvent.OpenInExternalApp>())
+        assertEquals(0, state.blockedPopups)
+    }
+
+    @Test
+    fun aWindowWithAPageKeepsItsTabWhenALinkGoesToAnApp() {
+        val a = open("https://a.com/")
+        controller.changeTab(a)
+        a.callback.onCreateWindow(dialog = false, userGesture = true)
+        val windowTab = controller.tabsStates[1]
+        windowTab.callback.onPageStarted("https://c.com/")
+        assertTrue(windowTab.callback.shouldOverrideUrlLoading(appLink))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(a, windowTab), controller.tabsStates.toList())
+        assertSame(windowTab, controller.currentTab.value)
+        //a tab the user opened is no window: a link to an app keeps it
+        controller.changeTab(a)
+        assertTrue(a.callback.shouldOverrideUrlLoading(appLink))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(2, controller.tabsStates.size)
+    }
+
+    @Test
     fun blockedPopupOfAClosedOpenerShowsTheNextTab() {
         val a = open("https://a.com/")
         val b = open("https://b.com/")

@@ -1099,6 +1099,7 @@ class BrowserController : ActiveModel() {
                 }
                 UrlRouter.UrlRoute.OPEN_INTENT_URI -> {
                     sendUiEvent(BrowserUiEvent.OpenInExternalApp(url))
+                    closeIfEmptyWindow()
                     return true
                 }
                 UrlRouter.UrlRoute.OPEN_IN_EXTERNAL_APP -> {}
@@ -1215,6 +1216,22 @@ class BrowserController : ActiveModel() {
             tab.blockedPopups++
             publishState()
             sendUiEvent(BrowserUiEvent.PopupBlocked(newTab))
+        }
+
+        /**
+         * A window whose first navigation went to an app (a link to an app with target="_blank") would stay an
+         * empty tab: it closes and the page that opened it is shown again, as in Chrome. Posted: the engine is
+         * still in the callback of its view.
+         */
+        private fun closeIfEmptyWindow() {
+            val opener = tab.openerTab ?: return
+            if (tab.pageUrl != null && tab.pageUrl != "about:blank") return
+            mainHandler.post {
+                if (tab !in tabsStates || (tab.pageUrl != null && tab.pageUrl != "about:blank")) return@post
+                Log.d(TAG, "closeIfEmptyWindow: its link went to an app")
+                if (currentTab.value == tab && opener in tabsStates) changeTab(opener)
+                closeTab(tab)
+            }
         }
 
         override fun onPopupPageBlocked() {
