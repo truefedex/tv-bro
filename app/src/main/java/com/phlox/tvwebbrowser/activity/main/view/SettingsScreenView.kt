@@ -138,19 +138,23 @@ class SettingsScreenView @JvmOverloads constructor(
     }
 
     /**
-     * Keys move the focus only inside the screen: right from a category into its card, left from the card
-     * back to the shown category; up and down do not leave the card for the categories (inside it they go
+     * Keys move the focus only inside the screen: toward the card (right, left in an RTL layout, where
+     * the categories are on the right) from a category into its card, the other way from the card back
+     * to the shown category; up and down do not leave the card for the categories (inside it they go
      * from row to row, [SettingsRowsView.dispatchKeyEvent])
      */
     override fun focusSearch(focused: View?, direction: Int): View? {
         if (!isOpen) return super.focusSearch(focused, direction)
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        val towardCard = if (rtl) FOCUS_LEFT else FOCUS_RIGHT
+        val towardRail = if (rtl) FOCUS_RIGHT else FOCUS_LEFT
         val next = FocusFinder.getInstance().findNextFocus(this, focused, direction)
-        if (focused != null && inRail(focused) && direction == FOCUS_RIGHT) {
+        if (focused != null && inRail(focused) && direction == towardCard) {
             return vb.vRows.firstFocusable() ?: vb.btnRestart.takeIf { vb.llRestart.isVisible } ?: focused
         }
         if (focused != null && inCard(focused) && (next == null || !inCard(next))) {
             return when (direction) {
-                FOCUS_LEFT -> categoryViews[navigator.page] ?: focused
+                towardRail -> categoryViews[navigator.page] ?: focused
                 else -> focused
             }
         }
