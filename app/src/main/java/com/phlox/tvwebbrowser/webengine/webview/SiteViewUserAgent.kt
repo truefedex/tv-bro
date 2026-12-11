@@ -1,5 +1,6 @@
 package com.phlox.tvwebbrowser.webengine.webview
 
+import android.util.Log
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.webkit.UserAgentMetadata
@@ -25,9 +26,7 @@ internal class SiteViewUserAgent(private val webView: WebView) {
     fun apply(view: SiteView, userAgent: String?) {
         val settings = webView.settings
         //the metadata of the system is kept before the User-Agent changes, which may change what WebView gives
-        val metadataSupported = WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)
-        val system = if (!metadataSupported) null else systemUserAgentMetadata
-            ?: WebSettingsCompat.getUserAgentMetadata(settings).also { systemUserAgentMetadata = it }
+        val system = systemUserAgentMetadata ?: systemMetadata(settings)?.also { systemUserAgentMetadata = it }
         //null gives the system User-Agent back
         settings.userAgentString = userAgent ?: when (view) {
             SiteView.DESKTOP -> DesktopUserAgent.from(systemUserAgent(webView))
@@ -72,6 +71,29 @@ internal class SiteViewUserAgent(private val webView: WebView) {
 
     companion object {
         private var systemUserAgent: String? = null
+        /** The client hints of the system can not be read in this WebView (see [systemMetadata]) */
+        private var metadataUnreadable = false
+
+        /**
+         * The client hints of the system, null where WebView does not give them. androidx.webkit copies the form
+         * factors WebView gives into the metadata without checking USER_AGENT_METADATA_FORM_FACTORS, which it
+         * decides by the version code of the WebView package (Chromium's from 124): WebViews of other vendors with
+         * codes of their own (Amazon WebView of Fire OS) give the form factors and `getUserAgentMetadata` throws
+         * UnsupportedOperationException (issue 308). The client hints then stay those of the system, as where
+         * WebView has no metadata.
+         */
+        private fun systemMetadata(settings: WebSettings): UserAgentMetadata? {
+            if (metadataUnreadable || !WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) return null
+            return try {
+                WebSettingsCompat.getUserAgentMetadata(settings)
+            } catch (e: UnsupportedOperationException) {
+                Log.w(TAG, "The client hints of WebView can not be read", e)
+                metadataUnreadable = true
+                null
+            }
+        }
+
+        private const val TAG = "SiteViewUserAgent"
 
         private fun systemUserAgent(webView: WebView): String =
             systemUserAgent ?: WebSettings.getDefaultUserAgent(webView.context).also { systemUserAgent = it }
