@@ -24,6 +24,9 @@ object UrlRouter {
         OPEN_IN_EXTERNAL_APP
     }
 
+    /** An "intent:" url, which opens an app ([UrlRoute.OPEN_INTENT_URI]) */
+    fun isIntentUri(url: String): Boolean = url.startsWith("intent:", ignoreCase = true)
+
     /**
      * @param needsLocalNetworkPermission called only for urls with a scheme, before the scheme checks;
      * should return true if the url points to the local network and the app has no permission to access it
@@ -52,7 +55,7 @@ object UrlRouter {
             return UrlRoute.LOAD
         }
 
-        if (uri.scheme.equals("intent", true)) {
+        if (isIntentUri(url)) {
             Log.d(TAG, "route: intent url: $url")
             return UrlRoute.OPEN_INTENT_URI
         }

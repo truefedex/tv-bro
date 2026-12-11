@@ -90,6 +90,8 @@
   <string name="share_url">URL را به اشتراک بگذارید</string>
   <string name="open_in_external_application">در برنامه خارجی باز کنید</string>
   <string name="external_app_open_error">نمی‌توان برنامه مناسب را پیدا کرد</string>
+  <string name="opened_in_app">در %1$s باز شد</string>
+  <string name="opened_in_other_app">در برنامه‌ای دیگر باز شد</string>
   <string-array name="popup_blocking_level">
     <item>مسدود نکن</item>
     <item>مسدود کردن کادرهای گفتگو</item>

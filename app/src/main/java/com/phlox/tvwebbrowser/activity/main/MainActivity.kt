@@ -862,7 +862,9 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
         when (event) {
             BrowserUiEvent.LocalNetworkPermissionNeeded -> requestLocalNetworkPermission()
             is BrowserUiEvent.OpenInExternalApp ->
-                if (!refusedByProfile(policy.externalApps)) TabUiHost.openInExternalApp(this, event.url)
+                if (!refusedByProfile(policy.externalApps)) {
+                    TabUiHost.openInExternalApp(this, event.url) { title -> controller.onLinkOpenedInApp(event.url, title) }
+                }
             is BrowserUiEvent.AskToOpenInExternalApp ->
                 if (!refusedByProfile(policy.externalApps)) askUserAndOpenInExternalApp(event.url, event.intent)
             BrowserUiEvent.NoAppToOpenUrl ->

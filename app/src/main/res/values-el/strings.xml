@@ -97,6 +97,8 @@
     <string name="share_url">Κοινοποίηση URL</string>
     <string name="open_in_external_application">Άνοιγμα σε εξωτερική εφαρμογή</string>
     <string name="external_app_open_error">Δεν βρέθηκε κατάλληλη εφαρμογή</string>
+    <string name="opened_in_app">Άνοιξε στο %1$s</string>
+    <string name="opened_in_other_app">Άνοιξε σε άλλη εφαρμογή</string>
     <string name="home_page">Αρχική σελίδα</string>
     <array name="home_page_modes">
         <item>Αρχική TV Bro</item>

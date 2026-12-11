@@ -97,6 +97,8 @@
     <string name="share_url">Sdílet URL</string>
     <string name="open_in_external_application">Otevřít v externí aplikaci</string>
     <string name="external_app_open_error">Nelze najít vhodnou aplikaci</string>
+    <string name="opened_in_app">Otevřeno v aplikaci %1$s</string>
+    <string name="opened_in_other_app">Otevřeno v jiné aplikaci</string>
     <string name="home_page">Domovská stránka</string>
     <array name="home_page_modes">
         <item>Domovská stránka TV Bro</item>

@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.phlox.tvwebbrowser.R
+import com.phlox.tvwebbrowser.browser.UrlRouter
 import com.phlox.tvwebbrowser.profile.ProfilePolicy
 import com.phlox.tvwebbrowser.model.HistoryItem
 import kotlinx.coroutines.CoroutineScope
@@ -76,10 +77,28 @@ class HistoryNavigator(
         fun withoutScheme(url: String) = url.substringAfter("://")
 
         /**
+         * What an "intent:" url (a link of a page opened in another app) opens, its data without the scheme and the
+         * extras ("192.168.0.1:8200/films/a.mkv" of "intent:http://192.168.0.1:8200/films/a.mkv#Intent;…;end")
+         */
+        fun intentTargetOf(url: String): String {
+            var data = url.substring("intent:".length)
+            val extras = data.lastIndexOf("#Intent;")
+            if (extras >= 0) data = data.substring(0, extras)
+            data = withoutScheme(data.removePrefix("//"))
+            return try {
+                Uri.decode(data)
+            } catch (e: Exception) {
+                data
+            }
+        }
+
+        /**
          * The address shown under the title: the host, or the whole url (without the scheme) when a word
-         * of the search is found only in the rest of it, so the match can be seen
+         * of the search is found only in the rest of it, so the match can be seen; what a link opened in another
+         * app opens
          */
         fun addressOf(item: HistoryItem, words: List<String>): String {
+            if (UrlRouter.isIntentUri(item.url)) return intentTargetOf(item.url)
             val host = hostOf(item.url)
             val hidden = words.any {
                 !item.title.contains(it, ignoreCase = true) && !host.contains(it, ignoreCase = true)
@@ -221,9 +240,14 @@ class HistoryNavigator(
         if (selection == null) startSelection(item) else toggle(item)
     }
 
-    /** The kids profile keeps its history: choosing visits is only for deleting them */
-    fun actionsOf(@Suppress("UNUSED_PARAMETER") item: HistoryItem): List<Action> =
-        if (canDelete) Action.entries else listOf(Action.OPEN_IN_NEW_TAB, Action.COPY_LINK)
+    /**
+     * The kids profile keeps its history: choosing visits is only for deleting them. A link opened in another app
+     * opens it again, in no tab.
+     */
+    fun actionsOf(item: HistoryItem): List<Action> {
+        val actions = if (canDelete) Action.entries else listOf(Action.OPEN_IN_NEW_TAB, Action.COPY_LINK)
+        return if (UrlRouter.isIntentUri(item.url)) actions - Action.OPEN_IN_NEW_TAB else actions
+    }
 
     /** Tells the user that the profile does not delete visits; @return true when it does not */
     private fun deletingRefused(): Boolean {

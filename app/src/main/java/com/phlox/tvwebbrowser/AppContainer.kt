@@ -2,6 +2,7 @@ package com.phlox.tvwebbrowser
 
 import android.content.Context
 import com.phlox.tvwebbrowser.adblock.psl.PublicSuffixList
+import com.phlox.tvwebbrowser.browser.AppVisitedLinks
 import com.phlox.tvwebbrowser.browser.TabFilesStore
 import com.phlox.tvwebbrowser.browser.adblock.AdBlockService
 import com.phlox.tvwebbrowser.browser.sitefilter.SiteFilterService
@@ -52,6 +53,11 @@ class AppContainer(context: Context) {
     /** The ad blocker of the browser (started by TVBro) */
     val adBlock by lazy {
         AdBlockService(File(appContext.filesDir, "adblock"), appScope, AppContext.provideConfig(), { publicSuffixList })
+    }
+
+    /** The visited links of pages, from the history of the profile shown (`WebEngineFactory.visitedLinks`) */
+    val visitedLinks by lazy {
+        AppVisitedLinks(appScope, { data.history }, { AppContext.provideConfig().incognitoMode })
     }
 
     /** The lists of sites of the site filter of the kids profile (started by TVBro) */

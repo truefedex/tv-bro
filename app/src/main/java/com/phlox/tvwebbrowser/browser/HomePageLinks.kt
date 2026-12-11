@@ -42,7 +42,7 @@ class HomePageLinks(
                     .map { HomePageLink.fromHistoryItem(it) }
             }
             Config.HomePageLinksMode.LATEST_HISTORY -> {
-                _links.value = history.last(8)
+                _links.value = history.lastPages(8)
                     .map { HomePageLink.fromHistoryItem(it) }
             }
             Config.HomePageLinksMode.BOOKMARKS -> {

@@ -90,6 +90,8 @@
   <string name="share_url">שתף כתובת אתר</string>
   <string name="open_in_external_application">פתח באפליקציה חיצונית</string>
   <string name="external_app_open_error">לא נמצאה אפליקציה מתאימה</string>
+  <string name="opened_in_app">נפתח ב-%1$s</string>
+  <string name="opened_in_other_app">נפתח באפליקציה אחרת</string>
   <string-array name="popup_blocking_level">
     <item>לא לחסום</item>
     <item>חסום חלונות דו-שיח</item>

@@ -90,6 +90,8 @@
   <string name="share_url">Condividi l\'URL</string>
   <string name="open_in_external_application">Apri in un\'app esterna</string>
   <string name="external_app_open_error">Impossibile trovare un\'app adatta</string>
+  <string name="opened_in_app">Aperto in %1$s</string>
+  <string name="opened_in_other_app">Aperto in un\'altra app</string>
   <string-array name="popup_blocking_level">
     <item>Non bloccare</item>
     <item>Blocca le finestre di dialogo</item>

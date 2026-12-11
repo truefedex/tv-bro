@@ -14,6 +14,8 @@ class HistoryRepository(private val dao: HistoryDao) : VisitedHistoryLogger.Stor
     AddressSuggestions.Store {
     companion object {
         private const val DAY = 24 * 60 * 60 * 1000L
+        /** Under the limit of the arguments of a query of old SQLite versions (999) */
+        private const val MAX_QUERY_ARGS = 500
     }
 
     /**
@@ -25,7 +27,21 @@ class HistoryRepository(private val dao: HistoryDao) : VisitedHistoryLogger.Stor
 
     suspend fun last(limit: Int): List<HistoryItem> = dao.last(limit)
 
+    /** The latest visits of web pages (not the links opened in other apps) */
+    suspend fun lastPages(limit: Int): List<HistoryItem> = dao.lastPages(limit)
+
+    /** The web pages visited most (not the links opened in other apps) */
     suspend fun mostVisited(): List<HistoryItem> = dao.frequentlyUsedUrls()
+
+    /** The urls of all the visits, each once (the visited links of pages) */
+    suspend fun allUrls(): List<String> = dao.allUrls()
+
+    /** Which of the [urls] were visited */
+    suspend fun visitedAmong(urls: Collection<String>): Set<String> {
+        val result = HashSet<String>()
+        for (chunk in urls.distinct().chunked(MAX_QUERY_ARGS)) result.addAll(dao.visitedAmong(chunk))
+        return result
+    }
 
     /**
      * The whole history, the latest items first: it is searched in memory (SQLite's LIKE folds the case

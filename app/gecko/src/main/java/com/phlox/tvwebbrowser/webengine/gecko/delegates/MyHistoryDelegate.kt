@@ -1,6 +1,7 @@
 package com.phlox.tvwebbrowser.webengine.gecko.delegates
 
 import android.util.Log
+import com.phlox.tvwebbrowser.webengine.WebEngineFactory
 import com.phlox.tvwebbrowser.webengine.gecko.GeckoWebEngine
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
@@ -21,12 +22,20 @@ class MyHistoryDelegate(private val webEngine: GeckoWebEngine) : GeckoSession.Hi
         return GeckoResult.fromValue(true)
     }
 
+    /**
+     * The links of the page Gecko asks about: those of the history of the profile shown (and the links opened in
+     * other apps, [WebEngineFactory.visitedLinks]) and those this tab visited (a visit is saved a few seconds after it).
+     * Gecko asks about a link once while the process lives (also on a reload), and learns of visits only from
+     * [onVisited]: a link opened in an app shows as visited after the app starts again.
+     */
     override fun getVisited(session: GeckoSession, urls: Array<out String>): GeckoResult<BooleanArray> {
-        val visited = BooleanArray(urls.size)
-        for (i in urls.indices) {
-            visited[i] = visitedURLs.contains(urls[i])
+        val links = WebEngineFactory.visitedLinks
+            ?: return GeckoResult.fromValue(BooleanArray(urls.size) { visitedURLs.contains(urls[it]) })
+        val result = GeckoResult<BooleanArray>()
+        links.visited(urls.toList()) { found ->
+            result.complete(BooleanArray(urls.size) { visitedURLs.contains(urls[it]) || found.contains(urls[it]) })
         }
-        return GeckoResult.fromValue(visited)
+        return result
     }
 
     override fun onHistoryStateChange(session: GeckoSession, historyList: GeckoSession.HistoryDelegate.HistoryList) {

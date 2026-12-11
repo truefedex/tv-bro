@@ -96,6 +96,8 @@
   <string name="share_url">分享网址</string>
   <string name="open_in_external_application">在外部应用程序中打开</string>
   <string name="external_app_open_error">找不到合适的应用</string>
+  <string name="opened_in_app">已在 %1$s 中打开</string>
+  <string name="opened_in_other_app">已在其他应用中打开</string>
   <string name="home_page">主页</string>
   <string-array name="home_page_modes">
     <item>TV Bro 主页</item>

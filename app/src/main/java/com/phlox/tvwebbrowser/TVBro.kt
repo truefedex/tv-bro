@@ -104,6 +104,7 @@ class TVBro : Application(), Application.ActivityLifecycleCallbacks {
 
         initWebEngineStuff()
         initPageZooms()
+        WebEngineFactory.visitedLinks = container.visitedLinks
 
         clearUpdateFilesAfterAppUpdate()
 

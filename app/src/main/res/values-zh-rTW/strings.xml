@@ -85,6 +85,8 @@
     <string name="share_url">分享網址</string>
     <string name="open_in_external_application">在外部應用程式開啟</string>
     <string name="external_app_open_error">找不到合適的應用程式</string>
+    <string name="opened_in_app">已在 %1$s 中開啟</string>
+    <string name="opened_in_other_app">已在其他應用程式中開啟</string>
     <string name="home_page">首頁</string>
 
     <string name="yes">是</string>

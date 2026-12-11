@@ -68,6 +68,22 @@ class VisitedHistoryLogger(
     }
 
     /**
+     * A link of a page ([url], an `intent:` one) was opened in another app: saved at once with the [title] that
+     * tells it, apart from the visits of pages (one waiting to be saved still is).
+     */
+    fun logOpenedInApp(url: String, title: String) {
+        Log.d(TAG, "logOpenedInApp: $url")
+        val item = HistoryItem()
+        item.url = url
+        item.title = title
+        item.time = clock()
+        scope.launch {
+            item.id = store.insert(item)
+            item.saved = true
+        }
+    }
+
+    /**
      * The history was cleared: a visit not saved yet is dropped, and the page shown is not saved again (its
      * title updates go to no row)
      */

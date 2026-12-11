@@ -86,6 +86,19 @@ class HomePageLinksTest {
     }
 
     @Test
+    fun linksOpenedInAppsAreNoTiles() = runBlocking {
+        visit("https://a.com/", 1)
+        visit("intent:http://192.168.0.1/a.mkv#Intent;end", 2)
+        visit("intent:http://192.168.0.1/a.mkv#Intent;end", 3)
+        config.homePageLinksMode = Config.HomePageLinksMode.LATEST_HISTORY
+        links.load()
+        assertEquals(listOf("https://a.com/"), links.links.value.map { it.url })
+        config.homePageLinksMode = Config.HomePageLinksMode.MOST_VISITED
+        links.load()
+        assertEquals(listOf("https://a.com/"), links.links.value.map { it.url })
+    }
+
+    @Test
     fun nothingIsLoadedForOtherHomePages() = runBlocking {
         config.homePageMode = Config.HomePageMode.SEARCH_ENGINE
         links.load()

@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -56,9 +57,19 @@ class TabUiHost(
             Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
         }
 
-        /** Opens an "intent:" url in the app it names */
-        fun openInExternalApp(activity: Activity, url: String) {
-            val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+        /**
+         * Opens an "intent:" url in the app it names
+         * @param onOpened called once the app is started, with the title of its visit in the history ("Opened in
+         * MX Player")
+         */
+        fun openInExternalApp(activity: Activity, url: String, onOpened: (title: String) -> Unit = {}) {
+            val intent = try {
+                Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+            } catch (e: Exception) {
+                Log.e(TAG, "openInExternalApp: ", e)
+                Toast.makeText(activity, R.string.external_app_open_error, Toast.LENGTH_SHORT).show()
+                return
+            }
             intent.addCategory(Intent.CATEGORY_BROWSABLE)
             val activityComponent = intent.resolveActivity(activity.packageManager)
             if (activityComponent != null && activityComponent.packageName == activity.packageName) {
@@ -70,6 +81,26 @@ class TabUiHost(
             } catch (e: Exception) {
                 e.printStackTrace()
                 Toast.makeText(activity, R.string.external_app_open_error, Toast.LENGTH_SHORT).show()
+                return
+            }
+            val app = appLabelOf(activity.packageManager, intent, activityComponent?.packageName)
+            onOpened(if (app != null) activity.getString(R.string.opened_in_app, app)
+                else activity.getString(R.string.opened_in_other_app))
+        }
+
+        /**
+         * The name of the app the [intent] went to ([resolvedPackage]), null when the system let the user choose
+         * (the chooser is not one of the apps that take it)
+         */
+        private fun appLabelOf(pm: PackageManager, intent: Intent, resolvedPackage: String?): String? {
+            resolvedPackage ?: return null
+            return try {
+                val apps = pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                val app = apps.firstOrNull { it.activityInfo.packageName == resolvedPackage } ?: return null
+                app.activityInfo.applicationInfo.loadLabel(pm).toString().takeIf { it.isNotBlank() }
+            } catch (e: Exception) {
+                Log.e(TAG, "appLabelOf: ", e)
+                null
             }
         }
     }

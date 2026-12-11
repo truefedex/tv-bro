@@ -124,6 +124,10 @@ object WebEngineFactory {
     @Volatile
     var pageZooms: EnginePageZooms? = null
 
+    /** Set by the app; null leaves the engines with the links they loaded themselves */
+    @Volatile
+    var visitedLinks: EngineVisitedLinks? = null
+
     fun registerProvider(provider: WebEngineProvider) {
         val registered = registeredProvider
         check(registered == null || registered.name == provider.name) {

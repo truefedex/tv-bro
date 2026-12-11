@@ -976,6 +976,74 @@ class BrowserControllerEventsTest {
         assertTrue(storedHistory(0).isEmpty())
     }
 
+    private val appLink = "intent:http://192.168.0.1:8200/MediaItems/52.mkv#Precious%202009#Intent;package=com.mxtech.videoplayer.pro;end"
+
+    /** What the visited links of pages answer for the [urls] */
+    private fun visitedAmong(vararg urls: String): Set<String> {
+        var found: Set<String>? = null
+        TVBro.container.visitedLinks.visited(urls.toList()) { found = it }
+        val deadline = System.currentTimeMillis() + 5000
+        while (found == null && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(1)
+        }
+        return found!!
+    }
+
+    @Test
+    fun aLinkOpenedInAnAppIsAVisitedLinkOfTheHistory() {
+        open("https://a.com/")
+        val opened = ArrayList<String>()
+        val listener: (String) -> Unit = { opened += it }
+        TVBro.container.visitedLinks.addListener(listener)
+        try {
+            controller.onLinkOpenedInApp(appLink, "Opened in MX Player")
+        } finally {
+            TVBro.container.visitedLinks.removeListener(listener)
+        }
+        assertEquals(listOf(appLink), opened)
+        assertEquals(listOf("Opened in MX Player $appLink"), storedHistory(1))
+        assertEquals(setOf(appLink), visitedAmong(appLink, "https://b.com/"))
+    }
+
+    @Test
+    fun visitedPagesAreVisitedLinks() {
+        open("https://a.com/").callback.onVisited("https://a.com/")
+        storedHistory(1)
+        assertEquals(setOf("https://a.com/"), visitedAmong("https://a.com/", "https://a.com/other"))
+    }
+
+    @Test
+    fun noLinkIsVisitedInIncognitoMode() {
+        open("https://a.com/")
+        config.incognitoMode = true
+        val opened = ArrayList<String>()
+        val listener: (String) -> Unit = { opened += it }
+        TVBro.container.visitedLinks.addListener(listener)
+        try {
+            controller.onLinkOpenedInApp(appLink, "Opened in MX Player")
+        } finally {
+            TVBro.container.visitedLinks.removeListener(listener)
+        }
+        assertTrue(opened.isEmpty())
+        assertTrue(storedHistory(0).isEmpty())
+        assertTrue(visitedAmong(appLink).isEmpty())
+    }
+
+    @Test
+    fun anIntentUrlOfTheHistoryOpensItsAppNotAPage() {
+        val tab = open("https://a.com/")
+        events.clear()
+        controller.navigate(appLink)
+        assertEquals(listOf<BrowserUiEvent>(BrowserUiEvent.OpenInExternalApp(appLink)), events)
+        assertEquals("https://a.com/", tab.url)
+        //"Open in new tab" of its link
+        events.clear()
+        assertNull(controller.openInNewTabAfterCurrent(appLink, navigateImmediately = true))
+        assertEquals(listOf<BrowserUiEvent>(BrowserUiEvent.OpenInExternalApp(appLink)), events)
+        assertEquals(listOf(tab), controller.tabsStates.toList())
+    }
+
     @Test
     fun homePageLinksAreGivenToTheEngine() {
         runBlocking { controller.homePageLinks.load() }

@@ -151,6 +151,18 @@ class HistoryNavigatorTest {
     }
 
     @Test
+    fun aLinkOpenedInAnAppOpensNoTab() {
+        val link = item(9, "Opened in MX Player", "intent:http://192.168.0.1/a.mkv#Intent;package=com.mxtech.videoplayer.pro;end")
+        assertEquals(listOf(Action.COPY_LINK, Action.SELECT, Action.DELETE), navigator.actionsOf(link))
+        //its address is what it opens
+        assertEquals("192.168.0.1/a.mkv", HistoryNavigator.addressOf(link, emptyList()))
+        assertEquals("192.168.0.1:8200/MediaItems/52.mkv#Precious 2009", HistoryNavigator.intentTargetOf(
+            "intent:http://192.168.0.1:8200/MediaItems/52.mkv#Precious%202009#Intent;package=com.mxtech.videoplayer.pro;S.title=Precious%202009;end"))
+        assertEquals("details?id=com.google.android.youtube", HistoryNavigator.intentTargetOf(
+            "intent://details?id=com.google.android.youtube#Intent;scheme=market;package=com.android.vending;end"))
+    }
+
+    @Test
     fun deletingARowFocusesTheNextOne() {
         navigator.start()
         navigator.perform(shown(3), Action.DELETE)

@@ -90,6 +90,8 @@
   <string name="share_url">Chia sẻ URL</string>
   <string name="open_in_external_application">Mở trong ứng dụng bên ngoài</string>
   <string name="external_app_open_error">Không thể tìm thấy ứng dụng phù hợp</string>
+  <string name="opened_in_app">Đã mở trong %1$s</string>
+  <string name="opened_in_other_app">Đã mở trong ứng dụng khác</string>
   <string-array name="popup_blocking_level">
     <item>Không chặn</item>
     <item>Chặn hộp thoại</item>

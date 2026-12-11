@@ -191,6 +191,17 @@ class BrowserController : ActiveModel() {
         }
     }
 
+    /**
+     * An "intent:" link ([url]) was opened in its app: a visit of the history with the [title] that tells it, so
+     * pages show the link as visited (no engine loads it). Not in incognito mode.
+     */
+    fun onLinkOpenedInApp(url: String, title: String) {
+        if (config.incognitoMode) return
+        trimHistoryDaily()
+        historyLogger.logOpenedInApp(url, title)
+        TVBro.container.visitedLinks.onOpenedInApp(url)
+    }
+
     /** The process of a TV may live for weeks: the old visits go at start and then once a day */
     private fun trimHistoryDaily() {
         val now = SystemClock.elapsedRealtime()
@@ -412,6 +423,7 @@ class BrowserController : ActiveModel() {
      */
     fun openInNewTab(url: String, index: Int, navigateImmediately: Boolean): BrowserTab? {
         Log.d(TAG, "openInNewTab: url: $url, index: $index, navigateImmediately: $navigateImmediately")
+        if (openedInApp(url)) return null
         val host = viewHost ?: return null
         val tab = BrowserTab(url = url, incognito = config.incognitoMode)
         host.createTabView(tab) ?: return null
@@ -508,10 +520,22 @@ class BrowserController : ActiveModel() {
         tabsStates.firstOrNull { it.webEngine.isSameSession(internalRepresentation) }
 
     /**
+     * An "intent:" url (of the history, a bookmark, the address bar, "Open in new tab" of its link) opens its app, as
+     * its link does, never a tab
+     * @return true if the [url] is one
+     */
+    private fun openedInApp(url: String): Boolean {
+        if (!UrlRouter.isIntentUri(url)) return false
+        sendUiEvent(BrowserUiEvent.OpenInExternalApp(url))
+        return true
+    }
+
+    /**
      * Loads the url in the current tab or in a new tab if there is no current one.
      */
     fun navigate(url: String) {
         Log.d(TAG, "navigate: $url")
+        if (openedInApp(url)) return
         val tab = currentTab.value
         if (tab != null) {
             tab.certificateErrorHost = null

@@ -98,7 +98,8 @@ class AddressSuggestions(
         this.initialText = initialText
         this.query = initialText
         loadJob = scope.launch {
-            val items = history.all()
+            //pages only: a link opened in another app is no address
+            val items = history.all().filter { it.url.startsWith("http", ignoreCase = true) }
             entries = withContext(searchContext) { aggregate(items, clock()) }
             searchHistory(query)
         }

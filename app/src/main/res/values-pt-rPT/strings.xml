@@ -97,6 +97,8 @@
     <string name="share_url">Partilhar URL</string>
     <string name="open_in_external_application">Abrir numa aplicação externa</string>
     <string name="external_app_open_error">Não foi encontrada nenhuma aplicação adequada</string>
+    <string name="opened_in_app">Aberto em %1$s</string>
+    <string name="opened_in_other_app">Aberto noutra aplicação</string>
     <string name="home_page">Página inicial</string>
     <array name="home_page_modes">
         <item>Início do TV Bro</item>

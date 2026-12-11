@@ -440,6 +440,10 @@
     <string name="share_url">Share URL</string>
     <string name="open_in_external_application">Open in external app</string>
     <string name="external_app_open_error">Cannot find a suitable app</string>
+    <!-- the title of a visit of the history: a link of a page opened in another app (%1$s: its name) -->
+    <string name="opened_in_app">Opened in %1$s</string>
+    <!-- the title of a visit of the history: a link of a page opened in an app the user chose -->
+    <string name="opened_in_other_app">Opened in another app</string>
     <string name="home_page">Home page</string>
     <array name="home_page_modes">
         <item>TV Bro Home</item>
