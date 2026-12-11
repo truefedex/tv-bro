@@ -3,6 +3,7 @@ package com.phlox.tvwebbrowser.service.downloads
 import com.phlox.tvwebbrowser.model.Download
 import com.phlox.tvwebbrowser.net.AppProxy
 import com.phlox.tvwebbrowser.net.ProxySettings
+import com.phlox.tvwebbrowser.net.Referrer
 import com.phlox.tvwebbrowser.utils.DownloadUtils
 import java.io.ByteArrayInputStream
 import java.io.InputStream
@@ -144,7 +145,8 @@ object HttpDownloads {
 
     /**
      * Opens [start], following redirects and retrying the answers of a busy server; the requests have the
-     * User-Agent, the Referer and (on the host of the url of the download only) the cookies of the [download]
+     * User-Agent, the Referer the page sends each address ([Referrer]) and (on the host of the url of the download
+     * only) the cookies of the [download]
      */
     private fun request(download: Download, start: URL, retryDelay: Long, proxy: ProxySettings?,
                         configure: HttpURLConnection.() -> Unit): HttpURLConnection {
@@ -161,7 +163,7 @@ object HttpDownloads {
                 //the bytes of the file as they are: ranges of a compressed body would not fit together
                 setRequestProperty("Accept-Encoding", "identity")
                 download.userAgentString?.let { setRequestProperty("User-Agent", it) }
-                download.refererHeader?.takeIf { it.isNotEmpty() }?.let { setRequestProperty("Referer", it) }
+                Referrer.of(download.refererHeader, url.toString())?.let { setRequestProperty("Referer", it) }
                 if (url.host == siteHost) download.cookies?.let { setRequestProperty("Cookie", it) }
                 configure()
             }

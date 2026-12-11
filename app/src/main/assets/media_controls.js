@@ -56,6 +56,39 @@ function tvBroWatchMedia(send, frames) {
         return fullscreenIn(document);
     }
 
+    // set while a frame above shows this one in fullscreen: pages put their own element there (a wrapper of the
+    // frame of a player of another site), and the document of a frame sees no fullscreen element of its parents
+    var parentFullscreen = false;
+
+    // how an element of this window or of the same-origin frames inside without scripts is in fullscreen: 'own'
+    // (the fullscreen element of its own document is it or holds it), 'outer' (that of a document or a frame
+    // above holds its frame) or null
+    function fullscreenOf(el) {
+        var own = true;
+        while (el) {
+            var doc = el.ownerDocument;
+            var fs = doc.fullscreenElement || doc.webkitFullscreenElement;
+            if (fs) return fs == el || fs.contains(el) ? (own ? 'own' : 'outer') : null;
+            var w = doc.defaultView;
+            if (!w || w == window) return parentFullscreen ? 'outer' : null;
+            el = w.frameElement;
+            own = false;
+        }
+        return null;
+    }
+
+    // a media whose frame is in fullscreen is the video shown there when it fills the frame
+    function fillsWindow(m) {
+        var w = m.ownerDocument.defaultView;
+        var r = m.getBoundingClientRect();
+        return !!w && r.width >= w.innerWidth * 0.9 && r.height >= w.innerHeight * 0.9;
+    }
+
+    function isFullscreen(m) {
+        var how = fullscreenOf(m);
+        return how == 'own' || (how == 'outer' && fillsWindow(m));
+    }
+
     // (by the tag: media of another frame are not instances of the classes of this one)
     function mediaIn(root) {
         if (root.tagName == 'VIDEO' || root.tagName == 'AUDIO') return [root];
@@ -152,11 +185,10 @@ function tvBroWatchMedia(send, frames) {
             post(JSON.stringify({media: false}));
             return;
         }
-        var fs = fullscreenElement();
         post(JSON.stringify({
             media: true,
             playing: isPlaying(m),
-            fullscreen: !!(fs && (fs == m || fs.contains(m))),
+            fullscreen: isFullscreen(m),
             position: m.currentTime,
             duration: isFinite(m.duration) ? m.duration : null,
             // a live stream has no end (an unknown duration is NaN)
@@ -195,10 +227,49 @@ function tvBroWatchMedia(send, frames) {
         if (e.type == 'encrypted' && encrypted) encrypted.add(t);
         if (e.type == 'timeupdate') reportTime(); else report();
     }
+    // tells the frames of other origins (and those with scripts of the app) inside whether they are in fullscreen:
+    // 'tvbro-fullscreen:1' to those in it, 'tvbro-fullscreen:0' to those told so before when they are not anymore
+    var FULLSCREEN_MARK = 'tvbro-fullscreen:';
+    var toldFullscreen = [];
+    function tellFrames() {
+        var docs = [document].concat(childWindows().map(function(w) { return w.document; }));
+        var inside = [];
+        docs.forEach(function(doc) {
+            var list = doc.querySelectorAll('iframe, frame');
+            for (var i = 0; i < list.length; i++) {
+                var f = list[i];
+                if (frames && scriptlessWindow(f)) continue; // its media are this frame's
+                var w = f.contentWindow;
+                if (w && fullscreenOf(f)) inside.push(w);
+            }
+        });
+        var told = toldFullscreen;
+        toldFullscreen = inside;
+        function tell(w, value) {
+            try { w.postMessage(FULLSCREEN_MARK + value, '*'); } catch (e) {}
+        }
+        inside.forEach(function(w) { tell(w, 1); });
+        told.forEach(function(w) { if (inside.indexOf(w) < 0) tell(w, 0); });
+    }
+    function onFullscreenChange() {
+        tellFrames();
+        report();
+    }
+    window.addEventListener('message', function(e) {
+        if (typeof e.data != 'string' || e.data.indexOf(FULLSCREEN_MARK) != 0) return;
+        // the mark is for the scripts of the app, not for the page
+        e.stopImmediatePropagation();
+        if (e.source !== window.parent || window.parent === window) return;
+        parentFullscreen = e.data == FULLSCREEN_MARK + 1;
+        onFullscreenChange();
+    }, true);
+    // the video fills the frame only once it is laid out anew
+    window.addEventListener('resize', report, true);
+
     function listen(w) {
         MEDIA_EVENTS.forEach(function(type) { w.addEventListener(type, onMediaEvent, true); });
         ['fullscreenchange', 'webkitfullscreenchange'].forEach(function(type) {
-            w.addEventListener(type, report, true);
+            w.addEventListener(type, onFullscreenChange, true);
         });
     }
     listen(window);

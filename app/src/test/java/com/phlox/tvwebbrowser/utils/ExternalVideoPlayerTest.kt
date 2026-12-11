@@ -27,11 +27,18 @@ class ExternalVideoPlayerTest {
         assertEquals("application/x-mpegURL", intent.type)
         assertEquals("A film", intent.getStringExtra("title"))
         val bundle = intent.getBundleExtra(Browser.EXTRA_HEADERS)!!
-        assertEquals("https://player.example.com/embed/42", bundle.getString("Referer"))
+        // the video is on another origin than its frame: only the origin, as the frame sends it
+        assertEquals("https://player.example.com/", bundle.getString("Referer"))
         assertEquals("UA/1.0", bundle.getString("User-Agent"))
         assertEquals("a=1; b=2", bundle.getString("Cookie"))
-        assertArrayEquals(arrayOf("Referer", "https://player.example.com/embed/42", "User-Agent", "UA/1.0", "Cookie", "a=1; b=2"),
+        assertArrayEquals(arrayOf("Referer", "https://player.example.com/", "User-Agent", "UA/1.0", "Cookie", "a=1; b=2"),
             intent.getStringArrayExtra("headers"))
+    }
+
+    @Test
+    fun aVideoOfTheOriginOfItsFrameGetsTheAddressOfTheFrame() {
+        val own = video.copy(url = "https://player.example.com/files/film.mp4", kind = Kind.FILE)
+        assertEquals("https://player.example.com/embed/42", ExternalVideoPlayer.headers(own, null)["Referer"])
     }
 
     @Test

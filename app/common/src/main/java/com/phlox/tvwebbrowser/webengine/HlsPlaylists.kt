@@ -2,6 +2,7 @@ package com.phlox.tvwebbrowser.webengine
 
 import android.util.Log
 import com.phlox.tvwebbrowser.net.AppProxy
+import com.phlox.tvwebbrowser.net.Referrer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -123,14 +124,14 @@ class HlsPlaylists(
         /** A media playlist of a long film with long segment addresses takes up to a few hundred KB */
         private const val MAX_SIZE = 1024 * 1024
 
-        /** The playlist of the [video] as its frame gets it (its Referer, the User-Agent and [cookies]) */
+        /** The playlist of the [video] as its frame gets it (the Referer it sends, the User-Agent and [cookies]) */
         suspend fun download(video: PageVideo, cookies: String?): String? = withContext(Dispatchers.IO) {
             var connection: HttpURLConnection? = null
             try {
                 connection = AppProxy.open(URL(video.url)) as HttpURLConnection
                 connection.connectTimeout = TIMEOUT_MS
                 connection.readTimeout = TIMEOUT_MS
-                video.pageUrl?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("Referer", it) }
+                Referrer.of(video.pageUrl, video.url)?.let { connection.setRequestProperty("Referer", it) }
                 video.userAgent?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("User-Agent", it) }
                 cookies?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("Cookie", it) }
                 if (connection.responseCode !in 200..299) return@withContext null

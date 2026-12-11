@@ -13,6 +13,7 @@ import androidx.media3.exoplayer.hls.playlist.HlsPlaylistParser
 import com.phlox.tvwebbrowser.model.Download
 import com.phlox.tvwebbrowser.model.StreamSpec
 import com.phlox.tvwebbrowser.net.AppProxy
+import com.phlox.tvwebbrowser.net.Referrer
 import com.phlox.tvwebbrowser.service.downloads.stream.DashPlan
 import com.phlox.tvwebbrowser.service.downloads.stream.HlsPlan
 import com.phlox.tvwebbrowser.service.downloads.stream.StreamMuxer
@@ -55,7 +56,7 @@ object StreamDownloads {
 
     /** Reads the playlists of the [video] with its headers and the [cookies] of the engine (null for GeckoView) */
     suspend fun options(video: PageVideo, cookies: String?): Result = withContext(Dispatchers.IO) {
-        val headers = ExternalVideoPlayer.headers(video, cookies)
+        val headers = Headers(ExternalVideoPlayer.headers(video, cookies) - ExternalVideoPlayer.REFERER, video.pageUrl)
         try {
             val text = read(video.url, headers)
             if (video.kind == PageVideo.Kind.DASH) return@withContext dash(DashPlan.parse(text, video.url), video.url)
@@ -84,7 +85,7 @@ object StreamDownloads {
      * The variants, each with its audio: inside its segments, or the rendition of its group ([audioOf]). The
      * playlist of the best one tells whether the stream can be saved and its duration.
      */
-    private fun multivariant(playlist: HlsMultivariantPlaylist, headers: Map<String, String>): Result {
+    private fun multivariant(playlist: HlsMultivariantPlaylist, headers: Headers): Result {
         if (playlist.sessionKeyDrmInitData.isNotEmpty()) return Result.Refused(Download.Error.PROTECTED)
         val variants = playlist.variants
             .distinctBy { it.url }
@@ -190,12 +191,16 @@ object StreamDownloads {
 
     private class HttpCodeException(val code: Int) : IOException("HTTP $code")
 
-    private fun read(url: String, headers: Map<String, String>): String {
+    /** The headers of the requests of the frame [pageUrl]; the Referer is the one it sends each address ([Referrer]) */
+    private class Headers(val others: Map<String, String>, val pageUrl: String?)
+
+    private fun read(url: String, headers: Headers): String {
         val connection = AppProxy.open(URL(url)) as HttpURLConnection
         try {
             connection.connectTimeout = TIMEOUT
             connection.readTimeout = TIMEOUT
-            headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
+            headers.others.forEach { (name, value) -> connection.setRequestProperty(name, value) }
+            Referrer.of(headers.pageUrl, url)?.let { connection.setRequestProperty(ExternalVideoPlayer.REFERER, it) }
             val code = connection.responseCode
             if (code !in 200..299) throw HttpCodeException(code)
             connection.inputStream.use { input ->

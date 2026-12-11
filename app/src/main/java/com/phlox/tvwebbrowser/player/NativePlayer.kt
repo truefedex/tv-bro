@@ -16,9 +16,11 @@ import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.Tracks
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.phlox.tvwebbrowser.activity.main.VideoModeController
+import com.phlox.tvwebbrowser.net.Referrer
 import com.phlox.tvwebbrowser.utils.ExternalVideoPlayer
 import com.phlox.tvwebbrowser.webengine.MediaCommand
 import com.phlox.tvwebbrowser.webengine.MediaState
@@ -29,8 +31,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * The built-in player of the videos of pages ([PageVideo]), on ExoPlayer (Media3), without views: it requests
- * the video with the headers of the page (the Referer of its frame, the User-Agent and the cookies of the engine,
- * as [ExternalVideoPlayer] gives them to other apps) and tells its [state]. It lives on the main thread; [release]
+ * the video with the headers of the page (the Referer its frame sends each request, the User-Agent and the cookies
+ * of the engine, as [ExternalVideoPlayer] gives them to other apps) and tells its [state]. It lives on the main thread; [release]
  * it when its screen closes. It holds the application context only, so it can go from the screen of the browser to
  * the picture-in-picture window and back ([PictureInPicturePlayback]). It takes the audio focus: the sound of another
  * app pauses it.
@@ -93,10 +95,17 @@ class NativePlayer(context: Context) {
         val headers = ExternalVideoPlayer.headers(video, cookies)
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
-            .setDefaultRequestProperties(headers - USER_AGENT)
+            .setDefaultRequestProperties(headers - USER_AGENT - ExternalVideoPlayer.REFERER)
         headers[USER_AGENT]?.let { http.setUserAgent(it) }
+        // the playlists, segments, keys and subtitles are on hosts of their own: each gets the Referer the frame
+        // would send it
+        val frame = video.pageUrl
+        val referring = ResolvingDataSource.Factory(http) { spec ->
+            val referer = Referrer.of(frame, spec.uri.toString())
+            if (referer == null) spec else spec.withAdditionalHeaders(mapOf(ExternalVideoPlayer.REFERER to referer))
+        }
         val player = ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, referring)))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                 .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build()

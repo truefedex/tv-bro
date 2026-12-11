@@ -124,32 +124,47 @@ function tvBroWatchPageVideos(send, frames) {
     // players that draw subtitles themselves and keep them in their own state: JW Player (the tracks of the playlist
     // item, its captions list tells the one shown) and video.js with emulated text tracks (its remote tracks)
     var apiSubtitles = [];
+    // a player told which of its subtitles it shows (also none): the file loaded last does not tell it then
+    var apiTellsShown = false;
     function scanPlayerApis() {
         var found = [];
+        var tells = false;
         function put(url, label, lang, showing) {
             url = url && absolute(url);
             if (!url || !/^https?:/i.test(url) || found.length >= MAX) return;
             found.push({url: url, label: label ? String(label) : null, lang: lang ? String(lang) : null, showing: !!showing});
         }
-        [page].concat(childWindows()).forEach(function(page) { scanPlayersOf(page, put); });
+        [page].concat(childWindows()).forEach(function(page) {
+            if (scanPlayersOf(page, put)) tells = true;
+        });
         apiSubtitles = found;
+        apiTellsShown = tells;
     }
 
+    // @return whether a player there tells the subtitles it shows
     function scanPlayersOf(page, put) {
+        var tells = false;
         try {
             if (typeof page.jwplayer == 'function') {
                 var jw = page.jwplayer();
                 var item = jw && jw.getPlaylistItem && jw.getPlaylistItem();
+                // the list starts with Off; the tracks of the item follow in their order, each with its file as its
+                // id, but the default one, whose id is "default"
                 var captions = (jw.getCaptionsList && jw.getCaptionsList()) || [];
                 var current = jw.getCurrentCaptions ? jw.getCurrentCaptions() : 0;
-                var shown = current > 0 && captions[current] ? String(captions[current].id) : null;
+                var shown = current > 0 ? captions[current] : null;
                 var list = (item && item.tracks) || [];
+                var k = 0;
                 for (var i = 0; i < list.length; i++) {
                     var t = list[i];
                     var kind = String(t.kind || 'captions').toLowerCase();
                     if (kind != 'captions' && kind != 'subtitles') continue;
-                    put(t.file, t.label, t.language, shown != null && absolute(t.file) == absolute(shown));
+                    var showing = !!shown && (absolute(t.file) == absolute(String(shown.id)) ||
+                        (k == current - 1 && (!shown.label || !t.label || String(shown.label) == String(t.label))));
+                    put(t.file, t.label, t.language, showing);
+                    k++;
                 }
+                if (k && captions.length) tells = true;
             }
         } catch (e) {}
         try {
@@ -168,10 +183,12 @@ function tvBroWatchPageVideos(send, frames) {
                 }
             }
         } catch (e) {}
+        return tells;
     }
 
     // the subtitles of the frame: the <track> files, those of the configuration of its player, those it loaded;
-    // the file loaded last is the one shown (players load them when they are turned on)
+    // the file loaded last is the one shown (players load them when they are turned on), unless a player tells it
+    // (JW Player loads them all)
     var trackSubtitles = [];
     var configSubtitles = [];
     var loadedSubtitles = [];
@@ -187,7 +204,7 @@ function tvBroWatchPageVideos(send, frames) {
                 return;
             }
             list.push({url: s.url, lang: s.lang || null, label: s.label || null,
-                showing: !!s.showing || s.url == lastLoaded});
+                showing: !!s.showing || (!apiTellsShown && s.url == lastLoaded)});
         }
         trackSubtitles.forEach(put);
         apiSubtitles.forEach(put);

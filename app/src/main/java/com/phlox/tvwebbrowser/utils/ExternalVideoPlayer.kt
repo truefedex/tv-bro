@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Browser
+import com.phlox.tvwebbrowser.net.Referrer
 import com.phlox.tvwebbrowser.webengine.PageVideo
 
 /**
@@ -17,6 +18,7 @@ import com.phlox.tvwebbrowser.webengine.PageVideo
 object ExternalVideoPlayer {
     private const val EXTRA_TITLE = "title"
     private const val EXTRA_HEADERS_LIST = "headers"
+    const val REFERER = "Referer"
 
     /** @return false if no player app is installed */
     fun open(context: Context, video: PageVideo, cookies: String?): Boolean =
@@ -34,8 +36,9 @@ object ExternalVideoPlayer {
         }
     }
 
+    /** The Referer is the one of a request of the frame for the address of the video ([Referrer]) */
     fun headers(video: PageVideo, cookies: String?): Map<String, String> = buildMap {
-        video.pageUrl?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
+        Referrer.of(video.pageUrl, video.url)?.let { put(REFERER, it) }
         video.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
         cookies?.takeIf { it.isNotBlank() }?.let { put("Cookie", it) }
     }
