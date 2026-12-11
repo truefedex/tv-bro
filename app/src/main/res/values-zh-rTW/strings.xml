@@ -569,6 +569,8 @@
     <string name="settings_cursor_pointer_summary">自動：電腦版或平板版網站用滑鼠，行動版用手指。滑鼠可懸停並以滾輪捲動，手指拖曳頁面</string>
     <string name="settings_cursor_pointer_mouse">滑鼠</string>
     <string name="settings_cursor_pointer_touch">手指</string>
+    <string name="settings_mouse_right_button_back">ж»‘йј еЏійЌµиї”е›ћ</string>
+    <string name="settings_mouse_right_button_back_summary">如同 Android 的其他地方，右鍵點擊即返回。關閉後交給網頁：其內容選單、所選文字的選單</string>
     <string name="settings_bar_focus">開啟工具列時的焦點</string>
     <string name="settings_bar_focus_summary">開啟工具列時選取的項目。上次：關閉時選取的按鈕</string>
     <string name="settings_bar_focus_address">網址</string>

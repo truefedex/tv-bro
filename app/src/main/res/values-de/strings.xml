@@ -582,6 +582,8 @@
   <string name="settings_cursor_pointer_summary">Auto: Maus für Websites in der Desktop- oder Tablet-Ansicht, Finger in der mobilen Ansicht. Die Maus zeigt auf Elemente und scrollt mit dem Mausrad, der Finger zieht die Seite</string>
   <string name="settings_cursor_pointer_mouse">Maus</string>
   <string name="settings_cursor_pointer_touch">Finger</string>
+  <string name="settings_mouse_right_button_back">Rechte Maustaste geht zurГјck</string>
+  <string name="settings_mouse_right_button_back_summary">Wie sonst unter Android geht ein Rechtsklick zurück. Ausschalten, damit ihn die Seite bekommt: ihr Kontextmenü, das Menü des markierten Texts</string>
   <string name="settings_bar_focus">Fokus beim Öffnen der Leiste</string>
   <string name="settings_bar_focus_summary">Was beim Öffnen der Leiste ausgewählt ist. Zuletzt: die Schaltfläche, die beim Schließen ausgewählt war</string>
   <string name="settings_bar_focus_address">Adresse</string>

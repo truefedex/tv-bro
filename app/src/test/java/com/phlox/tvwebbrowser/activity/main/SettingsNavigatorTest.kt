@@ -113,6 +113,7 @@ class SettingsNavigatorTest {
         override var keepScreenOn = false
         override var matchFrameRate = false
         override var joystickNavigation = true
+        override var mouseRightButtonBack = true
         override var cursorPointer = Config.CursorPointer.AUTO
         override var cursorSpeed = 100
         override var cursorAcceleration = 100
@@ -732,6 +733,28 @@ class SettingsNavigatorTest {
         assertEquals(Config.CursorPointer.MOUSE.ordinal, row<Row.Choice>(Key.CURSOR_POINTER).selected)
         navigator.choose(Key.CURSOR_POINTER, Config.CursorPointer.TOUCH.ordinal)
         assertEquals(Config.CursorPointer.TOUCH, store.cursorPointer)
+    }
+
+    @Test
+    fun mouseRightButtonGoesBackUntilTurnedOff() {
+        val navigator = navigator(tvUi = true)
+        navigator.show(Category.REMOTE)
+        assertTrue(row<Row.Toggle>(Key.MOUSE_RIGHT_BUTTON).checked)
+        navigator.toggle(Key.MOUSE_RIGHT_BUTTON)
+        assertFalse(store.mouseRightButtonBack)
+        assertFalse(row<Row.Toggle>(Key.MOUSE_RIGHT_BUTTON).checked)
+        navigator.show(Category.APPEARANCE)
+        assertFalse(Key.MOUSE_RIGHT_BUTTON in keys())
+    }
+
+    /** Phones have no Remote and cursor category: the row is in Appearance */
+    @Test
+    fun phoneHasTheMouseRightButtonInAppearance() {
+        val navigator = navigator(tvUi = false)
+        navigator.show(Category.APPEARANCE)
+        assertTrue(row<Row.Toggle>(Key.MOUSE_RIGHT_BUTTON).checked)
+        navigator.toggle(Key.MOUSE_RIGHT_BUTTON)
+        assertFalse(store.mouseRightButtonBack)
     }
 
     @Test

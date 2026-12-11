@@ -657,6 +657,8 @@
     <string name="settings_cursor_pointer_summary">Auto: a mouse for sites in the desktop or tablet view, a finger in the mobile view. A mouse hovers and scrolls with the wheel, a finger drags pages</string>
     <string name="settings_cursor_pointer_mouse">Mouse</string>
     <string name="settings_cursor_pointer_touch">Finger</string>
+    <string name="settings_mouse_right_button_back">Right mouse button goes back</string>
+    <string name="settings_mouse_right_button_back_summary">As elsewhere on Android, a right click goes back. Turn off to give it to the page: its context menu, the menu of selected text</string>
     <string name="settings_bar_focus">Focus when the bar opens</string>
     <string name="settings_bar_focus_summary">What is selected when the bar opens. Last: the button selected when it closed</string>
     <string name="settings_bar_focus_address">Address</string>

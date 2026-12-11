@@ -597,6 +597,8 @@
   <string name="settings_cursor_pointer_summary">Automatica: mouse per i siti in vista desktop o tablet, dito in vista mobile. Il mouse passa sopra gli elementi e scorre con la rotella, il dito trascina la pagina</string>
   <string name="settings_cursor_pointer_mouse">Mouse</string>
   <string name="settings_cursor_pointer_touch">Dito</string>
+  <string name="settings_mouse_right_button_back">Il tasto destro del mouse torna indietro</string>
+  <string name="settings_mouse_right_button_back_summary">Come altrove su Android, il clic destro torna indietro. Disattiva per darlo alla pagina: il suo menu contestuale, il menu del testo selezionato</string>
   <string name="settings_bar_focus">Focus all\'apertura della barra</string>
   <string name="settings_bar_focus_summary">Cosa è selezionato quando si apre la barra. Ultimo: il pulsante selezionato quando è stata chiusa</string>
   <string name="settings_bar_focus_address">Indirizzo</string>

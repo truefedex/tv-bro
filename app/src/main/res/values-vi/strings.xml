@@ -569,6 +569,8 @@
   <string name="settings_cursor_pointer_summary">Tự động: chuột cho trang ở chế độ xem máy tính hoặc máy tính bảng, ngón tay ở chế độ di động. Chuột di qua phần tử và cuộn bằng bánh xe, ngón tay kéo trang</string>
   <string name="settings_cursor_pointer_mouse">Chuột</string>
   <string name="settings_cursor_pointer_touch">Ngón tay</string>
+  <string name="settings_mouse_right_button_back">NГєt chuб»™t phбєЈi Д‘б»ѓ quay lбєЎi</string>
+  <string name="settings_mouse_right_button_back_summary">Như ở mọi nơi trên Android, nhấp chuột phải để quay lại. Tắt đi để trang nhận nó: menu ngữ cảnh của trang, menu của văn bản đã chọn</string>
   <string name="settings_bar_focus">Tiêu điểm khi mở thanh</string>
   <string name="settings_bar_focus_summary">Mục được chọn khi thanh mở ra. Cuối cùng: nút được chọn khi thanh đóng</string>
   <string name="settings_bar_focus_address">Địa chỉ</string>

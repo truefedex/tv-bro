@@ -40,6 +40,7 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         const val PAGE_VIDEO_HINT_KEY = "page_video_hint"
         /** When true, analog stick / hat axes from generic motion events are not translated to DPAD keys. */
         const val DISABLE_MOTION_AXES_DPAD_NAVIGATION_KEY = "disable_motion_axes_dpad_navigation"
+        const val MOUSE_RIGHT_BUTTON_BACK_KEY = "mouse_right_button_back"
         /** Percent of built-in default (100 = default). Range [CURSOR_PHYSICS_PERCENT_MIN], [CURSOR_PHYSICS_PERCENT_MAX]. */
         const val CURSOR_MAX_SPEED_PERCENT_KEY = "cursor_max_speed_percent"
         const val CURSOR_ACCELERATION_PERCENT_KEY = "cursor_acceleration_percent"
@@ -309,6 +310,16 @@ class Config(val prefs: SharedPreferences, private val credentialsPrefs: SharedP
         get() = prefs.getBoolean(DISABLE_MOTION_AXES_DPAD_NAVIGATION_KEY, false)
         set(value) {
             prefs.edit().putBoolean(DISABLE_MOTION_AXES_DPAD_NAVIGATION_KEY, value).apply()
+        }
+
+    /**
+     * The right button of a mouse goes back, as on Android and in older versions (on by default); off, it goes to
+     * the page (its context menu, the menu of a text selection of WebView)
+     */
+    var mouseRightButtonBack: Boolean
+        get() = prefs.getBoolean(MOUSE_RIGHT_BUTTON_BACK_KEY, true)
+        set(value) {
+            prefs.edit().putBoolean(MOUSE_RIGHT_BUTTON_BACK_KEY, value).apply()
         }
 
     /** Virtual cursor max speed as a percent of the default (screen-width–based) cap. */

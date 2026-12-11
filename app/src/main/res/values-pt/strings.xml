@@ -598,6 +598,8 @@
     <string name="settings_cursor_pointer_summary">Automática: mouse para sites na visualização de computador ou tablet, dedo na de celular. O mouse passa sobre os elementos e rola com a roda, o dedo arrasta a página</string>
     <string name="settings_cursor_pointer_mouse">Mouse</string>
     <string name="settings_cursor_pointer_touch">Dedo</string>
+    <string name="settings_mouse_right_button_back">O botГЈo direito do mouse volta</string>
+    <string name="settings_mouse_right_button_back_summary">Como no resto do Android, o clique direito volta. Desative para a página recebê-lo: o menu de contexto dela, o menu do texto selecionado</string>
     <string name="settings_bar_focus">Foco ao abrir a barra</string>
     <string name="settings_bar_focus_summary">O que fica selecionado ao abrir a barra. Último: o botão selecionado quando ela foi fechada</string>
     <string name="settings_bar_focus_address">Endereço</string>

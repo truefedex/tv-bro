@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.ViewConfiguration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -24,7 +25,9 @@ class BackNavigationEventsAdapterTest {
     private var longBackReleases = 0
     /** Whether a long press of BACK has an action now */
     private var longBackTaken = false
+    private var rightButtonBack = true
     private val adapter = BackNavigationEventsAdapter(
+        mouseRightButtonBack = { rightButtonBack },
         onLongPressBack = {
             if (longBackTaken) {
                 longBacks++
@@ -40,11 +43,17 @@ class BackNavigationEventsAdapterTest {
                     flags: Int = 0, source: Int = InputDevice.SOURCE_KEYBOARD) =
         KeyEvent(time, time, action, keyCode, repeat, 0, 0, 0, flags, source)
 
-    private fun mouse(buttonState: Int, time: Long = 1000L): MotionEvent {
+    private fun mouse(buttonState: Int, action: Int = MotionEvent.ACTION_HOVER_MOVE, time: Long = 1000L): MotionEvent {
         val properties = MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_MOUSE }
         val coords = MotionEvent.PointerCoords()
-        return MotionEvent.obtain(time, time, MotionEvent.ACTION_HOVER_MOVE, 1, arrayOf(properties), arrayOf(coords),
+        return MotionEvent.obtain(time, time, action, 1, arrayOf(properties), arrayOf(coords),
             0, buttonState, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0)
+    }
+
+    private fun finger(action: Int): MotionEvent {
+        val properties = MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER }
+        return MotionEvent.obtain(1000L, 1000L, action, 1, arrayOf(properties), arrayOf(MotionEvent.PointerCoords()),
+            0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
     }
 
     private fun waitLongPress() {
@@ -163,12 +172,41 @@ class BackNavigationEventsAdapterTest {
         assertEquals(1, backs)
     }
 
-    /** The right button goes to the page (WebView opens the menu of a text selection on it) */
+    /** As on Android, by default */
     @Test
-    fun mouseRightButtonIsNotBack() {
+    fun mouseRightButtonIsBackOnRelease() {
+        assertTrue(adapter.dispatchGenericMotionEvent(mouse(MotionEvent.BUTTON_SECONDARY)))
+        assertEquals(0, backs)
+        assertTrue(adapter.dispatchGenericMotionEvent(mouse(0)))
+        assertEquals(1, backs)
+    }
+
+    /** The page does not get the right click it goes back with (GeckoView would open its context menu) */
+    @Test
+    fun touchEventsOfTheRightButtonAreTaken() {
+        assertTrue(adapter.dispatchTouchEvent(mouse(MotionEvent.BUTTON_SECONDARY, MotionEvent.ACTION_DOWN)))
+        assertTrue(adapter.dispatchTouchEvent(mouse(MotionEvent.BUTTON_SECONDARY, MotionEvent.ACTION_MOVE)))
+        assertTrue(adapter.dispatchTouchEvent(mouse(0, MotionEvent.ACTION_UP)))
+        //the left button and fingers go to the views
+        assertFalse(adapter.dispatchTouchEvent(mouse(MotionEvent.BUTTON_PRIMARY, MotionEvent.ACTION_DOWN)))
+        assertFalse(adapter.dispatchTouchEvent(mouse(0, MotionEvent.ACTION_UP)))
+        assertFalse(adapter.dispatchTouchEvent(finger(MotionEvent.ACTION_DOWN)))
+        assertFalse(adapter.dispatchTouchEvent(finger(MotionEvent.ACTION_UP)))
+    }
+
+    /** Turned off, the right button goes to the page (WebView opens the menu of a text selection on it) */
+    @Test
+    fun mouseRightButtonGoesToThePageWhenTurnedOff() {
+        rightButtonBack = false
         assertFalse(adapter.dispatchGenericMotionEvent(mouse(MotionEvent.BUTTON_SECONDARY)))
         assertFalse(adapter.dispatchGenericMotionEvent(mouse(0)))
+        assertFalse(adapter.dispatchTouchEvent(mouse(MotionEvent.BUTTON_SECONDARY, MotionEvent.ACTION_DOWN)))
+        assertFalse(adapter.dispatchTouchEvent(mouse(0, MotionEvent.ACTION_UP)))
         assertEquals(0, backs)
+        //the back button still goes back
+        adapter.dispatchGenericMotionEvent(mouse(MotionEvent.BUTTON_BACK))
+        adapter.dispatchGenericMotionEvent(mouse(0))
+        assertEquals(1, backs)
     }
 
     @Test

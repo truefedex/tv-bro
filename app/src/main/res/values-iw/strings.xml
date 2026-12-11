@@ -611,6 +611,8 @@
   <string name="settings_cursor_pointer_summary">אוטומטי: עכבר לאתרים בתצוגת מחשב או טאבלט, אצבע בתצוגת נייד. העכבר מרחף מעל רכיבים וגולל בגלגלת, האצבע גוררת את הדף</string>
   <string name="settings_cursor_pointer_mouse">עכבר</string>
   <string name="settings_cursor_pointer_touch">אצבע</string>
+  <string name="settings_mouse_right_button_back">ЧњЧ—Ч¦Чџ Ч”ЧўЧ›Ч‘ЧЁ Ч”Ч™ЧћЧ Ч™ Ч—Ч•Ч–ЧЁ ЧђЧ—Ч•ЧЁЧ”</string>
+  <string name="settings_mouse_right_button_back_summary">כמו בשאר Android, לחיצה ימנית חוזרת אחורה. יש לכבות כדי שהדף יקבל אותה: תפריט ההקשר שלו, תפריט הטקסט שנבחר</string>
   <string name="settings_bar_focus">מיקוד בפתיחת הסרגל</string>
   <string name="settings_bar_focus_summary">מה נבחר כשהסרגל נפתח. אחרון: הכפתור שנבחר כשהסרגל נסגר</string>
   <string name="settings_bar_focus_address">כתובת</string>

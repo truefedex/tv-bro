@@ -584,6 +584,8 @@
     <string name="settings_cursor_pointer_summary">Αυτόματα: ποντίκι για ιστότοπους σε προβολή υπολογιστή ή τάμπλετ, δάχτυλο σε προβολή κινητού. Το ποντίκι δείχνει τα στοιχεία και κυλά με τη ροδέλα, το δάχτυλο σύρει τη σελίδα</string>
     <string name="settings_cursor_pointer_mouse">Ποντίκι</string>
     <string name="settings_cursor_pointer_touch">Δάχτυλο</string>
+    <string name="settings_mouse_right_button_back">О¤Ої ОґОµОѕОЇ ОєОїП…ОјПЂОЇ П„ОїП… ПЂОїОЅП„О№ОєО№ОїПЌ ПЂО·ОіО±ОЇОЅОµО№ ПЂОЇПѓП‰</string>
+    <string name="settings_mouse_right_button_back_summary">Όπως παντού στο Android, το δεξί κλικ πηγαίνει πίσω. Απενεργοποιήστε το για να το δέχεται η σελίδα: το μενού περιβάλλοντός της, το μενού του επιλεγμένου κειμένου</string>
     <string name="settings_bar_focus">Εστίαση στο άνοιγμα της γραμμής</string>
     <string name="settings_bar_focus_summary">Τι είναι επιλεγμένο όταν ανοίγει η γραμμή. Τελευταίο: το κουμπί που ήταν επιλεγμένο όταν έκλεισε</string>
     <string name="settings_bar_focus_address">Διεύθυνση</string>

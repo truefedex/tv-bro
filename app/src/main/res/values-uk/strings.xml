@@ -611,6 +611,8 @@
   <string name="settings_cursor_pointer_summary">Авто: миша для сайтів у настільному та планшетному вигляді, палець у мобільному. Миша наводиться на елементи й крутить коліщатко, палець тягне сторінку</string>
   <string name="settings_cursor_pointer_mouse">Миша</string>
   <string name="settings_cursor_pointer_touch">Палець</string>
+  <string name="settings_mouse_right_button_back">РџСЂР°РІР° РєРЅРѕРїРєР° РјРёС€С– вЂ” РЅР°Р·Р°Рґ</string>
+  <string name="settings_mouse_right_button_back_summary">Як скрізь в Android, правий клік — назад. Вимкніть, щоб його отримувала сторінка: її контекстне меню, меню виділеного тексту</string>
   <string name="settings_bar_focus">Фокус під час відкриття панелі</string>
   <string name="settings_bar_focus_summary">Що вибрано, коли панель відкривається. Остання: кнопка, вибрана під час її закриття</string>
   <string name="settings_bar_focus_address">Адреса</string>

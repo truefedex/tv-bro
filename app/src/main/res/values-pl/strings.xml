@@ -611,6 +611,8 @@
   <string name="settings_cursor_pointer_summary">Auto: mysz dla stron w widoku komputerowym lub tabletowym, palec w widoku mobilnym. Mysz najeżdża na elementy i przewija kółkiem, palec przeciąga stronę</string>
   <string name="settings_cursor_pointer_mouse">Mysz</string>
   <string name="settings_cursor_pointer_touch">Palec</string>
+  <string name="settings_mouse_right_button_back">Prawy przycisk myszy cofa</string>
+  <string name="settings_mouse_right_button_back_summary">Jak wszędzie w Androidzie, prawe kliknięcie cofa. Wyłącz, aby trafiało do strony: jej menu kontekstowe, menu zaznaczonego tekstu</string>
   <string name="settings_bar_focus">Fokus po otwarciu paska</string>
   <string name="settings_bar_focus_summary">Co jest zaznaczone po otwarciu paska. Ostatni: przycisk zaznaczony przy jego zamknięciu</string>
   <string name="settings_bar_focus_address">Adres</string>

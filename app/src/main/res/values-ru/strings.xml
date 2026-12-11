@@ -611,6 +611,8 @@
   <string name="settings_cursor_pointer_summary">Авто: мышь для сайтов в компьютерном и планшетном виде, палец в мобильном. Мышь наводится на элементы и крутит колесо, палец тянет страницу</string>
   <string name="settings_cursor_pointer_mouse">Мышь</string>
   <string name="settings_cursor_pointer_touch">Палец</string>
+  <string name="settings_mouse_right_button_back">РџСЂР°РІР°СЏ РєРЅРѕРїРєР° РјС‹С€Рё вЂ” РЅР°Р·Р°Рґ</string>
+  <string name="settings_mouse_right_button_back_summary">Как везде в Android, правый клик — назад. Выключите, чтобы его получала страница: её контекстное меню, меню выделенного текста</string>
   <string name="settings_bar_focus">Фокус при открытии панели</string>
   <string name="settings_bar_focus_summary">Что выбрано, когда панель открывается. Последняя: кнопка, выбранная при её закрытии</string>
   <string name="settings_bar_focus_address">Адрес</string>

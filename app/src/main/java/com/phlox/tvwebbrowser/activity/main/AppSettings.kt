@@ -365,6 +365,7 @@ class AppSettingsStore(
         set(value) {
             config.disableMotionAxesDpadNavigation = !value
         }
+    override var mouseRightButtonBack: Boolean by config::mouseRightButtonBack
     override var cursorPointer: Config.CursorPointer
         get() = config.cursorPointer
         set(value) {

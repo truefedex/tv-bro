@@ -583,6 +583,8 @@
   <string name="settings_cursor_pointer_summary">خودکار: ماوس برای سایت‌ها در نمای رایانه یا تبلت، انگشت در نمای موبایل. ماوس روی عناصر می‌رود و با چرخ پیمایش می‌کند، انگشت صفحه را می‌کشد</string>
   <string name="settings_cursor_pointer_mouse">ماوس</string>
   <string name="settings_cursor_pointer_touch">انگشت</string>
+  <string name="settings_mouse_right_button_back">ШЇЪ©Щ…Щ‡ Ш±Ш§ШіШЄ Щ…Ш§Щ€Ші ШЁШ±Ш§ЫЊ ШЁШ§ШІЪЇШґШЄ</string>
+  <string name="settings_mouse_right_button_back_summary">مانند جاهای دیگر اندروید، کلیک راست به عقب برمی‌گردد. خاموش کنید تا صفحه آن را بگیرد: منوی زمینه آن، منوی متن انتخاب‌شده</string>
   <string name="settings_bar_focus">فوکوس هنگام باز شدن نوار</string>
   <string name="settings_bar_focus_summary">آنچه هنگام باز شدن نوار انتخاب می‌شود. آخرین: دکمه‌ای که هنگام بستن نوار انتخاب شده بود</string>
   <string name="settings_bar_focus_address">نشانی</string>

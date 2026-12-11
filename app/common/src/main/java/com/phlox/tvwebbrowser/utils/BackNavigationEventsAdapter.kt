@@ -15,9 +15,10 @@ import android.view.ViewConfiguration
  * - [dispatchKeyEvent]: the BACK, ESCAPE and B (game controllers) keys, back on release;
  * - [dispatchSystemBackNavigationEvent]: the system back callback (gestures, and also key presses
  *   the activity did not take: since Android 13 the release of the key then comes canceled);
- * - [dispatchGenericMotionEvent]: the back button of a mouse, back on release (not the right button: it goes
- *   to the page: WebView opens the menu of a text selection only on a right click; mouse users go back
- *   with Escape).
+ * - [dispatchGenericMotionEvent]: the back button of a mouse, and its right button while [mouseRightButtonBack]
+ *   says so (as on Android; else the right button goes to the page: WebView opens the menu of a text selection
+ *   only on a right click), back on release. [dispatchTouchEvent] then keeps the press of the right button
+ *   from the page.
  *
  * One press often comes through more than one channel (a key the views did not handle reaches the
  * system callback too, the back button of a mouse also comes as a BACK key), so an event of another
@@ -32,9 +33,11 @@ import android.view.ViewConfiguration
  *
  * @param onLongPressBack takes a long press of the BACK key while the key is still held and returns what to do
  * on its release (maybe nothing); null if it has no action now, the release is a Back then
+ * @param mouseRightButtonBack whether the right button of a mouse goes back now
  */
 class BackNavigationEventsAdapter(
     private val onLongPressBack: () -> (() -> Unit)? = { null },
+    private val mouseRightButtonBack: () -> Boolean = { true },
     private val onEmulatedBackEvent: () -> Unit,
 ) {
     var gameControllersLongPressBForBackNavigation: Boolean = false
@@ -62,6 +65,9 @@ class BackNavigationEventsAdapter(
     private var keyPressBackOnRelease = false
 
     private var mouseButtonDown = false
+
+    /** The touch events of the press in progress are those of the right button of a mouse that goes back */
+    private var mouseRightPress = false
 
     /** Whether the release of the mouse button is a Back (false after [consumeCurrentPress]). */
     private var mouseBackOnRelease = false
@@ -111,7 +117,8 @@ class BackNavigationEventsAdapter(
      * long press. The cursor's own mouse events go to the page views directly, not through here.
      */
     fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
-        val down = (event.buttonState and MotionEvent.BUTTON_BACK) != 0
+        val buttons = if (mouseRightButtonBack()) BACK_BUTTONS else MotionEvent.BUTTON_BACK
+        val down = (event.buttonState and buttons) != 0
         if (down == mouseButtonDown) return false
         mouseButtonDown = down
         if (!takeChannel(Channel.MOUSE, event.eventTime)) return false
@@ -123,6 +130,25 @@ class BackNavigationEventsAdapter(
             fireBack()
         }
         return true
+    }
+
+    /**
+     * Takes the touch events (down, moves, up) of a press of a mouse that starts with its right button while
+     * that button goes back ([dispatchGenericMotionEvent] makes the Back of it): the page would take it for its
+     * own right click (GeckoView opens its context menu, over the page Back leaves to). Returns true for
+     * the events taken; others go on to the views.
+     */
+    fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            mouseRightPress = mouseRightButtonBack() && event.isFromSource(InputDevice.SOURCE_MOUSE) &&
+                (event.buttonState and MotionEvent.BUTTON_SECONDARY) != 0 &&
+                (event.buttonState and MotionEvent.BUTTON_PRIMARY) == 0
+        }
+        val taken = mouseRightPress
+        if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            mouseRightPress = false
+        }
+        return taken
     }
 
     /**
@@ -175,6 +201,7 @@ class BackNavigationEventsAdapter(
         private const val SAME_PRESS_WINDOW_MS = 1000L
         private val LONG_PRESS_TIMEOUT_MS = ViewConfiguration.getLongPressTimeout().toLong()
         private const val MIN_LONG_PRESS_BACK_MS = 600L
+        private const val BACK_BUTTONS = MotionEvent.BUTTON_BACK or MotionEvent.BUTTON_SECONDARY
 
         /**
          * How long the BACK key is held for its long press: longer than other keys by default, since leaving

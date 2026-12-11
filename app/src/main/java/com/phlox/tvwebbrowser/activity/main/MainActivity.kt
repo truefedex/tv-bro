@@ -1010,6 +1010,7 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
                 null
             }
         },
+        mouseRightButtonBack = { config.mouseRightButtonBack },
         onEmulatedBackEvent = {
             Log.d(TAG, "onBackNavigation")
             if (!hideSoftwareKeyboardIfVisible()) {
@@ -1071,6 +1072,12 @@ class MainActivity : AppCompatActivity(), BrowserShell.Host {
                     return true
                 }
                 return joystickRouter.dispatch(event)
+            }
+
+            override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+                //a right click of a mouse that goes back does not reach the views
+                if (backNavigationEventsAdapter.dispatchTouchEvent(event)) return true
+                return localCallback.dispatchTouchEvent(event)
             }
         }
     }

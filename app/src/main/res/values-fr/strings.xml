@@ -598,6 +598,8 @@
     <string name="settings_cursor_pointer_summary">Auto : souris pour les sites en vue ordinateur ou tablette, doigt en vue mobile. La souris survole les éléments et défile avec la molette, le doigt fait glisser la page</string>
     <string name="settings_cursor_pointer_mouse">Souris</string>
     <string name="settings_cursor_pointer_touch">Doigt</string>
+    <string name="settings_mouse_right_button_back">Le bouton droit de la souris revient en arriГЁre</string>
+    <string name="settings_mouse_right_button_back_summary">Comme ailleurs sous Android, le clic droit revient en arrière. Désactivez pour le donner à la page : son menu contextuel, le menu du texte sélectionné</string>
     <string name="settings_bar_focus">Focus à l\'ouverture de la barre</string>
     <string name="settings_bar_focus_summary">Ce qui est sélectionné à l\'ouverture de la barre. Dernier : le bouton sélectionné à sa fermeture</string>
     <string name="settings_bar_focus_address">Adresse</string>

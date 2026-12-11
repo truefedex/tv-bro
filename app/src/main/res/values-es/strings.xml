@@ -598,6 +598,8 @@
     <string name="settings_cursor_pointer_summary">Automática: ratón para sitios en la vista de ordenador o tableta, dedo en la vista móvil. El ratón señala los elementos y desplaza con la rueda, el dedo arrastra la página</string>
     <string name="settings_cursor_pointer_mouse">Ratón</string>
     <string name="settings_cursor_pointer_touch">Dedo</string>
+    <string name="settings_mouse_right_button_back">El botГіn derecho del ratГіn va atrГЎs</string>
+    <string name="settings_mouse_right_button_back_summary">Como en el resto de Android, el clic derecho va atrás. Desactivar para que lo reciba la página: su menú contextual, el menú del texto seleccionado</string>
     <string name="settings_bar_focus">Foco al abrir la barra</string>
     <string name="settings_bar_focus_summary">Lo que se selecciona al abrir la barra. Último: el botón seleccionado al cerrarla</string>
     <string name="settings_bar_focus_address">Dirección</string>

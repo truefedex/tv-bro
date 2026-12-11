@@ -598,6 +598,8 @@
     <string name="settings_cursor_pointer_summary">Automática: rato para sites na vista de computador ou tablet, dedo na vista móvel. O rato passa sobre os elementos e desloca com a roda, o dedo arrasta a página</string>
     <string name="settings_cursor_pointer_mouse">Rato</string>
     <string name="settings_cursor_pointer_touch">Dedo</string>
+    <string name="settings_mouse_right_button_back">O botГЈo direito do rato volta atrГЎs</string>
+    <string name="settings_mouse_right_button_back_summary">Como no resto do Android, o clique direito volta atrás. Desative para o dar à página: o seu menu de contexto, o menu do texto selecionado</string>
     <string name="settings_bar_focus">Foco ao abrir a barra</string>
     <string name="settings_bar_focus_summary">O que fica selecionado ao abrir a barra. Último: o botão selecionado quando ela foi fechada</string>
     <string name="settings_bar_focus_address">Endereço</string>

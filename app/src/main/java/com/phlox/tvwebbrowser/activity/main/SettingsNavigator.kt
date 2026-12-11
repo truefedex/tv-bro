@@ -58,7 +58,7 @@ class SettingsNavigator(
         CHANNEL_BOOKMARKS, CHANNEL_BOOKMARKS_SOURCE, CHANNEL_TABS, CHANNEL_DOWNLOADS,
         SITE_VIEW, USER_AGENT, USER_AGENT_STRING, AUTOPLAY, AD_BLOCK, TRACKING_PROTECTION, FILTER_LIST, REGIONAL_LIST, CUSTOM_LIST, UPDATE_LISTS, VIDEO_PLAYER, VIDEO_HINT,
         INTERFACE, THEME, DARKENING, BAR_FOCUS, BAR_LAYOUT, KEEP_SCREEN_ON, MATCH_FRAME_RATE,
-        CURSOR_POINTER, CURSOR_SPEED, CURSOR_ACCELERATION, JOYSTICK, SHORTCUT,
+        CURSOR_POINTER, CURSOR_SPEED, CURSOR_ACCELERATION, JOYSTICK, MOUSE_RIGHT_BUTTON, SHORTCUT,
         CLEAR_DATA, ENGINE_DEBUG, HISTORY_RETENTION, DOWNLOAD_FOLDER, PROXY, PROXY_TYPE, PROXY_HOST, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD, DNS, DNS_URL,
         INFO, UPDATE, AUTO_UPDATE, UPDATE_CHANNEL,
         LINK_SOURCE, LINK_SUPPORT, LINK_ICON, LINK_LICENSE, LINK_PRIVACY, NOTICE,
@@ -207,6 +207,8 @@ class SettingsNavigator(
         var matchFrameRate: Boolean
 
         var joystickNavigation: Boolean
+        /** The right button of a mouse goes back (else it goes to the page) */
+        var mouseRightButtonBack: Boolean
         /** The setter gives the cursors of the tabs the new pointer mode at once */
         var cursorPointer: Config.CursorPointer
         var cursorSpeed: Int
@@ -678,6 +680,7 @@ class SettingsNavigator(
             Key.KEEP_SCREEN_ON -> store.keepScreenOn = !store.keepScreenOn
             Key.MATCH_FRAME_RATE -> store.matchFrameRate = !store.matchFrameRate
             Key.JOYSTICK -> store.joystickNavigation = !store.joystickNavigation
+            Key.MOUSE_RIGHT_BUTTON -> store.mouseRightButtonBack = !store.mouseRightButtonBack
             Key.PROXY -> store.proxyEnabled = !store.proxyEnabled
             Key.KIDS_DOWNLOADS -> store.kidsProfile?.let { it.downloads = !it.downloads }
             Key.KIDS_ASK_WHO -> store.kidsProfile?.let { it.askWhoIsWatching = !it.askWhoIsWatching }
@@ -1232,6 +1235,9 @@ class SettingsNavigator(
                     string(R.string.settings_bar_focus_last)), store.barFocus.ordinal, segmented = true)
             ui += Row.Action(Key.BAR_LAYOUT, string(R.string.bar_layout), string(R.string.settings_bar_layout_summary),
                 string(R.string.edit))
+        } else {
+            //TV has it with the cursor, in Remote and cursor, which phones do not have
+            ui += mouseRightButtonRow()
         }
         val screen = arrayListOf<Row>(Row.Toggle(Key.KEEP_SCREEN_ON, string(R.string.toggle_keep_screen_on),
             string(if (tvUi) R.string.settings_keep_screen_on_summary_tv else R.string.settings_keep_screen_on_summary_phone),
@@ -1259,12 +1265,16 @@ class SettingsNavigator(
                 string(R.string.settings_cursor_acceleration_summary), store.cursorAcceleration, min, max,
                 context.getString(R.string.settings_percent, store.cursorAcceleration)),
             Row.Toggle(Key.JOYSTICK, string(R.string.settings_joystick), string(R.string.settings_joystick_summary),
-                store.joystickNavigation)
+                store.joystickNavigation),
+            mouseRightButtonRow()
         )
         val keys = Shortcut.entries.map { Row.ShortcutKey(it, string(it.titleResId), store.bindingsOf(it)) }
         return listOf(Section(string(R.string.settings_group_cursor), cursor),
             Section(string(R.string.settings_group_keys), keys))
     }
+
+    private fun mouseRightButtonRow() = Row.Toggle(Key.MOUSE_RIGHT_BUTTON, string(R.string.settings_mouse_right_button_back),
+        string(R.string.settings_mouse_right_button_back_summary), store.mouseRightButtonBack)
 
     /** Off: what the profile is and Turn on. On: the way into it, when the main one is locked, the PIN, Turn off. */
     private fun kidsSections(): List<Section> {
