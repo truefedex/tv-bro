@@ -128,6 +128,7 @@
     <string name="local_network_access_denied">已拒絕本機網路存取</string>
   <string name="web_engine_debug_warning_message">啟用 Web 引擎偵錯可能會將頁面內容、Cookie 與敏感的工作階段資料暴露給任何具有裝置偵錯存取權的人。僅在受信任裝置上為疑難排解時啟用。</string>
   <string name="speak_now">請說話</string>
+  <string name="voice_preparing">準備中…</string>
     <!-- tabs, bookmarks and history -->
     <string name="new_tab">新分頁</string>
     <string name="add_bookmark">加入書籤</string>

@@ -129,6 +129,7 @@
     <string name="long_press">Appui long</string>
     <string name="local_network_access_denied">Accès au réseau local refusé</string>
   <string name="speak_now">Parlez maintenant</string>
+  <string name="voice_preparing">Préparation…</string>
     <!-- tabs, bookmarks and history -->
     <string name="new_tab">Nouvel onglet</string>
     <string name="add_bookmark">Favori</string>

@@ -129,6 +129,7 @@
     <string name="long_press">Dlouhé stisknutí</string>
     <string name="local_network_access_denied">Přístup k místní síti byl zamítnut</string>
   <string name="speak_now">Mluvte</string>
+  <string name="voice_preparing">Připravuje se…</string>
     <!-- tabs, bookmarks and history -->
     <string name="new_tab">Nová karta</string>
     <string name="add_bookmark">Do záložek</string>

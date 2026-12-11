@@ -748,6 +748,7 @@
     <string name="settings_license">License</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="speak_now">Speak now</string>
+    <string name="voice_preparing">Preparing…</string>
 
     <!-- The kids profile and its PIN -->
     <string name="profile_kids">Kids profile</string>

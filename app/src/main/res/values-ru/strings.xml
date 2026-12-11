@@ -128,6 +128,7 @@
   <string name="local_network_access_denied">Доступ к локальной сети запрещён</string>
   <string name="web_engine_debug_warning_message">Включение отладки веб-движка может раскрыть содержимое страниц, cookie и чувствительные данные сессии любому, у кого есть доступ к отладке устройства. Включайте только на доверенных устройствах для устранения неполадок.</string>
   <string name="speak_now">Говорите</string>
+  <string name="voice_preparing">Подготовка…</string>
   <!-- tabs, bookmarks and history -->
   <string name="new_tab">Новая вкладка</string>
   <string name="add_bookmark">В закладки</string>

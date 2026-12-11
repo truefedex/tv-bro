@@ -165,6 +165,12 @@ class VoiceSearchHelper(
             //a recognizer that was stopped may still report
             private val current get() = speechRecognizer === recognizer
 
+            //"Speak now" only from here: offline recognizers take seconds to load their model (issue 305);
+            //one that never calls it leaves "Preparing…" once the speech begins
+            override fun onReadyForSpeech(params: Bundle?) {
+                if (current) plate.onReady()
+            }
+
             override fun onBeginningOfSpeech() {
                 if (current) plate.onSpeechStarted()
             }
@@ -261,12 +267,14 @@ class VoiceSearchHelper(
     }
 
     /**
-     * The plate of voice input at the bottom center of the window (where toasts show). It waits for speech
-     * (a hint, a pulsing ring), hears it (the words recognized so far, a halo that follows the level of the
-     * voice), then recognizes it (the mic goes grey, an arc turns around it).
+     * The plate of voice input at the bottom center of the window (where toasts show). It waits for the
+     * recognizer (offline ones load their model for seconds, and what is said meanwhile is lost: the mic is
+     * grey, an arc turns around it, "Preparing…"), then for speech (a hint, a pulsing ring), hears it (the
+     * words recognized so far, a halo that follows the level of the voice), then recognizes it (the mic goes
+     * grey again, the arc turns).
      */
     class VoiceInputPlateView(context: Context) : FrameLayout(context) {
-        private enum class State { WAITING, HEARING, PROCESSING }
+        private enum class State { PREPARING, WAITING, HEARING, PROCESSING }
 
         private val vb = ViewSpeachRecognizerResultsBinding.inflate(LayoutInflater.from(context), this)
         private val plateMinWidth = resources.getDimensionPixelSize(R.dimen.ds_voice_plate_min_width)
@@ -279,14 +287,14 @@ class VoiceSearchHelper(
                 resources.getDimensionPixelSize(R.dimen.ds_voice_plate_padding_end)
         private val hintColor = context.themeColor(R.attr.tbColorDsIcon)
         private val textColor = context.themeColor(R.attr.tbColorDsInk)
-        private var state = State.WAITING
+        private var state = State.PREPARING
         private var spin: ObjectAnimator? = null
 
         /** What was recognized so far */
         var resultText: String = ""
             set(value) {
                 field = value
-                if (state == State.WAITING) state = State.HEARING
+                if (state == State.PREPARING || state == State.WAITING) state = State.HEARING
                 render()
             }
 
@@ -299,8 +307,15 @@ class VoiceSearchHelper(
             render()
         }
 
+        /** The recognizer listens: the user may speak */
+        fun onReady() {
+            if (state != State.PREPARING) return
+            state = State.WAITING
+            render()
+        }
+
         fun onSpeechStarted() {
-            if (state != State.WAITING) return
+            if (state != State.PREPARING && state != State.WAITING) return
             state = State.HEARING
             render()
         }
@@ -341,7 +356,8 @@ class VoiceSearchHelper(
         }
 
         private fun render() {
-            val listening = state != State.PROCESSING
+            val listening = state == State.WAITING || state == State.HEARING
+            val busy = state == State.PREPARING || state == State.PROCESSING
             vb.ivMic.isActivated = listening
             vb.vHalo.isVisible = listening
             vb.vRing.isVisible = state == State.WAITING
@@ -360,21 +376,24 @@ class VoiceSearchHelper(
             }
 
             if (resultText.isEmpty()) {
-                vb.tvResults.setText(R.string.speak_now)
+                vb.tvResults.setText(if (state == State.PREPARING) R.string.voice_preparing else R.string.speak_now)
                 vb.tvResults.setTextColor(hintColor)
             } else {
                 vb.tvResults.text = resultText
                 vb.tvResults.setTextColor(textColor)
             }
 
-            vb.ivProgress.isVisible = state == State.PROCESSING
-            if (state == State.PROCESSING && spin == null) {
+            vb.ivProgress.isVisible = busy
+            if (busy && spin == null) {
                 spin = ObjectAnimator.ofFloat(vb.ivProgress, View.ROTATION, 0f, 360f).apply {
                     duration = SPIN_DURATION
                     repeatCount = ValueAnimator.INFINITE
                     interpolator = LinearInterpolator()
                     start()
                 }
+            } else if (!busy) {
+                spin?.cancel()
+                spin = null
             }
         }
 

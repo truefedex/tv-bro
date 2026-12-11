@@ -129,6 +129,7 @@
     <string name="long_press">Παρατεταμένο πάτημα</string>
     <string name="local_network_access_denied">Δεν επιτράπηκε η πρόσβαση στο τοπικό δίκτυο</string>
   <string name="speak_now">Μιλήστε τώρα</string>
+  <string name="voice_preparing">Προετοιμασία…</string>
     <!-- tabs, bookmarks and history -->
     <string name="new_tab">Νέα καρτέλα</string>
     <string name="add_bookmark">Σελιδοδείκτης</string>
