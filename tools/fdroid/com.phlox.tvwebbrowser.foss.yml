@@ -1,0 +1,34 @@
+# Draft of the F-Droid recipe (metadata/com.phlox.tvwebbrowser.foss.yml of https://gitlab.com/fdroid/fdroiddata).
+# The copy in fdroiddata is the one F-Droid uses; this one is kept to test it with `fdroid build` and to send it.
+# The texts, the icon and the screenshots come from metadata/en-US of this repository.
+Categories:
+  - Browser
+License: BSD-3-Clause
+AuthorName: Fedir Tsapana
+SourceCode: https://github.com/truefedex/tv-bro
+IssueTracker: https://github.com/truefedex/tv-bro/issues
+Changelog: https://github.com/truefedex/tv-bro/releases
+
+AutoName: TV Bro
+
+RepoType: git
+Repo: https://github.com/truefedex/tv-bro.git
+
+Builds:
+  # the first release after v3.2.0: older tags are under the old license, which does not let F-Droid build them
+  - versionName: 3.2.1
+    versionCode: 89
+    commit: v3.2.1
+    subdir: app
+    gradle:
+      - foss
+      - geckoExcluded
+    # the GeckoView app is not built: GeckoView comes from maven.mozilla.org, which the scanner does not take
+    rm:
+      - app/gecko
+    prebuild: sed -i -e '/maven.mozilla.org/d' ../settings.gradle.kts
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 3.2.1
+CurrentVersionCode: 89
