@@ -5,9 +5,8 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
+// No foojay-resolver plugin (toolchain downloads): the F-Droid scanner refuses it ("usual suspect"). The JDK 21
+// toolchain is taken from the machine; the daemon JVM keeps its download urls in gradle/gradle-daemon-jvm.properties.
 
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
