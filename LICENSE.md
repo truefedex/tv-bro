@@ -1,24 +1,20 @@
-### License ###
+BSD 3-Clause License
 
-Copyright (c) 2019, Fedir Tsapana
-All rights reserved.
+Copyright (c) 2017-2026, Fedir Tsapana
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:
 
-* Redistributions of source code must retain the above copyright notice, this
-  list of conditions and the following disclaimer.
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
 
-* Redistributions in binary form must follow one of two paths:
-  1. __Unmodified binary redistribution__ possible if and only if it binary identical 
-  to one of releases provided by author (Fedir Tsapana) published only at 
-  https://github.com/truefedex/tv-bro/releases web page.
-  2. __Modified binary redistribution__ possible but derived application name cannot
-  contain "TV Bro" string in any case. It also must not use the same app icon and 
-  [application id](https://developer.android.com/studio/build/application-id) 
-  that used by original app version. Any modified binary redistribution should
-  contain somewhere in GUI an about window where should be stated that it uses
-  TV Bro's sources and link to https://github.com/truefedex/tv-bro.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
 AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE

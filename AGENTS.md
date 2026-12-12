@@ -6,6 +6,8 @@ Guidance for AI coding agents working in this repository.
 
 TV Bro is an Android web browser for TV remotes (D-pad navigation, virtual cursor, tabs, bookmarks, voice search, downloads, history), with a touch interface for phones in the same APK. It is built as two separate apps that differ in the engine rendering pages: the system WebView (applicationId `com.phlox.tvwebbrowser`) or a bundled GeckoView (`com.phlox.tvwebbrowser.gecko`). The engine of an app can not be changed.
 
+The code is under the BSD 3-Clause License (`LICENSE.md`); the name "TV Bro", the icon and the application ids are not, see `TRADEMARKS.md` (forks need their own).
+
 ## Build & test
 
 Gradle (Kotlin DSL) with JDK 21. On Windows use `gradlew.bat` / `.\gradlew`.
