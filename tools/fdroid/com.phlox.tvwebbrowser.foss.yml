@@ -1,6 +1,10 @@
 # Draft of the F-Droid recipe (metadata/com.phlox.tvwebbrowser.foss.yml of https://gitlab.com/fdroid/fdroiddata).
 # The copy in fdroiddata is the one F-Droid uses; this one is kept to test it with `fdroid build` and to send it.
 # The texts, the icon and the screenshots come from metadata/en-US of this repository.
+AntiFeatures:
+  NonFreeNet:
+    en-US: The optional Send to this TV feature passes addresses and searches from its web
+      page to the TV through Firebase Realtime Database of Google.
 Categories:
   - Browser
 License: BSD-3-Clause
