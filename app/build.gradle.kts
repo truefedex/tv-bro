@@ -114,6 +114,15 @@ android {
     }
 }
 
+// without the gecko module (see settings.gradle.kts) there is no GeckoView app to build
+if (findProject(":app:gecko") == null) {
+    androidComponents {
+        beforeVariants { variant ->
+            if (variant.productFlavors.any { it.second == "geckoIncluded" }) variant.enable = false
+        }
+    }
+}
+
 ksp {
     // exported schemas are used by migration tests
     arg("room.schemaLocation", "$projectDir/schemas")
@@ -122,7 +131,7 @@ ksp {
 dependencies {
     implementation(project(":app:common"))
     implementation(project(":adblock"))
-    "geckoIncludedImplementation"(project(":app:gecko"))
+    findProject(":app:gecko")?.let { "geckoIncludedImplementation"(it) }
 
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
 
